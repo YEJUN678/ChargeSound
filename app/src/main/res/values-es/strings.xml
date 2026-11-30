@@ -572,6 +572,9 @@
 
 <string name="btn_record_voice">Grabar mi propio sonido</string>
 <string name="record_dialog_title">Grabar un sonido de carga</string>
+    <string name="mic_notice_title">Permiso de micrófono</string>
+    <string name="mic_notice_body">ChargeSound usa el micrófono solo cuando grabas tu propio sonido de carga. La grabación se queda en este dispositivo, nunca se sube ni se comparte, y el micrófono no se usa con la app en segundo plano.</string>
+    <string name="mic_notice_agree">Aceptar y continuar</string>
 <string name="record_dialog_sub">Toca Iniciar y haz tu sonido (hasta 10 segundos). Se guarda y se establece como tu sonido de carga al instante.</string>
 <string name="btn_record_start">Iniciar grabación</string>
 <string name="btn_record_stop">Detener y usar</string>

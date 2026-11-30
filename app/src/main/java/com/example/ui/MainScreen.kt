@@ -206,6 +206,9 @@ fun MainScreen(viewModel: MainViewModel) {
     var showAlertsSheet by remember { mutableStateOf(false) }
     var showSoundContextSheet by remember { mutableStateOf(false) }
     var showVoiceRecorder by remember { mutableStateOf(false) }
+    // 마이크 사전 고지 — 시스템 권한 다이얼로그보다 먼저 뜹니다.
+    // 원스토어 검수: 접근권한(마이크) 요청 전 사전 고지·동의 절차 요구.
+    var showMicNotice by remember { mutableStateOf(false) }
     var showEdgeGlowSheet by remember { mutableStateOf(false) }
     var showThemeSheet by remember { mutableStateOf(false) }
     var showScenesSheet by remember { mutableStateOf(false) }
@@ -674,7 +677,8 @@ fun MainScreen(viewModel: MainViewModel) {
                             if (granted) {
                                 showVoiceRecorder = true
                             } else {
-                                recordPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                // 권한 다이얼로그 전에 사용 목적을 먼저 알립니다.
+                                showMicNotice = true
                             }
                         },
                         onClearAudio = { viewModel.clearCustomAudio() },
@@ -872,6 +876,34 @@ fun MainScreen(viewModel: MainViewModel) {
             onSetQuietHours = { start, end -> viewModel.setQuietHours(start, end) },
             onToggleEdgeGlow = { viewModel.setEdgeGlowEnabled(it) },
             onToggleEdgeGlowPersistent = { viewModel.setEdgeGlowPersistent(it) }
+        )
+    }
+
+    // 마이크 사전 고지 — 시스템 권한 다이얼로그 전에 사용 목적과 수집 범위를 알립니다.
+    if (showMicNotice) {
+        AlertDialog(
+            onDismissRequest = { showMicNotice = false },
+            title = { Text(stringResource(R.string.mic_notice_title)) },
+            text = {
+                Text(
+                    text = stringResource(R.string.mic_notice_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Slate400
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showMicNotice = false
+                    recordPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                }) {
+                    Text(stringResource(R.string.mic_notice_agree), color = ElectricCyan)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showMicNotice = false }) {
+                    Text(stringResource(R.string.btn_cancel))
+                }
+            }
         )
     }
 

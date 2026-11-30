@@ -53,6 +53,9 @@
     <string name="btn_change_mp3">Choose a different file</string>
     <string name="btn_record_voice">Record my own sound</string>
     <string name="record_dialog_title">Record a charging sound</string>
+    <string name="mic_notice_title">Microphone permission</string>
+    <string name="mic_notice_body">ChargeSound uses the microphone only when you record your own charging sound. The recording stays on this device — it is never uploaded or shared, and the mic is not used while the app is idle.</string>
+    <string name="mic_notice_agree">Agree and continue</string>
     <string name="record_dialog_sub">Tap Start and make your sound (up to 10 seconds). It is saved and set as your charging sound right away.</string>
     <string name="btn_record_start">Start recording</string>
     <string name="btn_record_stop">Stop and use it</string>

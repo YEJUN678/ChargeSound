@@ -48,6 +48,9 @@
     <string name="btn_change_mp3">다른 MP3 파일로 변경하기</string>
     <string name="btn_record_voice">직접 녹음해서 만들기</string>
     <string name="record_dialog_title">충전음 녹음</string>
+    <string name="mic_notice_title">마이크 권한 안내</string>
+    <string name="mic_notice_body">ChargeSound는 직접 녹음한 충전음을 만들 때만 마이크를 사용합니다. 녹음은 이 기기에만 저장되며 업로드나 공유되지 않고, 앱이 유휴 상태일 때 마이크를 사용하지 않습니다.</string>
+    <string name="mic_notice_agree">동의하고 계속</string>
     <string name="record_dialog_sub">시작을 누르고 충전음을 만들어 보세요 (최대 10초). 녹음이 끝나면 바로 충전음으로 저장됩니다.</string>
     <string name="btn_record_start">녹음 시작</string>
     <string name="btn_record_stop">녹음 끝내고 적용</string>
