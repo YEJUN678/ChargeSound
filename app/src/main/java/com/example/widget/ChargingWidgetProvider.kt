@@ -57,6 +57,11 @@ class ChargingWidgetProvider : AppWidgetProvider() {
             return
         }
 
+        if (intent.action == ACTION_PRESET_CYCLE) {
+            cycleMixerPresetAsync(context)
+            return
+        }
+
         if (intent.action == ACTION_REFRESH || intent.action == AppWidgetManager.ACTION_APPWIDGET_UPDATE) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(
@@ -94,6 +99,51 @@ class ChargingWidgetProvider : AppWidgetProvider() {
                     if (ids.isNotEmpty()) onUpdate(appContext, manager, ids)
                 } catch (e: Exception) {
                     android.util.Log.w("ChargingWidget", "refresh after toggle failed", e)
+                }
+                pendingResult.finish()
+            }
+        }.start()
+    }
+
+    /**
+     * 위젯의 믹서 프리셋 스위치 처리.
+     *
+     * 저장된 슬롯을 순서대로 넘겨 적용합니다. 슬롯이 비어 있으면 건너뜁니다.
+     * 스피커 버튼과 같은 방식으로 goAsync() + 백그라운드 스레드를 씁니다.
+     */
+    private fun cycleMixerPresetAsync(context: Context) {
+        val pendingResult = goAsync()
+        val appContext = context.applicationContext
+        Thread {
+            try {
+                val repo = com.example.data.SettingsRepository(appContext)
+                val settings = kotlinx.coroutines.runBlocking { repo.settingsFlow.first() }
+                val filled = (0 until com.example.data.SettingsRepository.MIXER_PRESET_SLOTS)
+                    .filter { settings.mixerPresets.getOrNull(it) != null }
+
+                if (filled.isNotEmpty()) {
+                    val next = filled.firstOrNull { it > settings.activeMixerSlot } ?: filled.first()
+                    val applied = kotlinx.coroutines.runBlocking { repo.applyMixerPreset(next) }
+                    if (applied) {
+                        val fresh = kotlinx.coroutines.runBlocking { repo.settingsFlow.first() }
+                        com.example.sound.SoundManager.updatePlayingSoundParameters(
+                            fresh.volume,
+                            fresh.pan,
+                            fresh.eqPreset
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                android.util.Log.w("ChargingWidget", "cycle preset failed", e)
+            } finally {
+                try {
+                    val manager = AppWidgetManager.getInstance(appContext)
+                    val ids = manager.getAppWidgetIds(
+                        ComponentName(appContext, ChargingWidgetProvider::class.java)
+                    )
+                    if (ids.isNotEmpty()) onUpdate(appContext, manager, ids)
+                } catch (e: Exception) {
+                    android.util.Log.w("ChargingWidget", "refresh after preset cycle failed", e)
                 }
                 pendingResult.finish()
             }
@@ -194,6 +244,31 @@ class ChargingWidgetProvider : AppWidgetProvider() {
             R.id.widget_status,
             if (isCharging) palette.accent else palette.textSecondary
         )
+
+        // ── 믹서 프리셋 스위치 ────────────────────────────────
+        // 컴팩트 레이아웃에는 버튼 자리가 없어 생략합니다.
+        if (sizeMode != WidgetSize.COMPACT) {
+            val activeSlot = widgetSettings.activeMixerSlot
+            if (sizeMode == WidgetSize.DETAILED) {
+                views.setTextViewText(
+                    R.id.widget_preset_label,
+                    if (activeSlot >= 0) {
+                        context.getString(R.string.widget_preset_fmt, activeSlot + 1)
+                    } else {
+                        context.getString(R.string.widget_preset_none)
+                    }
+                )
+                views.setTextColor(R.id.widget_preset_label, palette.textDim)
+            }
+            views.setInt(R.id.widget_preset, "setColorFilter", palette.textDim)
+            val presetSwitch = PendingIntent.getBroadcast(
+                context,
+                appWidgetId * 31 + 13,
+                Intent(context, ChargingWidgetProvider::class.java).setAction(ACTION_PRESET_CYCLE),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_preset, presetSwitch)
+        }
 
         val wattsLabel = wattsLabel(context, isCharging)
         val tempLabel = context.getString(R.string.widget_temp_fmt, info.temperatureC)
@@ -346,6 +421,7 @@ class ChargingWidgetProvider : AppWidgetProvider() {
     companion object {
         private const val ACTION_REFRESH = "com.chargesound.app.widget.REFRESH"
         private const val ACTION_TOGGLE_SOUND = "com.chargesound.app.widget.TOGGLE_SOUND"
+        private const val ACTION_PRESET_CYCLE = "com.chargesound.app.widget.PRESET_CYCLE"
 
         fun requestUpdate(context: Context) {
             try {

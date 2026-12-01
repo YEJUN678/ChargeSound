@@ -76,8 +76,12 @@ class ChargingBroadcastReceiver : BroadcastReceiver() {
 
                 if (isPowerConnected) {
                     com.example.service.ChargingMonitorService.start(context)
-                    handlePowerConnected(context, settings)
-                    LockScreenControlReceiver.show(context, settings)
+                    // 충전 방식별 믹서 규칙을 먼저 적용하고, 적용된 값을 반영한 뒤
+                    // 연결 사운드·앰비언트를 재생합니다.
+                    applyPlugMixRule(context, repository, settings)
+                    val freshSettings = repository.settingsFlow.first()
+                    handlePowerConnected(context, freshSettings)
+                    LockScreenControlReceiver.show(context, freshSettings)
                 } else if (isPowerDisconnected) {
                     handlePowerDisconnected(context, settings)
                     LockScreenControlReceiver.hide(context)
@@ -88,6 +92,31 @@ class ChargingBroadcastReceiver : BroadcastReceiver() {
                 pendingResult.finish()
             }
         }
+    }
+
+    /**
+     * 충전 방식별 믹서 규칙(AC/USB/무선 → 믹서 프리셋)을 적용합니다.
+     *
+     * 적용에 성공하면 볼륨·팬·EQ 가 바뀌므로, 재생 중인 사운드에도 즉시 반영합니다.
+     */
+    private suspend fun applyPlugMixRule(
+        context: Context,
+        repository: SettingsRepository,
+        settings: com.example.data.ChargeSettings
+    ): Boolean {
+        if (!settings.plugAutoMixEnabled) return false
+        val plug = try {
+            batteryInfoOf(context).plugType
+        } catch (e: Exception) {
+            return false
+        }
+        val slot = settings.plugMixSlot(plug)
+        if (slot < 0) return false
+        if (!repository.applyMixerPreset(slot)) return false
+        val fresh = repository.settingsFlow.first()
+        SoundManager.updatePlayingSoundParameters(fresh.volume, fresh.pan, fresh.eqPreset)
+        Log.i(TAG, "Applied plug mix rule: ${plug.name} -> slot ${slot + 1}")
+        return true
     }
 
     private suspend fun handlePowerConnected(context: Context, settings: com.example.data.ChargeSettings) {

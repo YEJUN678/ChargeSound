@@ -664,6 +664,24 @@
 <string name="ceremony_gained">+%1$d%% en esta sesión</string>
 <string name="ceremony_elapsed">Cargando durante %1$s</string>
 
+<!-- Reglas por tipo de cargador -->
+<string name="plug_mix_title">Reglas por cargador</string>
+<string name="plug_mix_sub">Aplica una mezcla guardada al conectar este cargador</string>
+<string name="plug_mix_hint">— significa sin regla. Los números son tus ranuras de mezcla.</string>
+
+<!-- Solicitud de reseña -->
+<string name="review_prompt_title">¿Te gusta ChargeSound?</string>
+<string name="review_prompt_body">Una breve reseña ayuda a una app pequeña como la nuestra a llegar a más personas. Solo tardarás un momento.</string>
+<string name="review_prompt_rate">Escribir reseña</string>
+<string name="review_prompt_never">No, gracias</string>
+<string name="review_prompt_later">Quizá más tarde</string>
+<string name="msg_store_open_failed">No se pudo abrir la página de la tienda.</string>
+
+<!-- Interruptor de mezcla del widget -->
+<string name="widget_preset_fmt">Mezcla %1$d</string>
+<string name="widget_preset_none">Mezcla —</string>
+<string name="widget_preset_cycle_cd">Aplicar la siguiente mezcla</string>
+
 <!-- Custom Notification Sounds -->
 <string name="custom_sounds_title">Sonidos de notificación personalizados</string>
 <string name="custom_sounds_sub">Define sonidos para cada alerta</string>

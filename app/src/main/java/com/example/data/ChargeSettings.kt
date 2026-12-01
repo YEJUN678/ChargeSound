@@ -107,6 +107,28 @@ data class ChargeSettings(
     val eqPreset: String = "flat",
     /** 내 믹서 프리셋 슬롯 5개 (null = 빈 슬롯). 볼륨·팬·EQ 조합을 저장합니다. */
     val mixerPresets: List<MixerPreset?> = List(5) { null },
+    /**
+     * 현재 적용 중인 믹서 프리셋 슬롯 (-1 = 직접 조정한 상태).
+     * 위젯의 프리셋 스위치 버튼이 이 값 다음 슬롯으로 넘어갑니다.
+     */
+    val activeMixerSlot: Int = -1,
+
+    // ── 충전 방식별 믹서 규칙 ──
+    /**
+     * 충전기(AC/USB/무선)를 꽂으면 지정한 믹서 프리셋을 자동 적용합니다.
+     * 사무실·차량처럼 상황이 정해지는 사용자를 위한 규칙입니다.
+     */
+    val plugAutoMixEnabled: Boolean = false,
+    /** 충전 방식별로 적용할 믹서 슬롯 (-1 = 규칙 없음) */
+    val acMixSlot: Int = -1,
+    val usbMixSlot: Int = -1,
+    val wirelessMixSlot: Int = -1,
+
+    // ── 리뷰 유도 ──
+    /** 끝까지 완료된 충전 세션 수. [REVIEW_PROMPT_MIN_SESSIONS] 회가 되면 평가를 요청합니다. */
+    val completedChargeSessions: Int = 0,
+    /** 사용자가 평가 요청을 "아니요"로 영구히 닫았는지 */
+    val reviewPromptDismissed: Boolean = false,
     val customSoundName: String? = null,
     val customSoundPath: String? = null,
     val vibrationEnabled: Boolean = true,
@@ -360,5 +382,21 @@ data class ChargeSettings(
             // 자정을 넘어가는 범위 (예: 22:00 ~ 07:00)
             nowMinuteOfDay >= quietStartMinute || nowMinuteOfDay < quietEndMinute
         }
+    }
+
+    /** 충전 방식에 지정된 믹서 슬롯. 규칙이 꺼져 있거나 미지정이면 -1. */
+    fun plugMixSlot(plug: com.example.battery.PlugType): Int {
+        if (!plugAutoMixEnabled) return -1
+        return when (plug) {
+            com.example.battery.PlugType.AC -> acMixSlot
+            com.example.battery.PlugType.USB -> usbMixSlot
+            com.example.battery.PlugType.WIRELESS -> wirelessMixSlot
+            com.example.battery.PlugType.NONE -> -1
+        }
+    }
+
+    /** 평가 요청에 필요한 완료 세션 수. */
+    companion object {
+        const val REVIEW_PROMPT_MIN_SESSIONS = 3
     }
 }

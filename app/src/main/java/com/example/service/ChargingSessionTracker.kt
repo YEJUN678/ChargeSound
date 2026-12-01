@@ -52,12 +52,13 @@ object ChargingSessionTracker {
                 val repo = SettingsRepository(appContext)
                 val session = repo.readSession()
                 if (session.startedAt > 0L) {
+                    val endedAt = System.currentTimeMillis()
                     val level = lastSeenLevel.takeIf { it >= 0 } ?: session.lastLevel
                     ChargeHistoryRepository.append(
                         appContext,
                         ChargeRecord(
                             startedAt = session.startedAt,
-                            endedAt = System.currentTimeMillis(),
+                            endedAt = endedAt,
                             startLevel = session.startLevel,
                             endLevel = level,
                             peakTempC = peakTempC,
@@ -65,6 +66,10 @@ object ChargingSessionTracker {
                             reachedAlarmTarget = reachedTarget
                         )
                     )
+                    // 리뷰 요청 조건용 카운트. 잠깐 꽂았다 뺀 세션(2분 미만)은 세지 않습니다.
+                    if (endedAt - session.startedAt >= 2 * 60_000L) {
+                        repo.recordCompletedChargeSession()
+                    }
                 }
                 repo.writeSession(ChargingSession())
                 SessionLive.clearEta(appContext)

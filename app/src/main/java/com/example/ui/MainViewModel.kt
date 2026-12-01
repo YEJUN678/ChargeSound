@@ -461,11 +461,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** 슬롯에 저장된 조합을 불러와 즉시 적용합니다. */
     fun loadMixerPreset(slot: Int) {
-        val preset = settings.value.mixerPresets.getOrNull(slot) ?: return
+        if (settings.value.mixerPresets.getOrNull(slot) == null) return
         viewModelScope.launch {
-            repository.setChannelVolume(preset.volume)
-            repository.setPan(preset.pan)
-            repository.setEqPreset(preset.eqPreset)
+            // applyMixerPreset 이볼륨·팬·EQ 를 한 번에 저장하고 활성 슬롯으로 기록합니다.
+            if (!repository.applyMixerPreset(slot)) return@launch
+            val preset = settings.value.mixerPresets.getOrNull(slot) ?: return@launch
             // 재생 중인 사운드에도 즉시 반영
             com.example.sound.ChargingAmbience.setVolume(preset.volume)
             com.example.sound.SoundManager.updatePlayingSoundParameters(
@@ -640,6 +640,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setPlugPreset(plugType: PlugType, presetId: String) {
         viewModelScope.launch { repository.setPlugPreset(plugType, presetId) }
+    }
+
+    /** 충전 방식별 믹서 규칙 — 켜고 끕니다. */
+    fun setPlugAutoMixEnabled(enabled: Boolean) {
+        viewModelScope.launch { repository.setPlugAutoMixEnabled(enabled) }
+    }
+
+    /** 충전 방식별로 적용할 믹서 슬롯 (-1 = 규칙 없음). */
+    fun setPlugMixSlot(plugType: PlugType, slot: Int) {
+        viewModelScope.launch { repository.setPlugMixSlot(plugType, slot) }
     }
 
     // ─────────────────────── 저전력 · 급방전 ───────────────────────
@@ -884,6 +894,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _isPlayingPreview.value = false
         _activePlayingId.value = null
         AdManager.setCoreFeatureBusy(false)
+    }
+
+    // ─────────────────────── 리뷰 유도 ───────────────────────
+
+    /** 조건(완료 세션 3회)이 채워졌고 아직 거절하지 않았다면 평가 요청을 띄웁니다. */
+    fun shouldPromptReview(): Boolean {
+        val current = settings.value
+        return !current.reviewPromptDismissed &&
+            current.completedChargeSessions >= ChargeSettings.REVIEW_PROMPT_MIN_SESSIONS
+    }
+
+    /** 스토어 판매 페이지를 엽니다 (OneStore 웹 — 앱 내 리뷰 API 가 없어서). */
+    fun openStorePage() {
+        val context = getApplication<Application>()
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(com.example.service.UpdateChecker.STORE_URL))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            _userMessage.value = msg(R.string.msg_store_open_failed)
+        }
+    }
+
+    /** "나중에" — 완료 세션 카운트를 비워 뒤에 한 번 더 묻습니다. */
+    fun postponeReviewPrompt() {
+        viewModelScope.launch { repository.postponeReviewPrompt() }
+    }
+
+    /** "아니요" — 이번 설치에서는 평가 요청을 영구히 닫습니다. */
+    fun dismissReviewPrompt() {
+        viewModelScope.launch { repository.dismissReviewPrompt() }
     }
 
     /**

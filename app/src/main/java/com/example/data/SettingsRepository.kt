@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -63,6 +64,18 @@ class SettingsRepository(private val context: Context) {
          * 빈 슬롯은 빈 문자열 — 예: "0.85,0.0,flat;;0.5,-0.2,bass_boost;;"
          */
         val KEY_MIXER_PRESETS = stringPreferencesKey("mixer_presets")
+        /** 현재 적용 중인 믹서 슬롯 (-1 = 직접 조정) — 위젯 프리셋 스위치가 씁니다. */
+        val KEY_ACTIVE_MIXER_SLOT = intPreferencesKey("active_mixer_slot")
+
+        // ── 충전 방식별 믹서 규칙 ──
+        val KEY_PLUG_AUTO_MIX = booleanPreferencesKey("plug_auto_mix_enabled")
+        val KEY_AC_MIX_SLOT = intPreferencesKey("ac_mix_slot")
+        val KEY_USB_MIX_SLOT = intPreferencesKey("usb_mix_slot")
+        val KEY_WIRELESS_MIX_SLOT = intPreferencesKey("wireless_mix_slot")
+
+        // ── 리뷰 유도 ──
+        val KEY_COMPLETED_SESSIONS = intPreferencesKey("completed_charge_sessions")
+        val KEY_REVIEW_DISMISSED = booleanPreferencesKey("review_prompt_dismissed")
 
         // ── 커스텀 알림음 ──
         val KEY_CHARGE_COMPLETE_SOUND = stringPreferencesKey("charge_complete_sound_path")
@@ -383,6 +396,13 @@ class SettingsRepository(private val context: Context) {
             pan = (prefs[KEY_PAN] ?: 0f).coerceIn(-1f, 1f),
             eqPreset = prefs[KEY_EQ_PRESET] ?: "flat",
             mixerPresets = decodeMixerPresets(prefs[KEY_MIXER_PRESETS]),
+            activeMixerSlot = (prefs[KEY_ACTIVE_MIXER_SLOT] ?: -1).coerceIn(-1, MIXER_PRESET_SLOTS - 1),
+            plugAutoMixEnabled = prefs[KEY_PLUG_AUTO_MIX] ?: false,
+            acMixSlot = (prefs[KEY_AC_MIX_SLOT] ?: -1).coerceIn(-1, MIXER_PRESET_SLOTS - 1),
+            usbMixSlot = (prefs[KEY_USB_MIX_SLOT] ?: -1).coerceIn(-1, MIXER_PRESET_SLOTS - 1),
+            wirelessMixSlot = (prefs[KEY_WIRELESS_MIX_SLOT] ?: -1).coerceIn(-1, MIXER_PRESET_SLOTS - 1),
+            completedChargeSessions = (prefs[KEY_COMPLETED_SESSIONS] ?: 0).coerceAtLeast(0),
+            reviewPromptDismissed = prefs[KEY_REVIEW_DISMISSED] ?: false,
             chargeCompleteSoundPath = prefs[KEY_CHARGE_COMPLETE_SOUND],
             lowBatterySoundPath = prefs[KEY_LOW_BATTERY_SOUND],
             temperatureSoundPath = prefs[KEY_TEMPERATURE_SOUND],
@@ -504,16 +524,30 @@ class SettingsRepository(private val context: Context) {
 
     // ── 사운드 믹서 ──
 
+    /** 값을 직접 만지면 "프리셋 적용 중" 표시(활성 슬롯)를 지웁니다. */
+    private suspend fun MutablePreferences.clearActiveMixerSlot() {
+        this[KEY_ACTIVE_MIXER_SLOT] = -1
+    }
+
     suspend fun setChannelVolume(volume: Float) {
-        context.dataStore.edit { it[KEY_CHANNEL_VOLUME] = volume.coerceIn(0f, 1f) }
+        context.dataStore.edit {
+            it[KEY_CHANNEL_VOLUME] = volume.coerceIn(0f, 1f)
+            it.clearActiveMixerSlot()
+        }
     }
 
     suspend fun setPan(pan: Float) {
-        context.dataStore.edit { it[KEY_PAN] = pan.coerceIn(-1f, 1f) }
+        context.dataStore.edit {
+            it[KEY_PAN] = pan.coerceIn(-1f, 1f)
+            it.clearActiveMixerSlot()
+        }
     }
 
     suspend fun setEqPreset(eqPreset: String) {
-        context.dataStore.edit { it[KEY_EQ_PRESET] = eqPreset }
+        context.dataStore.edit {
+            it[KEY_EQ_PRESET] = eqPreset
+            it.clearActiveMixerSlot()
+        }
     }
 
     /**
@@ -537,6 +571,60 @@ class SettingsRepository(private val context: Context) {
             slots[slot] = null
             prefs[KEY_MIXER_PRESETS] = encodeMixerPresets(slots)
         }
+    }
+
+    /**
+     * 저장된 믹서 프리셋을 실제 설정(볼륨·팬·EQ)에 적용하고 활성 슬롯으로 기록합니다.
+     * 슬롯이 비어 있거나 범위를 벗어나면 false.
+     *
+     * 위젯 프리셋 스위치와 충전 방식별 규칙이 같은 경로로 적용합니다.
+     */
+    suspend fun applyMixerPreset(slot: Int): Boolean {
+        if (slot !in 0 until MIXER_PRESET_SLOTS) return false
+        val preset = settingsFlow.first().mixerPresets.getOrNull(slot) ?: return false
+        context.dataStore.edit {
+            it[KEY_CHANNEL_VOLUME] = preset.volume
+            it[KEY_PAN] = preset.pan
+            it[KEY_EQ_PRESET] = preset.eqPreset
+            it[KEY_ACTIVE_MIXER_SLOT] = slot
+        }
+        return true
+    }
+
+    // ─────────────────────── 충전 방식별 믹서 규칙 ───────────────────────
+
+    suspend fun setPlugAutoMixEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[KEY_PLUG_AUTO_MIX] = enabled }
+    }
+
+    /** [slot] 은 -1(규칙 없음) ~ 4. */
+    suspend fun setPlugMixSlot(plug: com.example.battery.PlugType, slot: Int) {
+        val key = when (plug) {
+            com.example.battery.PlugType.AC -> KEY_AC_MIX_SLOT
+            com.example.battery.PlugType.USB -> KEY_USB_MIX_SLOT
+            com.example.battery.PlugType.WIRELESS -> KEY_WIRELESS_MIX_SLOT
+            com.example.battery.PlugType.NONE -> return
+        }
+        context.dataStore.edit { it[key] = slot.coerceIn(-1, MIXER_PRESET_SLOTS - 1) }
+    }
+
+    // ─────────────────────── 리뷰 유도 ───────────────────────
+
+    /** 완료된 충전 세션 1건을 기록합니다. */
+    suspend fun recordCompletedChargeSession() {
+        context.dataStore.edit {
+            it[KEY_COMPLETED_SESSIONS] = (it[KEY_COMPLETED_SESSIONS] ?: 0) + 1
+        }
+    }
+
+    /** "나중에" — 카운트를 비워 평가 요청 조건이 다시 채워지면 한 번 더 묻습니다. */
+    suspend fun postponeReviewPrompt() {
+        context.dataStore.edit { it[KEY_COMPLETED_SESSIONS] = 0 }
+    }
+
+    /** "아니요" — 이번 설치에서는 더 이상 평가를 요청하지 않습니다. */
+    suspend fun dismissReviewPrompt() {
+        context.dataStore.edit { it[KEY_REVIEW_DISMISSED] = true }
     }
 
     // ── 커스텀 알림음 ──

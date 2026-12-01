@@ -216,10 +216,30 @@ fun MainScreen(viewModel: MainViewModel) {
     var showTrimSheet by remember { mutableStateOf(false) }
     var latestVersionName by remember { mutableStateOf<String?>(null) }
 
+    // 리뷰 요청 — 완료 충전이 3회 이상이고 아직 거절하지 않았다면 한 번만 띄웁니다.
+    var showReviewDialog by remember { mutableStateOf(false) }
+    var reviewAskedThisLaunch by remember { mutableStateOf(false) }
+
     // 앱을 열 때마다 업데이트를 확인합니다.
     // 네트워크가 없거나 확인에 실패해도 아무 것도 하지 않습니다 (조용히 넘어갑니다).
     LaunchedEffect(Unit) {
         UpdateChecker.isUpdateAvailable()?.let { latestVersionName = it.versionName }
+    }
+
+    // 충전 중에는 방해하지 않고, 충전기가 빠진 뒤 앱을 열었을 때 요청합니다.
+    LaunchedEffect(
+        settings.completedChargeSessions,
+        settings.reviewPromptDismissed,
+        batteryInfo.isCharging
+    ) {
+        if (reviewAskedThisLaunch || settings.reviewPromptDismissed) return@LaunchedEffect
+        if (settings.completedChargeSessions < ChargeSettings.REVIEW_PROMPT_MIN_SESSIONS) return@LaunchedEffect
+        if (batteryInfo.isCharging) return@LaunchedEffect
+        delay(2_500L)
+        if (!reviewAskedThisLaunch && !batteryInfo.isCharging) {
+            reviewAskedThisLaunch = true
+            showReviewDialog = true
+        }
     }
 
     // 보상형 광고를 표시하려면 Activity가 필요합니다 (Compose Context로는 부족).
@@ -905,6 +925,8 @@ fun MainScreen(viewModel: MainViewModel) {
             onSelectPreset = { plugType, presetId ->
                 viewModel.setPlugPreset(plugType, presetId)
             },
+            onTogglePlugAutoMix = { viewModel.setPlugAutoMixEnabled(it) },
+            onSelectPlugMixSlot = { plugType, slot -> viewModel.setPlugMixSlot(plugType, slot) },
             onToggleQuiet = { viewModel.setQuietHoursEnabled(it) },
             onSetQuietHours = { start, end -> viewModel.setQuietHours(start, end) },
             onToggleEdgeGlow = { viewModel.setEdgeGlowEnabled(it) },
@@ -946,6 +968,48 @@ fun MainScreen(viewModel: MainViewModel) {
             onRecorded = { file ->
                 showVoiceRecorder = false
                 viewModel.applyRecordedAudio(file)
+            }
+        )
+    }
+
+    // 리뷰 요청 — 충전 습관을 쌓은 사용자에게만, 충전 중이 아닐 때만 띄웁니다.
+    if (showReviewDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showReviewDialog = false
+                viewModel.postponeReviewPrompt()
+            },
+            title = { Text(stringResource(R.string.review_prompt_title)) },
+            text = {
+                Text(
+                    text = stringResource(R.string.review_prompt_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Slate400
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showReviewDialog = false
+                    viewModel.openStorePage()
+                }) {
+                    Text(stringResource(R.string.review_prompt_rate), color = ElectricCyan)
+                }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = {
+                        showReviewDialog = false
+                        viewModel.dismissReviewPrompt()
+                    }) {
+                        Text(stringResource(R.string.review_prompt_never), color = Slate400)
+                    }
+                    TextButton(onClick = {
+                        showReviewDialog = false
+                        viewModel.postponeReviewPrompt()
+                    }) {
+                        Text(stringResource(R.string.review_prompt_later), color = Slate400)
+                    }
+                }
             }
         )
     }

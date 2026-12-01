@@ -696,6 +696,24 @@
 <string name="ceremony_gained">이번 충전 +%1$d%%</string>
 <string name="ceremony_elapsed">%1$s 충전 중</string>
 
+<!-- 충전 방식별 규칙 -->
+<string name="plug_mix_title">충전기별 규칙</string>
+<string name="plug_mix_sub">이 충전기를 꽂으면 저장한 믹서 조합을 자동 적용합니다</string>
+<string name="plug_mix_hint">— 는 규칙 없음, 숫자는 믹서 프리셋 슬롯입니다.</string>
+
+<!-- 평가 요청 -->
+<string name="review_prompt_title">ChargeSound 가 마음에 드시나요?</string>
+<string name="review_prompt_body">짧은 후기가 작은 앱을 더 많은 사람에게 알리는 데 큰 힘이 됩니다. 잠깐만 시간을 내 주세요.</string>
+<string name="review_prompt_rate">평가 남기기</string>
+<string name="review_prompt_never">아니요</string>
+<string name="review_prompt_later">나중에</string>
+<string name="msg_store_open_failed">스토어 페이지를 열 수 없습니다.</string>
+
+<!-- 위젯 믹서 프리셋 스위치 -->
+<string name="widget_preset_fmt">프리셋 %1$d</string>
+<string name="widget_preset_none">프리셋 —</string>
+<string name="widget_preset_cycle_cd">다음 믹서 프리셋 적용</string>
+
 <!-- Custom Notification Sounds -->
 <string name="custom_sounds_title">커스텀 알림음</string>
 <string name="custom_sounds_sub">경고별로 사운드를 지정</string>

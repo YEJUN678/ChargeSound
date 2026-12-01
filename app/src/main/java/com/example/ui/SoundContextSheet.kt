@@ -61,6 +61,8 @@ fun SoundContextSettingsSheet(
     onDismiss: () -> Unit,
     onTogglePlugSpecific: (Boolean) -> Unit,
     onSelectPreset: (PlugType, String) -> Unit,
+    onTogglePlugAutoMix: (Boolean) -> Unit = {},
+    onSelectPlugMixSlot: (PlugType, Int) -> Unit = { _, _ -> },
     onToggleQuiet: (Boolean) -> Unit,
     onSetQuietHours: (Int, Int) -> Unit,
     onToggleEdgeGlow: (Boolean) -> Unit = {},
@@ -126,6 +128,72 @@ fun SoundContextSettingsSheet(
                     }
                 }
             }
+        }
+
+        HorizontalDivider(color = Slate800)
+        Spacer(Modifier.height(16.dp))
+
+        // ── 충전 방식별 믹서 규칙 ──
+        // 충전기를 꽑으면 저장해 둔 볼륨·팬·EQ 조합을 자동으로 바꿉니다.
+        ToggleRow(
+            title = stringResource(R.string.plug_mix_title),
+            subtitle = stringResource(R.string.plug_mix_sub),
+            checked = settings.plugAutoMixEnabled,
+            onCheckedChange = onTogglePlugAutoMix
+        )
+
+        if (settings.plugAutoMixEnabled) {
+            Spacer(Modifier.height(14.dp))
+            listOf(
+                PlugType.AC to settings.acMixSlot,
+                PlugType.USB to settings.usbMixSlot,
+                PlugType.WIRELESS to settings.wirelessMixSlot
+            ).forEach { (plugType, currentSlot) ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(plugType.displayNameRes),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Slate400,
+                        modifier = Modifier.weight(1f)
+                    )
+                    // 0번 칸은 "규칙 없음", 1~5번은 믹서 프리셋 슬롯입니다.
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        repeat(com.example.data.SettingsRepository.MIXER_PRESET_SLOTS + 1) { i ->
+                            val slot = i - 1
+                            val selected = currentSlot == slot
+                            Surface(
+                                color = if (selected) ElectricCyan else Slate800,
+                                shape = RoundedCornerShape(8.dp),
+                                border = BorderStroke(1.dp, if (selected) ElectricCyan else Slate700),
+                                modifier = Modifier.clickable { onSelectPlugMixSlot(plugType, slot) }
+                            ) {
+                                Box(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = if (slot < 0) "—" else "${slot + 1}",
+                                        color = if (selected) Color.Black else Color.White,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Text(
+                text = stringResource(R.string.plug_mix_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = Slate700
+            )
         }
 
         HorizontalDivider(color = Slate800)

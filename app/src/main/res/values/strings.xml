@@ -702,6 +702,24 @@
 <string name="ceremony_gained">+%1$d%% this session</string>
 <string name="ceremony_elapsed">%1$s charging</string>
 
+<!-- Charging setup rules (per charger type) -->
+<string name="plug_mix_title">Charger setup rules</string>
+<string name="plug_mix_sub">Apply a saved mix automatically when this charger is plugged in</string>
+<string name="plug_mix_hint">— means no rule. Numbers are your mixer preset slots.</string>
+
+<!-- Review prompt -->
+<string name="review_prompt_title">Enjoying ChargeSound?</string>
+<string name="review_prompt_body">A short review helps a small app like ours reach more people. It only takes a moment.</string>
+<string name="review_prompt_rate">Write a review</string>
+<string name="review_prompt_never">No thanks</string>
+<string name="review_prompt_later">Maybe later</string>
+<string name="msg_store_open_failed">Could not open the store page.</string>
+
+<!-- Widget mixer preset switch -->
+<string name="widget_preset_fmt">Mix %1$d</string>
+<string name="widget_preset_none">Mix —</string>
+<string name="widget_preset_cycle_cd">Apply the next mixer preset</string>
+
 <!-- Custom Notification Sounds -->
 <string name="custom_sounds_title">Custom Notification Sounds</string>
 <string name="custom_sounds_sub">Set custom sounds for alerts</string>
