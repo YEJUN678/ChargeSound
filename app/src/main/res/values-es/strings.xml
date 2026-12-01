@@ -651,6 +651,19 @@
 <string name="eq_treble_boost">Agudos+</string>
 <string name="eq_vocal_boost">Voz+</string>
 
+<!-- Mis mezclas guardadas -->
+<string name="mixer_preset_title">Mis mezclas guardadas</string>
+<string name="mixer_preset_slots">%1$d/5 guardadas</string>
+<string name="mixer_preset_hint">Toca una ranura vacía para guardar · una guardada para aplicar · mantén pulsada para borrar</string>
+<string name="msg_mixer_preset_saved">Mezcla %1$d guardada.</string>
+<string name="msg_mixer_preset_loaded">Mezcla %1$d aplicada.</string>
+<string name="msg_mixer_preset_cleared">Mezcla %1$d borrada.</string>
+
+<!-- Ceremonia de carga completa -->
+<string name="ceremony_title">¡Carga completa!</string>
+<string name="ceremony_gained">+%1$d%% en esta sesión</string>
+<string name="ceremony_elapsed">Cargando durante %1$s</string>
+
 <!-- Custom Notification Sounds -->
 <string name="custom_sounds_title">Sonidos de notificación personalizados</string>
 <string name="custom_sounds_sub">Define sonidos para cada alerta</string>

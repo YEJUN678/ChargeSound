@@ -689,6 +689,19 @@
 <string name="eq_treble_boost">Treble+</string>
 <string name="eq_vocal_boost">Vocal+</string>
 
+<!-- My Mixer Presets -->
+<string name="mixer_preset_title">My mixer presets</string>
+<string name="mixer_preset_slots">%1$d/5 saved</string>
+<string name="mixer_preset_hint">Tap an empty slot to save · tap a saved slot to load · hold to clear</string>
+<string name="msg_mixer_preset_saved">Mixer preset %1$d saved.</string>
+<string name="msg_mixer_preset_loaded">Mixer preset %1$d applied.</string>
+<string name="msg_mixer_preset_cleared">Mixer preset %1$d cleared.</string>
+
+<!-- Charge Complete Ceremony -->
+<string name="ceremony_title">Fully charged!</string>
+<string name="ceremony_gained">+%1$d%% this session</string>
+<string name="ceremony_elapsed">%1$s charging</string>
+
 <!-- Custom Notification Sounds -->
 <string name="custom_sounds_title">Custom Notification Sounds</string>
 <string name="custom_sounds_sub">Set custom sounds for alerts</string>

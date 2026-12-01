@@ -58,6 +58,11 @@ class SettingsRepository(private val context: Context) {
         val KEY_CHANNEL_VOLUME = floatPreferencesKey("channel_volume")
         val KEY_PAN = floatPreferencesKey("sound_pan")
         val KEY_EQ_PRESET = stringPreferencesKey("eq_preset")
+        /**
+         * 내 믹서 프리셋 5슬롯. ";" 로 슬롯을 나누고 슬롯 안은 "볼륨,팬,EQ" 형태입니다.
+         * 빈 슬롯은 빈 문자열 — 예: "0.85,0.0,flat;;0.5,-0.2,bass_boost;;"
+         */
+        val KEY_MIXER_PRESETS = stringPreferencesKey("mixer_presets")
 
         // ── 커스텀 알림음 ──
         val KEY_CHARGE_COMPLETE_SOUND = stringPreferencesKey("charge_complete_sound_path")
@@ -179,6 +184,12 @@ class SettingsRepository(private val context: Context) {
 
     // ── 충전 기록 (통계) ──
     val KEY_CHARGE_HISTORY = stringPreferencesKey("charge_history_json")
+
+    /** 내 믹서 프리셋 슬롯 수 (UI 와 저장소가 공유) */
+    const val MIXER_PRESET_SLOTS = 5
+
+    /** 저장을 허용하는 EQ 프리셋 이름 — SoundManager.EQ_PRESETS 와 동일해야 합니다. */
+    private val MIXER_EQ_PRESETS = setOf("flat", "bass_boost", "treble_boost", "vocal_boost")
     }
 
     /**
@@ -210,6 +221,34 @@ class SettingsRepository(private val context: Context) {
     /** "id:count,id:count" 형태의 직렬화 */
     private fun encodeProgress(map: Map<String, Int>): String =
         map.entries.joinToString(",") { "${it.key}:${it.value}" }
+
+    /**
+     * 내 믹서 프리셋 5슬롯 직렬화 — "볼륨,팬,EQ" 를 ";" 로 나눠 저장합니다.
+     * 빈 슬롯은 빈 조각이므로 슬롯 인덱스가 그대로 유지됩니다.
+     */
+    internal fun encodeMixerPresets(slots: List<MixerPreset?>): String =
+        List(MIXER_PRESET_SLOTS) { i ->
+            slots.getOrNull(i)?.let { "${it.volume},${it.pan},${it.eqPreset}" } ?: ""
+        }.joinToString(";")
+
+    /** 잘못된 값이 저장돼도 슬롯 5개를 항상 돌려주어 UI 가 크래시하지 않게 합니다. */
+    internal fun decodeMixerPresets(raw: String?): List<MixerPreset?> {
+        val parts = (raw ?: "").split(";")
+        return List(MIXER_PRESET_SLOTS) { i ->
+            val slot = parts.getOrNull(i).orEmpty()
+            if (slot.isBlank()) return@List null
+            val bits = slot.split(",")
+            val volume = bits.getOrNull(0)?.toFloatOrNull() ?: return@List null
+            val pan = bits.getOrNull(1)?.toFloatOrNull() ?: return@List null
+            val eq = bits.getOrNull(2) ?: return@List null
+            if (eq !in MIXER_EQ_PRESETS) return@List null
+            MixerPreset(
+                volume = volume.coerceIn(0f, 1f),
+                pan = pan.coerceIn(-1f, 1f),
+                eqPreset = eq
+            )
+        }
+    }
 
     private fun decodeProgress(raw: String?): Map<String, Int> {
         if (raw.isNullOrBlank()) return emptyMap()
@@ -343,6 +382,7 @@ class SettingsRepository(private val context: Context) {
             channelVolume = (prefs[KEY_CHANNEL_VOLUME] ?: 0.85f).coerceIn(0f, 1f),
             pan = (prefs[KEY_PAN] ?: 0f).coerceIn(-1f, 1f),
             eqPreset = prefs[KEY_EQ_PRESET] ?: "flat",
+            mixerPresets = decodeMixerPresets(prefs[KEY_MIXER_PRESETS]),
             chargeCompleteSoundPath = prefs[KEY_CHARGE_COMPLETE_SOUND],
             lowBatterySoundPath = prefs[KEY_LOW_BATTERY_SOUND],
             temperatureSoundPath = prefs[KEY_TEMPERATURE_SOUND],
@@ -474,6 +514,29 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setEqPreset(eqPreset: String) {
         context.dataStore.edit { it[KEY_EQ_PRESET] = eqPreset }
+    }
+
+    /**
+     * 믹서 프리셋을 슬롯에 저장합니다. 슬롯이 범위를 벗어나면 아무것도 하지 않습니다.
+     * 빈 슬롯이 아닌 곳에 덮어써도 됩니다(재저장).
+     */
+    suspend fun saveMixerPreset(slot: Int, preset: MixerPreset) {
+        if (slot !in 0 until MIXER_PRESET_SLOTS) return
+        context.dataStore.edit { prefs ->
+            val slots = decodeMixerPresets(prefs[KEY_MIXER_PRESETS]).toMutableList()
+            slots[slot] = preset
+            prefs[KEY_MIXER_PRESETS] = encodeMixerPresets(slots)
+        }
+    }
+
+    /** 믹서 프리셋 슬롯 개수 — UI와 저장소가 같은 값을 씁니다. */
+    suspend fun clearMixerPreset(slot: Int) {
+        if (slot !in 0 until MIXER_PRESET_SLOTS) return
+        context.dataStore.edit { prefs ->
+            val slots = decodeMixerPresets(prefs[KEY_MIXER_PRESETS]).toMutableList()
+            slots[slot] = null
+            prefs[KEY_MIXER_PRESETS] = encodeMixerPresets(slots)
+        }
     }
 
     // ── 커스텀 알림음 ──

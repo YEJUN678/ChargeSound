@@ -30,7 +30,9 @@ object ChargingSessionTracker {
         val etaMillis: Long?,
         /** 충전 중 1시간당 상승하는 % (측정 불가하면 null) */
         val percentPerHour: Float?,
-        val isActive: Boolean
+        val isActive: Boolean,
+        /** 충전 시작 시 잔량(%). 세션 정보가 없으면 0 — 완충 세리머니의 상승량 계산에 씁니다. */
+        val startLevel: Int = 0
     )
 
     /** 이번 세션에서 관측한 최고 온도 — 기록 종료 시 통계에 넣습니다. */
@@ -173,14 +175,16 @@ object ChargingSessionTracker {
             val session = repo.readSession()
 
             if (!info.isCharging || session.startedAt <= 0L) {
-                return Snapshot(0L, null, null, false)
+                return Snapshot(0L, null, null, false, 0)
             }
 
             val settings = repo.settingsFlow.first()
             val target = settings.alarmTargetPercent
             val remainingPercent = target - info.level
             val elapsed = now - session.startedAt
-            if (remainingPercent <= 0) return Snapshot(elapsed.coerceAtLeast(0L), null, null, true)
+            if (remainingPercent <= 0) {
+                return Snapshot(elapsed.coerceAtLeast(0L), null, null, true, session.startLevel)
+            }
 
             val gained = info.level - session.startLevel
             // 시작 직후에는 아직 1%가 오르지 않아도, 같은 충전 방식의 최근 기록으로
@@ -207,10 +211,10 @@ object ChargingSessionTracker {
                 (remainingPercent.toFloat() / perHour * 3_600_000f).toLong()
             }
 
-            Snapshot(elapsed, eta, perHour, true)
+            Snapshot(elapsed, eta, perHour, true, session.startLevel)
         } catch (e: Exception) {
             Log.w(TAG, "snapshot failed", e)
-            Snapshot(0L, null, null, false)
+            Snapshot(0L, null, null, false, 0)
         }
     }
 

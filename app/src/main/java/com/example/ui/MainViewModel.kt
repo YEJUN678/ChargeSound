@@ -26,6 +26,7 @@ import com.example.data.SettingsRepository
 import com.example.data.SoundMode
 import com.example.service.ChargingMonitorService
 import com.example.sound.SoundManager
+import com.example.ui.theme.AccentPalette
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -444,6 +445,46 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // ─────────────────────── 내 믹서 프리셋 ───────────────────────
+
+    /** 현재 볼륨·팬·EQ 조합을 슬롯에 저장합니다. */
+    fun saveMixerPreset(slot: Int) {
+        val current = settings.value
+        viewModelScope.launch {
+            repository.saveMixerPreset(
+                slot,
+                com.example.data.MixerPreset(current.channelVolume, current.pan, current.eqPreset)
+            )
+            _userMessage.value = msg(R.string.msg_mixer_preset_saved, slot + 1)
+        }
+    }
+
+    /** 슬롯에 저장된 조합을 불러와 즉시 적용합니다. */
+    fun loadMixerPreset(slot: Int) {
+        val preset = settings.value.mixerPresets.getOrNull(slot) ?: return
+        viewModelScope.launch {
+            repository.setChannelVolume(preset.volume)
+            repository.setPan(preset.pan)
+            repository.setEqPreset(preset.eqPreset)
+            // 재생 중인 사운드에도 즉시 반영
+            com.example.sound.ChargingAmbience.setVolume(preset.volume)
+            com.example.sound.SoundManager.updatePlayingSoundParameters(
+                settings.value.volume,
+                preset.pan,
+                preset.eqPreset
+            )
+            _userMessage.value = msg(R.string.msg_mixer_preset_loaded, slot + 1)
+        }
+    }
+
+    /** 슬롯을 비웁니다. */
+    fun clearMixerPreset(slot: Int) {
+        viewModelScope.launch {
+            repository.clearMixerPreset(slot)
+            _userMessage.value = msg(R.string.msg_mixer_preset_cleared, slot + 1)
+        }
+    }
+
     fun clearCustomAudio() {
         viewModelScope.launch {
             repository.clearCustomAudio()
@@ -625,11 +666,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // ─────────────────────── 조용한 시간 ───────────────────────
 
+    // ─────────────────────── 강조색 ───────────────────────
+
+    /**
+     * 설정 창에서 고른 색의 즉시 미리보기.
+     *
+     * DataStore 저장은 비동기라 한 박자가 늦게 반영되므로, 고른 순간 이 값을
+     * 테마에 먼저 먹여 whole-app 미리보기를 즉시 실행합니다. 저장이 끝나면
+     * [settings] 와 같은 값이 되어 자연스럽게 대체됩니다.
+     */
+    private val _accentPreview = MutableStateFlow<AccentPalette?>(null)
+    val accentPreview: StateFlow<AccentPalette?> = _accentPreview.asStateFlow()
+
     fun setAccentKey(key: String) {
+        _accentPreview.value = AccentPalette.fromKey(key, settings.value.customAccentArgb)
         viewModelScope.launch { repository.setAccentKey(key) }
     }
 
     fun setCustomAccentArgb(argb: Long) {
+        // 저장소가 커스텀 색을 고르면 accentKey 를 "custom" 으로 함께 바꿉니다.
+        _accentPreview.value = AccentPalette.fromKey("custom", argb)
         viewModelScope.launch { repository.setCustomAccentArgb(argb) }
     }
 
@@ -828,6 +884,43 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _isPlayingPreview.value = false
         _activePlayingId.value = null
         AdManager.setCoreFeatureBusy(false)
+    }
+
+    /**
+     * 충전 완료 세리머니 알림음 — 100% 도달 시 세션당 한 번만 재생합니다.
+     *
+     * 커스텀 "충전 완료" 알림음이 있으면 그걸, 없으면 지금쓰는 충전 사운드를 재생합니다.
+     * 조용한 시간·소리 설정을 존중하고, 목표 알림 루틴이 이미 100% 소리를
+     * 냈으면(중복 방지) 조용히 건너뜁니다.
+     */
+    fun playChargeCompleteCeremony() {
+        val currentSettings = settings.value
+        if (!currentSettings.soundEnabled || !currentSettings.completionRoutineSound) return
+        // 목표가 100%이고 이미 알림이 울렸다면 소리·진동을 겹쳐서 내지 않습니다.
+        if (currentSettings.firedAlarmTargets.contains(100)) return
+
+        val nowMinuteOfDay = java.util.Calendar.getInstance().let {
+            it.get(java.util.Calendar.HOUR_OF_DAY) * 60 + it.get(java.util.Calendar.MINUTE)
+        }
+        if (currentSettings.isQuietHourNow(nowMinuteOfDay)) return
+
+        val context = getApplication<Application>()
+        if (currentSettings.vibrationEnabled) triggerVibration(context)
+
+        AdManager.setCoreFeatureBusy(true)
+        val customPath = currentSettings.chargeCompleteSoundPath
+        val soundPath = customPath ?: when (currentSettings.soundMode) {
+            SoundMode.CUSTOM -> currentSettings.customSoundPath
+            SoundMode.PRESET -> SoundManager.getPresetFile(context, currentSettings.presetSoundId).absolutePath
+        }
+        SoundManager.playSound(
+            context = context,
+            filePath = soundPath,
+            volume = currentSettings.volume,
+            // 완료음은 길이 제한 없이 끝까지 재생합니다(구간 선택도 적용하지 않습니다).
+            durationSeconds = -1,
+            onCompletion = { AdManager.setCoreFeatureBusy(false) }
+        )
     }
 
     fun simulateCharging(context: Context) {

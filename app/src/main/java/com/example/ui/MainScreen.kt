@@ -331,6 +331,23 @@ fun MainScreen(viewModel: MainViewModel) {
         session = ChargingSessionTracker.Snapshot(0L, null, null, false)
     }
 
+    // ── 충전 완료 세리머니 ──
+    // 100% 에 도달하면 세션당 한 번만 뜁니다. 전원을 뽑으면 다음 세션을 위해 초기화됩니다.
+    var ceremonyDismissed by remember { mutableStateOf(false) }
+    var ceremonyCelebrated by remember { mutableStateOf(false) }
+    LaunchedEffect(batteryInfo.isCharging, batteryInfo.level) {
+        if (!batteryInfo.isCharging) {
+            ceremonyDismissed = false
+            ceremonyCelebrated = false
+        } else if (batteryInfo.level >= 100 && !ceremonyCelebrated) {
+            ceremonyCelebrated = true
+            viewModel.playChargeCompleteCeremony()
+        }
+    }
+    val ceremonyVisible = batteryInfo.isCharging &&
+        batteryInfo.level >= 100 &&
+        !ceremonyDismissed
+
     // 히어로 카드용 전력(W) — 충전 중일 때만 샘플링합니다.
     val powerTracker = remember { PowerTracker.get(context) }
     var heroWatts by remember { mutableStateOf<Float?>(null) }
@@ -531,6 +548,19 @@ fun MainScreen(viewModel: MainViewModel) {
                 onTestClick = { viewModel.simulateCharging(context) }
             )
 
+            // 충전 완료 세리머니 카드 — 히어로 바로 아래에서 한 번 등장합니다.
+            AnimatedVisibility(
+                visible = ceremonyVisible,
+                enter = fadeIn(tween(Motion.FAST_MILLIS)),
+                exit = fadeOut(tween(Motion.FAST_MILLIS))
+            ) {
+                CeremonyCard(
+                    gainedPercent = (batteryInfo.level - session.startLevel).coerceAtLeast(0),
+                    elapsedMillis = session.elapsedMillis,
+                    onDismiss = { ceremonyDismissed = true }
+                )
+            }
+
             // Tabs: 0: Sound (MP3), 1: Animation (MP4/AVI), 2: Battery Info
             //
             // 인디케이터를 직접 그리지 않고 기본값을 씁니다.
@@ -691,6 +721,9 @@ fun MainScreen(viewModel: MainViewModel) {
                         onChannelVolumeChange = { viewModel.setChannelVolume(it) },
                         onPanChange = { viewModel.setPan(it) },
                         onEqPresetChange = { viewModel.setEqPreset(it) },
+                        onSaveMixerPreset = { viewModel.saveMixerPreset(it) },
+                        onLoadMixerPreset = { viewModel.loadMixerPreset(it) },
+                        onClearMixerPreset = { viewModel.clearMixerPreset(it) },
                         onPickAlertSound = { target ->
                             pendingAlertSoundTarget = target
                             alertSoundPickerLauncher.launch("audio/*")
@@ -1295,6 +1328,9 @@ fun SoundSettingsTab(
     onChannelVolumeChange: (Float) -> Unit,
     onPanChange: (Float) -> Unit,
     onEqPresetChange: (String) -> Unit,
+    onSaveMixerPreset: (Int) -> Unit,
+    onLoadMixerPreset: (Int) -> Unit,
+    onClearMixerPreset: (Int) -> Unit,
     onPickAlertSound: (String) -> Unit,
     onClearAlertSound: (String) -> Unit,
     onWidgetSkinStyleChange: (String) -> Unit,
@@ -2017,7 +2053,10 @@ fun SoundSettingsTab(
                 isPlayingPreview = isPlayingPreview,
                 onChannelVolumeChange = onChannelVolumeChange,
                 onPanChange = onPanChange,
-                onEqPresetChange = onEqPresetChange
+                onEqPresetChange = onEqPresetChange,
+                onSavePreset = onSaveMixerPreset,
+                onLoadPreset = onLoadMixerPreset,
+                onClearPreset = onClearMixerPreset
             )
         }
 
@@ -3712,13 +3751,89 @@ private fun MixerSpectrum(
 }
 
 /** 사운드 믹서 — 채널 볼륨 · 스테레오 팬 · EQ 프리셋 카드 */
+/**
+ * 충전 완료 세리머니 카드 — 100% 도달을 시각적으로 축하합니다.
+ *
+ * 소리·진동은 [com.example.ui.MainViewModel.playChargeCompleteCeremony] 가 세션당
+ * 한 번만 재생하고, 이 카드는 표시와 닫기만 담당합니다.
+ */
+@Composable
+private fun CeremonyCard(
+    gainedPercent: Int,
+    elapsedMillis: Long,
+    onDismiss: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.screen, vertical = Spacing.xs),
+        shape = AppShapes.md,
+        colors = CardDefaults.cardColors(containerColor = ElectricGreen.copy(alpha = 0.12f)),
+        border = BorderStroke(1.dp, ElectricGreen.copy(alpha = 0.55f))
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                color = ElectricGreen.copy(alpha = 0.18f),
+                shape = CircleShape,
+                modifier = Modifier.size(44.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Filled.BatteryChargingFull,
+                        contentDescription = null,
+                        tint = ElectricGreen
+                    )
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.ceremony_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+                Text(
+                    text = stringResource(R.string.ceremony_gained, gainedPercent),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ElectricGreen
+                )
+                if (elapsedMillis > 0L) {
+                    Text(
+                        text = stringResource(
+                            R.string.ceremony_elapsed,
+                            formatDurationShort(elapsedMillis)
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Slate400
+                    )
+                }
+            }
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = stringResource(R.string.a11y_close),
+                    tint = Slate400
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SoundLayerMixerCard(
     settings: ChargeSettings,
     isPlayingPreview: Boolean,
     onChannelVolumeChange: (Float) -> Unit,
     onPanChange: (Float) -> Unit,
-    onEqPresetChange: (String) -> Unit
+    onEqPresetChange: (String) -> Unit,
+    onSavePreset: (Int) -> Unit,
+    onLoadPreset: (Int) -> Unit,
+    onClearPreset: (Int) -> Unit
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -3842,6 +3957,87 @@ private fun SoundLayerMixerCard(
 
             Text(
                 text = stringResource(R.string.mixer_eq_sub),
+                style = MaterialTheme.typography.labelSmall,
+                color = Slate600,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+
+            // ── 내 믹서 프리셋: 슬롯 5개 ──
+            // 빈 슬롯을 누르면 현재 조합이 저장되고, 저장된 슬롯을 누르면
+            // 그 조합이 즉시 적용됩니다. 저장된 슬롯은 길게 누르면 비웁니다.
+            Spacer(modifier = Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.mixer_preset_title),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Slate400,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = stringResource(R.string.mixer_preset_slots, settings.mixerPresets.count { it != null }),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Slate600
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                settings.mixerPresets.forEachIndexed { index, preset ->
+                    val filled = preset != null
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (filled) ElectricCyan.copy(alpha = 0.16f) else Slate800)
+                            .border(
+                                width = 1.dp,
+                                color = if (filled) ElectricCyan else Slate700,
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                            .combinedClickable(
+                                onClick = {
+                                    if (filled) onLoadPreset(index) else onSavePreset(index)
+                                },
+                                onLongClick = {
+                                    if (filled) onClearPreset(index)
+                                }
+                            )
+                            .padding(vertical = 10.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (filled) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = "${index + 1}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ElectricCyan
+                                )
+                                Text(
+                                    text = "${(preset!!.volume * 100).toInt()}%",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Slate400
+                                )
+                            }
+                        } else {
+                            Text(
+                                text = "${index + 1}",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Medium,
+                                color = Slate600
+                            )
+                        }
+                    }
+                }
+            }
+            Text(
+                text = stringResource(R.string.mixer_preset_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = Slate600,
                 modifier = Modifier.padding(top = 8.dp)

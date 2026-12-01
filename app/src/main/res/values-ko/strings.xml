@@ -683,6 +683,19 @@
 <string name="eq_treble_boost">트레블+</string>
 <string name="eq_vocal_boost">보컬+</string>
 
+<!-- 내 믹서 프리셋 -->
+<string name="mixer_preset_title">내 믹서 프리셋</string>
+<string name="mixer_preset_slots">%1$d/5 저장됨</string>
+<string name="mixer_preset_hint">빈 슬롯을 누르면 저장 · 저장된 슬롯을 누르면 적용 · 길게 누르면 삭제</string>
+<string name="msg_mixer_preset_saved">믹서 프리셋 %1$d 저장됨.</string>
+<string name="msg_mixer_preset_loaded">믹서 프리셋 %1$d 적용됨.</string>
+<string name="msg_mixer_preset_cleared">믹서 프리셋 %1$d 삭제됨.</string>
+
+<!-- 충전 완료 세리머니 -->
+<string name="ceremony_title">완충 완료!</string>
+<string name="ceremony_gained">이번 충전 +%1$d%%</string>
+<string name="ceremony_elapsed">%1$s 충전 중</string>
+
 <!-- Custom Notification Sounds -->
 <string name="custom_sounds_title">커스텀 알림음</string>
 <string name="custom_sounds_sub">경고별로 사운드를 지정</string>

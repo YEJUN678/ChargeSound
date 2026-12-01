@@ -55,6 +55,16 @@ object PremiumAnimationModes {
         byMode.entries.firstOrNull { it.value == id }?.key
 }
 
+/**
+ * 믹서 프리셋 슬롯 하나 — 채널 볼륨·팬·EQ 조합을 그대로 담습니다.
+ * 슬롯이 비어 있으면 [ChargeSettings.mixerPresets] 에서 null 로 표현됩니다.
+ */
+data class MixerPreset(
+    val volume: Float,
+    val pan: Float,
+    val eqPreset: String
+)
+
 data class SoundPreset(
     val id: String,
     @StringRes val nameRes: Int,
@@ -95,6 +105,8 @@ data class ChargeSettings(
     val pan: Float = 0f,
     /** EQ 프리셋. "flat", "bass_boost", "treble_boost", "vocal_boost" 중 하나 */
     val eqPreset: String = "flat",
+    /** 내 믹서 프리셋 슬롯 5개 (null = 빈 슬롯). 볼륨·팬·EQ 조합을 저장합니다. */
+    val mixerPresets: List<MixerPreset?> = List(5) { null },
     val customSoundName: String? = null,
     val customSoundPath: String? = null,
     val vibrationEnabled: Boolean = true,

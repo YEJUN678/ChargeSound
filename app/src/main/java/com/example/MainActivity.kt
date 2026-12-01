@@ -36,10 +36,13 @@ class MainActivity : ComponentActivity() {
             // (전역 색 상수에 반영하는 방식은 MyApplicationTheme 참조)
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             val batteryInfo by viewModel.batteryInfo.collectAsStateWithLifecycle()
+            // 설정 창에서 고른 색 즉시 미리보기 — 저장이 끝나기 전에 whole-app 미리보기가 돌아갑니다.
+            val accentPreview by viewModel.accentPreview.collectAsStateWithLifecycle()
 
             // 충전 중에는 선명한 네온, 완충 상태에서는 차분한 그린으로 자연스럽게 전환합니다.
             // 연결이 끊긴 평소 화면에서는 사용자가 선택한 팔레트를 그대로 유지합니다.
-            val userAccent = AccentPalette.fromKey(settings.accentKey, settings.customAccentArgb)
+            val userAccent = accentPreview
+                ?: AccentPalette.fromKey(settings.accentKey, settings.customAccentArgb)
             val completionProgress by animateFloatAsState(
                 targetValue = if (batteryInfo.isCharging && batteryInfo.level >= 100) 1f else 0f,
                 animationSpec = tween(durationMillis = 1_100),
