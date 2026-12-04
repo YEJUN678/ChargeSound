@@ -7,6 +7,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import java.net.HttpURLConnection
+import java.net.URLEncoder
 import java.net.URL
 import java.util.Locale
 
@@ -33,7 +34,11 @@ object AdminBackend {
     /** Apps Script Code.gs 의 ADMIN_TOKEN 과 같아야 합니다. */
     private const val ADMIN_TOKEN = "chargesound-admin-2026"
 
-    private const val TIMEOUT_MS = 8_000
+    private const val CONNECT_TIMEOUT_MS = 10_000
+    private const val READ_TIMEOUT_MS = 30_000
+
+    /** 전체 요청 제한 — Apps Script 콜드스타트 + 시트 생성은 10초 넘기도 합니다. */
+    private const val TOTAL_TIMEOUT_MS = 40_000L
 
     fun isEnabled(): Boolean = BACKEND_URL.isNotBlank()
 
@@ -93,12 +98,12 @@ object AdminBackend {
             .put("adFreeMinutes", adFreeMinutes)
             .put("ackGiftAt", ackGiftAt)
             .put("ackNoticeId", ackNoticeId)
-        return parseSync(post(payload))
+        return parseSync(request(payload))
     }
 
     /** 관리자: 사용자 전체 목록. 실패 시 null, 성공 시 목록(비어 있을 수 있음). */
     suspend fun adminList(): List<AdminUser>? {
-        val json = post(
+        val json = request(
             JSONObject()
                 .put("action", "adminList")
                 .put("token", ADMIN_TOKEN)
@@ -129,7 +134,7 @@ object AdminBackend {
 
     /** 관리자: 선물 지급. kind = "adfree" | "permanent" */
     suspend fun grant(deviceId: String, kind: String, until: Long): Boolean =
-        postOk(
+        requestOk(
             JSONObject()
                 .put("action", "grant")
                 .put("token", ADMIN_TOKEN)
@@ -140,7 +145,7 @@ object AdminBackend {
 
     /** 관리자: 선물 회수. */
     suspend fun revoke(deviceId: String): Boolean =
-        postOk(
+        requestOk(
             JSONObject()
                 .put("action", "revoke")
                 .put("token", ADMIN_TOKEN)
@@ -149,7 +154,7 @@ object AdminBackend {
 
     /** 관리자: 공지 보내기. target = "all" 또는 deviceId */
     suspend fun notice(target: String, text: String): Boolean =
-        postOk(
+        requestOk(
             JSONObject()
                 .put("action", "notice")
                 .put("token", ADMIN_TOKEN)
@@ -166,23 +171,35 @@ object AdminBackend {
         ""
     }
 
-    private suspend fun postOk(payload: JSONObject): Boolean =
-        post(payload)?.optBoolean("ok") == true
+    private suspend fun requestOk(payload: JSONObject): Boolean =
+        request(payload)?.optBoolean("ok") == true
 
-    private suspend fun post(payload: JSONObject): JSONObject? =
+    /**
+     * 백엔드 요청 — **GET + 쿼리 파라미터**로 보냅니다.
+     *
+     * Apps Script 웹 앱은 POST 에게 항상 302 리다이렉트를 돌려주는데,
+     * 표준 HTTP 클라이언트는 그곳에서 POST 본문을 버리고 GET으로 재요청합니다.
+     * 그 결과 서버에 빈 본문이 도달해 `bad json` 오류가 났습니다.
+     * GET 은 본문이 필요 없어 리다이렉트를 그대로 통과합니다.
+     */
+    private suspend fun request(payload: JSONObject): JSONObject? =
         withContext(Dispatchers.IO) {
-            withTimeoutOrNull(TIMEOUT_MS.toLong()) {
+            withTimeoutOrNull(TOTAL_TIMEOUT_MS) {
                 try {
-                    val conn = URL(BACKEND_URL).openConnection() as HttpURLConnection
-                    conn.connectTimeout = TIMEOUT_MS
-                    conn.readTimeout = TIMEOUT_MS
-                    conn.requestMethod = "POST"
-                    conn.doOutput = true
-                    //프리플라이트를 피하도록 plain text 로 보냅니다 (Apps Script 가 그대로 받음).
-                    conn.setRequestProperty("Content-Type", "text/plain; charset=utf-8")
-                    conn.outputStream.use {
-                        it.write(payload.toString().toByteArray(Charsets.UTF_8))
+                    val query = StringBuilder()
+                    val keys = payload.keys()
+                    while (keys.hasNext()) {
+                        val key = keys.next()
+                        if (query.isNotEmpty()) query.append('&')
+                        query.append(URLEncoder.encode(key, "UTF-8"))
+                        query.append('=')
+                        query.append(URLEncoder.encode(payload.get(key).toString(), "UTF-8"))
                     }
+                    val conn = URL("$BACKEND_URL?$query").openConnection() as HttpURLConnection
+                    conn.connectTimeout = CONNECT_TIMEOUT_MS
+                    conn.readTimeout = READ_TIMEOUT_MS
+                    conn.requestMethod = "GET"
+                    conn.instanceFollowRedirects = true
                     val code = conn.responseCode
                     if (code !in 200..299) {
                         Log.w(TAG, "backend returned $code")

@@ -180,8 +180,8 @@ function adminList() {
     if (!str_(v[0])) continue;
     devices.push({
       deviceId: str_(v[0]),
-      firstSeen: str_(v[1]),
-      lastSeen: str_(v[2]),
+      firstSeen: fmtDate_(v[1]),
+      lastSeen: fmtDate_(v[2]),
       model: str_(v[3]),
       manufacturer: str_(v[4]),
       sdk: num_(v[5]),
@@ -296,6 +296,14 @@ function nowStr_() {
 }
 
 function str_(v) { return v === null || v === undefined ? '' : String(v); }
+
+/** 시트가 날짜 문자열을 Date 로 자동 변환해 둔 경우 다시 'yyyy-MM-dd HH:mm' 형태로. */
+function fmtDate_(v) {
+  if (v instanceof Date) {
+    return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+  }
+  return str_(v);
+}
 function num_(v) {
   var n = Number(v);
   return isFinite(n) ? n : 0;
