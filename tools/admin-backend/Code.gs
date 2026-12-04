@@ -78,9 +78,17 @@ function handle(body) {
     requireToken(body);
     return grantGift(body);
   }
+  if (action === 'grantAll') {
+    requireToken(body);
+    return grantAll(body);
+  }
   if (action === 'revoke') {
     requireToken(body);
     return revokeGift(body);
+  }
+  if (action === 'revokeAll') {
+    requireToken(body);
+    return revokeAll(body);
   }
   if (action === 'notice') {
     requireToken(body);
@@ -201,23 +209,56 @@ function adminList() {
   return { ok: true, total: devices.length, devices: devices };
 }
 
+// 선물 종류 — 앱의 SettingsRepository.applyAdminGift 와 같은 집합이어야 합니다.
+//   adfree   : 기간제 광고 없는 시간 (until = 만료 epoch ms)
+//   permanent: 영구 광고 없음 + 프리미엄 (until = 0)
+//   premium  : 프리미엄 콘텐츠만 해금 (until = 0)
+//   trial    : 프리미엄 체험 — 기간만료 시 앱이 자동 해제 (until = 만료 epoch ms)
+//   credits  : 무료 잠금 해제 크레딧 (until = 개수)
+function validKind_(kind) {
+  return kind === 'adfree' || kind === 'permanent' ||
+    kind === 'premium' || kind === 'trial' || kind === 'credits';
+}
+
+/** 기기 행 한 줄에 선물을 기록합니다. */
+function applyGiftRow_(sheet, row, kind, until) {
+  // until 을 값으로 저장하는 종류: 기간제(만료 시각) · 체험(만료 시각) · 크레딧(개수)
+  var value = (kind === 'adfree' || kind === 'trial' || kind === 'credits')
+    ? num_(until) : 0;
+  sheet.getRange(row, 13).setValue(kind);
+  sheet.getRange(row, 14).setValue(value);
+  sheet.getRange(row, 15).setValue(Date.now());
+}
+
 function grantGift(body) {
   var id = String(body.deviceId || '');
   var kind = String(body.kind || '');
-  if (kind !== 'adfree' && kind !== 'permanent') return { ok: false, error: 'bad kind' };
-  var until = kind === 'permanent' ? 0 : num_(body.until);
+  if (!validKind_(kind)) return { ok: false, error: 'bad kind' };
 
   var sheet = getSheet_(SHEET_DEVICES, DEVICE_HEADERS);
   var row = findRow_(sheet, id, 0);
   if (row < 0) return { ok: false, error: 'no device' };
 
-  var at = Date.now();
-  sheet.getRange(row, 13).setValue(kind);
-  sheet.getRange(row, 14).setValue(until);
-  sheet.getRange(row, 15).setValue(at);
-
-  logGift_(id, 'grant', kind, until);
+  applyGiftRow_(sheet, row, kind, body.until);
+  logGift_(id, 'grant', kind, num_(body.until));
   return { ok: true };
+}
+
+/** 전체 사용자에게 일괄 지급 — 목록이 비어도 ok 를 돌려줍니다. */
+function grantAll(body) {
+  var kind = String(body.kind || '');
+  if (!validKind_(kind)) return { ok: false, error: 'bad kind' };
+
+  var sheet = getSheet_(SHEET_DEVICES, DEVICE_HEADERS);
+  var last = sheet.getLastRow();
+  var count = 0;
+  for (var r = 2; r <= last; r++) {
+    if (!str_(sheet.getRange(r, 1).getValue())) continue;
+    applyGiftRow_(sheet, r, kind, body.until);
+    count++;
+  }
+  logGift_('ALL', 'grantAll', kind, num_(body.until));
+  return { ok: true, count: count };
 }
 
 function revokeGift(body) {
@@ -233,6 +274,22 @@ function revokeGift(body) {
 
   logGift_(id, 'revoke', '', 0);
   return { ok: true };
+}
+
+/** 전체 사용자 선물 일괄 회수. */
+function revokeAll(body) {
+  var sheet = getSheet_(SHEET_DEVICES, DEVICE_HEADERS);
+  var last = sheet.getLastRow();
+  var count = 0;
+  for (var r = 2; r <= last; r++) {
+    if (!str_(sheet.getRange(r, 1).getValue())) continue;
+    sheet.getRange(r, 13).setValue('revoked');
+    sheet.getRange(r, 14).setValue(0);
+    sheet.getRange(r, 15).setValue(Date.now());
+    count++;
+  }
+  logGift_('ALL', 'revokeAll', '', 0);
+  return { ok: true, count: count };
 }
 
 function sendNotice(body) {

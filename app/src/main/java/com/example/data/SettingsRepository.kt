@@ -827,9 +827,13 @@ class SettingsRepository(private val context: Context) {
      *   [KEY_AD_FREE_UNTIL] 을 그대로 쓰므로 광고가 숨기는 모든 동작이 그대로
      *   동작합니다).
      * - "permanent": 광고 없는 시간 + 프리미엄을 영구 해금합니다.
-     * - "revoked": 선물을 회수합니다 — 영구였으면 프리미엄을 되돌리고,
-     *   기간제였으면 선물이 만료 시각이면 광고 없는 시간을 종료합니다.
-     *   ([adminGiftAt] 은 남아서 같은 지급이 반복 적용되지 않습니다.)
+     * - "premium": 프리미엄 콘텐츠만 해금합니다 (광고는 그대로 표시).
+     * - "credits": 무료 잠금 해제 크레딧을 [until] 개수만큼 지급합니다
+     *   (개수를 [adminGiftUntil] 에 함께 보관해 소개 팝업에 표시합니다).
+     * - "revoked": 선물을 회수합니다 — 영구/프리미엄이었으면 프리미엄을
+     *   되돌리고, 기간제 광고 없는 시간이면 선물 만료 시각이면 종료합니다.
+     *   (크레딧은 이미 쓸 수 있는 것이므로 회수하지 않습니다.
+     *   [adminGiftAt] 은 남아서 같은 지급이 반복 적용되지 않습니다.)
      */
     suspend fun applyAdminGift(kind: String, until: Long, at: Long) {
         context.dataStore.edit { prefs ->
@@ -846,10 +850,32 @@ class SettingsRepository(private val context: Context) {
                     prefs[KEY_ADMIN_GIFT_UNTIL] = 0L
                     prefs[KEY_PREMIUM_UNLOCKED] = true
                 }
+                "premium" -> {
+                    prefs[KEY_ADMIN_GIFT_KIND] = "premium"
+                    prefs[KEY_ADMIN_GIFT_UNTIL] = 0L
+                    prefs[KEY_PREMIUM_UNLOCKED] = true
+                }
+                // 프리미엄 체험 — [until] 은 만료 시각. 만료되면 앱이
+                // 실행 시 (syncDeviceData) 자동으로 "revoked" 처리합니다.
+                "trial" -> {
+                    prefs[KEY_ADMIN_GIFT_KIND] = "trial"
+                    prefs[KEY_ADMIN_GIFT_UNTIL] = until
+                    prefs[KEY_PREMIUM_UNLOCKED] = true
+                }
+                "credits" -> {
+                    prefs[KEY_ADMIN_GIFT_KIND] = "credits"
+                    prefs[KEY_ADMIN_GIFT_UNTIL] = until
+                    val credits = prefs[KEY_FREE_UNLOCK_CREDITS] ?: 0
+                    prefs[KEY_FREE_UNLOCK_CREDITS] = credits + until.toInt()
+                }
                 "revoked" -> {
                     val prevKind = prefs[KEY_ADMIN_GIFT_KIND] ?: ""
                     val prevUntil = prefs[KEY_ADMIN_GIFT_UNTIL] ?: 0L
-                    if (prevKind == "permanent") prefs[KEY_PREMIUM_UNLOCKED] = false
+                    if (prevKind == "permanent" || prevKind == "premium" ||
+                        prevKind == "trial"
+                    ) {
+                        prefs[KEY_PREMIUM_UNLOCKED] = false
+                    }
                     if (prevKind == "adfree" && prevUntil > 0L) {
                         val adFree = prefs[KEY_AD_FREE_UNTIL] ?: 0L
                         // 선물이 만료 시각의 원본이면 종료 — 사용자가 따로 받은
@@ -858,6 +884,7 @@ class SettingsRepository(private val context: Context) {
                             prefs[KEY_AD_FREE_UNTIL] = System.currentTimeMillis()
                         }
                     }
+                    // 크레딧(credits)은 회수하지 않습니다 — 이미 사용했을 수 있습니다.
                     prefs[KEY_ADMIN_GIFT_KIND] = ""
                     prefs[KEY_ADMIN_GIFT_UNTIL] = 0L
                 }

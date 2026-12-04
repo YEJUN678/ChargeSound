@@ -7,9 +7,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CardGiftcard
@@ -136,6 +139,8 @@ private fun AdminPanel() {
     var grantTarget by remember { mutableStateOf<AdminBackend.AdminUser?>(null) }
     var noticeTarget by remember { mutableStateOf<AdminBackend.AdminUser?>(null) }
     var showGlobalNotice by remember { mutableStateOf(false) }
+    var showGrantAll by remember { mutableStateOf(false) }
+    var showRevokeAll by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
     fun reload() {
@@ -165,17 +170,25 @@ private fun AdminPanel() {
 
     val current = selected
 
-    // 선물 지급 공통 처리 — 성공하면 목록을 새로고칩니다.
-    fun grant(target: AdminBackend.AdminUser, kind: String, minutes: Long) {
-        val until = if (kind == "permanent") 0L else System.currentTimeMillis() + minutes * 60_000L
+    // 선물 지급 공통 처리 — target 이 null 이면 **전체 사용자**에게 지급합니다.
+    fun grant(target: AdminBackend.AdminUser?, kind: String, until: Long) {
         scope.launch {
-            val ok = AdminBackend.grant(target.deviceId, kind, until)
+            val ok = if (target == null) {
+                AdminBackend.grantAll(kind, until)
+            } else {
+                AdminBackend.grant(target.deviceId, kind, until)
+            }
             message = context.getString(
-                if (ok) R.string.admin_gift_granted else R.string.admin_load_failed
+                when {
+                    !ok -> R.string.admin_load_failed
+                    target == null -> R.string.admin_gift_granted_all
+                    else -> R.string.admin_gift_granted
+                }
             )
             if (ok) reload()
         }
         grantTarget = null
+        showGrantAll = false
     }
 
     if (current != null) {
@@ -229,6 +242,35 @@ private fun AdminPanel() {
         }
         Spacer(Modifier.height(8.dp))
 
+        // 전체 대상 액션 — 이벤트/업데이트 대응용 일괄 지급·회수.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = { showGrantAll = true },
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.CardGiftcard,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.admin_gift_all),
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+            OutlinedButton(
+                onClick = { showRevokeAll = true },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = stringResource(R.string.admin_revoke_all),
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+
         when {
             loading && users == null -> {
                 Column(
@@ -274,34 +316,43 @@ private fun AdminPanel() {
         )
     }
 
-    // ── 선물 지급 다이얼로그 ──
-    grantTarget?.let { target ->
+    // ── 선물 지급 다이얼로그 (개인/전체 공용) ──
+    if (grantTarget != null || showGrantAll) {
+        GrantGiftDialog(
+            targetLabel = grantTarget?.let {
+                it.model.ifEmpty { it.deviceId.take(8) }
+            } ?: stringResource(R.string.admin_all_users),
+            onDismiss = {
+                grantTarget = null
+                showGrantAll = false
+            },
+            onPick = { kind, until -> grant(grantTarget, kind, until) }
+        )
+    }
+
+    // ── 전체 회수 확인 ──
+    if (showRevokeAll) {
         AlertDialog(
-            onDismissRequest = { grantTarget = null },
-            title = { Text(stringResource(R.string.admin_gift_grant)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = target.model.ifEmpty { target.deviceId.take(8) },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    GrantOption(stringResource(R.string.admin_gift_1h)) {
-                        grant(target, "adfree", 60L)
+            onDismissRequest = { showRevokeAll = false },
+            title = { Text(stringResource(R.string.admin_revoke_all_title)) },
+            text = { Text(stringResource(R.string.admin_revoke_all_desc)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showRevokeAll = false
+                    scope.launch {
+                        val ok = AdminBackend.revokeAll()
+                        message = context.getString(
+                            if (ok) R.string.admin_gift_revoked_all
+                            else R.string.admin_load_failed
+                        )
+                        if (ok) reload()
                     }
-                    GrantOption(stringResource(R.string.admin_gift_1d)) {
-                        grant(target, "adfree", 60L * 24)
-                    }
-                    GrantOption(stringResource(R.string.admin_gift_7d)) {
-                        grant(target, "adfree", 60L * 24 * 7)
-                    }
-                    GrantOption(stringResource(R.string.admin_gift_permanent)) {
-                        grant(target, "permanent", 0L)
-                    }
+                }) {
+                    Text(stringResource(R.string.admin_revoke_all))
                 }
             },
-            confirmButton = {
-                TextButton(onClick = { grantTarget = null }) {
+            dismissButton = {
+                TextButton(onClick = { showRevokeAll = false }) {
                     Text(stringResource(R.string.btn_cancel))
                 }
             }
@@ -397,6 +448,9 @@ private fun GiftBadge(kind: String) {
     val label = when (kind) {
         "permanent" -> stringResource(R.string.admin_gift_kind_permanent)
         "adfree" -> stringResource(R.string.admin_gift_kind_adfree)
+        "trial" -> stringResource(R.string.admin_gift_kind_trial)
+        "premium" -> stringResource(R.string.admin_gift_kind_premium)
+        "credits" -> stringResource(R.string.admin_gift_kind_credits)
         else -> return
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -532,6 +586,121 @@ private fun DetailRow(label: String, value: String) {
             color = MaterialTheme.colorScheme.onSurface
         )
     }
+}
+
+/**
+ * 선물 종류 선택 다이얼로그 — 개인/전체 지급 공용.
+ * 종류가 많아지므로 세로 스크롤로 처리합니다.
+ */
+@Composable
+private fun GrantGiftDialog(
+    targetLabel: String,
+    onDismiss: () -> Unit,
+    onPick: (kind: String, until: Long) -> Unit
+) {
+    val now = System.currentTimeMillis()
+    // 하루/시간 단위 — 기간제 선물 만료 시각 계산용.
+    val min = 60_000L
+    val hour = 60L * min
+    val day = 24L * hour
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.admin_gift_grant)) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 480.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = targetLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                GiftSectionLabel(stringResource(R.string.admin_gift_section_adfree))
+                GrantOption(stringResource(R.string.admin_gift_1h)) {
+                    onPick("adfree", now + 1 * hour)
+                }
+                GrantOption(stringResource(R.string.admin_gift_6h)) {
+                    onPick("adfree", now + 6 * hour)
+                }
+                GrantOption(stringResource(R.string.admin_gift_12h)) {
+                    onPick("adfree", now + 12 * hour)
+                }
+                GrantOption(stringResource(R.string.admin_gift_1d)) {
+                    onPick("adfree", now + 1 * day)
+                }
+                GrantOption(stringResource(R.string.admin_gift_3d)) {
+                    onPick("adfree", now + 3 * day)
+                }
+                GrantOption(stringResource(R.string.admin_gift_7d)) {
+                    onPick("adfree", now + 7 * day)
+                }
+                GrantOption(stringResource(R.string.admin_gift_14d)) {
+                    onPick("adfree", now + 14 * day)
+                }
+                GrantOption(stringResource(R.string.admin_gift_30d)) {
+                    onPick("adfree", now + 30 * day)
+                }
+                GrantOption(stringResource(R.string.admin_gift_60d)) {
+                    onPick("adfree", now + 60 * day)
+                }
+                GrantOption(stringResource(R.string.admin_gift_90d)) {
+                    onPick("adfree", now + 90 * day)
+                }
+
+                GiftSectionLabel(stringResource(R.string.admin_field_premium))
+                GrantOption(stringResource(R.string.admin_gift_trial_1d)) {
+                    onPick("trial", now + 1 * day)
+                }
+                GrantOption(stringResource(R.string.admin_gift_trial_7d)) {
+                    onPick("trial", now + 7 * day)
+                }
+                GrantOption(stringResource(R.string.admin_gift_premium_only)) {
+                    onPick("premium", 0L)
+                }
+                GrantOption(stringResource(R.string.admin_gift_permanent)) {
+                    onPick("permanent", 0L)
+                }
+
+                GiftSectionLabel(stringResource(R.string.admin_gift_section_credits))
+                GrantOption(stringResource(R.string.admin_gift_credits_3)) {
+                    onPick("credits", 3L)
+                }
+                GrantOption(stringResource(R.string.admin_gift_credits_5)) {
+                    onPick("credits", 5L)
+                }
+                GrantOption(stringResource(R.string.admin_gift_credits_10)) {
+                    onPick("credits", 10L)
+                }
+                GrantOption(stringResource(R.string.admin_gift_credits_20)) {
+                    onPick("credits", 20L)
+                }
+                GrantOption(stringResource(R.string.admin_gift_credits_50)) {
+                    onPick("credits", 50L)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.btn_cancel))
+            }
+        }
+    )
+}
+
+/** 선물 종류 섹션 제목 (선물 지급 다이얼로그 안). */
+@Composable
+private fun GiftSectionLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 4.dp)
+    )
 }
 
 /** 선물 종류 선택 버튼 (선물 지급 다이얼로그 안). */

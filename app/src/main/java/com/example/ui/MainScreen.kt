@@ -881,11 +881,15 @@ fun MainScreen(viewModel: MainViewModel) {
             text = {
                 Text(
                     text = stringResource(
-                        if (settings.adminGiftKind == "permanent") {
-                            R.string.admin_gift_intro_permanent
-                        } else {
-                            R.string.admin_gift_intro_adfree
-                        }
+                        when (settings.adminGiftKind) {
+                            "permanent" -> R.string.admin_gift_intro_permanent
+                            "premium" -> R.string.admin_gift_intro_premium
+                            "trial" -> R.string.admin_gift_intro_trial
+                            // 크레딧 개수는 adminGiftUntil 에 함께 옵니다.
+                            "credits" -> R.string.admin_gift_intro_credits
+                            else -> R.string.admin_gift_intro_adfree
+                        },
+                        settings.adminGiftUntil.toInt()
                     ),
                     style = MaterialTheme.typography.bodyMedium
                 )

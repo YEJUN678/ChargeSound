@@ -284,6 +284,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (deviceSynced || !AdminBackend.isEnabled()) return
         deviceSynced = true
         viewModelScope.launch {
+            // 프리미엄 체험(trial) 만료 처리 — 만료 시각이 지나면 로컬에서
+            // 즉시 회수합니다 (서버에 ack 가 남아 재지급되지 않도록 동일 giftAt 으로).
+            val before = settings.value
+            if (before.adminGiftKind == "trial" &&
+                before.adminGiftUntil in 1..System.currentTimeMillis()
+            ) {
+                repository.applyAdminGift("revoked", 0L, before.adminGiftAt)
+            }
             val current = settings.value
             val result = AdminBackend.register(
                 deviceId = repository.getOrCreateDeviceId(),
