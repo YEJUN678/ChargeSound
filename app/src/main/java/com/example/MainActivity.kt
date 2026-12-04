@@ -7,7 +7,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.platform.LocalDensity
@@ -24,6 +26,16 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
 
+    /**
+     * 재조합 트리거 카운터.
+     *
+     * 충전 오버레이는 "항상 다크" 테마라 전역 강조색을 밝은 값으로 덮어씁니다.
+     * 돌아와도 재조합이 일어나지 않으면 라이트 모드에 밝은 강조색(대비 1.3:1)
+     * 이 남습니다. resume 때 값을 올려 MyApplicationTheme 이 강조색 명도
+     * 보정과 중립 팔레트를 다시 적용하게 합니다.
+     */
+    private var paletteRevision by mutableIntStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -38,6 +50,13 @@ class MainActivity : ComponentActivity() {
             val batteryInfo by viewModel.batteryInfo.collectAsStateWithLifecycle()
             // 설정 창에서 고른 색 즉시 미리보기 — 저장이 끝나기 전에 whole-app 미리보기가 돌아갑니다.
             val accentPreview by viewModel.accentPreview.collectAsStateWithLifecycle()
+
+            // resume 시 전역 색을 다시 적용하기 위한 재조합 트리거입니다.
+            // (충전 오버레이는 다크 전용 테마로 강조색을 덮어쓴 채 돌아옵니다.)
+            // key() 를 쓰지 않는 이유: 구조가 바뀌면 MainScreen 의 remember
+            // 상태(선택 탭·스크롤 위치)가 전부 초기화되기 때문입니다.
+            @Suppress("UNUSED_VARIABLE")
+            val revision = paletteRevision
 
             // 충전 중에는 선명한 네온, 완충 상태에서는 차분한 그린으로 자연스럽게 전환합니다.
             // 연결이 끊긴 평소 화면에서는 사용자가 선택한 팔레트를 그대로 유지합니다.
@@ -66,7 +85,7 @@ class MainActivity : ComponentActivity() {
 
             CompositionLocalProvider(LocalDensity provides scaled) {
                 MyApplicationTheme(
-                    darkTheme = true,
+                    darkTheme = !settings.lightTheme,
                     dynamicColor = settings.dynamicColor,
                     highContrast = settings.highContrast,
                     accent = activeAccent
@@ -94,6 +113,10 @@ class MainActivity : ComponentActivity() {
         // ironSource SDK는 포그라운드/백그라운드 전환을 직접 추적해야 합니다.
         AdManager.onResume(this)
         AdManager.loadRewarded(applicationContext)
+        // 충전 오버레이(다크 전용 테마)가 전역 색을 덮어쓴 채 돌아오지 않도록
+        // 재조합을 한 번 유도해 라이트 모드의 강조색 명도 보정·중립 팔레트를
+        // 복원합니다.
+        paletteRevision++
     }
 
     override fun onPause() {

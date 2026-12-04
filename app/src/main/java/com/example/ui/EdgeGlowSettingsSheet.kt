@@ -132,7 +132,7 @@ fun EdgeGlowSettingsSheet(
             text = stringResource(R.string.edge_glow_palette_title),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(8.dp))
         GlowPresetRow(
@@ -158,7 +158,7 @@ fun EdgeGlowSettingsSheet(
             text = stringResource(R.string.edge_glow_effects_title),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
         ToggleRow(
             title = stringResource(R.string.edge_glow_gauge_title),
@@ -325,7 +325,7 @@ private fun GlowPresetRow(
                     Text(
                         text = stringResource(preset.labelRes),
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (selected) Color.White else Slate400,
+                        color = if (selected) MaterialTheme.colorScheme.onSurface else Slate400,
                         maxLines = 1
                     )
                 }
@@ -365,7 +365,7 @@ private fun SettingHeader(title: String, value: String) {
             text = title,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
         Text(
             text = value,
@@ -400,7 +400,7 @@ private fun EdgeColorEditor(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
             Text(

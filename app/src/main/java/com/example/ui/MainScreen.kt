@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -71,6 +72,7 @@ import androidx.compose.material.icons.filled.NotificationAdd
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Power
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Stop
@@ -124,7 +126,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.Stable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -215,6 +219,20 @@ fun MainScreen(viewModel: MainViewModel) {
     var showStatsSheet by remember { mutableStateOf(false) }
     var showTrimSheet by remember { mutableStateOf(false) }
     var latestVersionName by remember { mutableStateOf<String?>(null) }
+
+    // 설정 검색 — 상단 돋보기에서 항목을 찾으면 탭을 옮겨 해당 카드로 스크롤하고 강조합니다.
+    var showSettingsSearch by remember { mutableStateOf(false) }
+    var searchScroll by remember { mutableStateOf<SettingScrollRequest?>(null) }
+    var searchHighlight by remember { mutableStateOf<SettingHighlight?>(null) }
+    var searchNonce by remember { mutableIntStateOf(0) }
+
+    // 강조는 4초만 표시하고 지웁니다. 같은 항목을 다시 골라도 다시 살도록 nonce 를 붙입니다.
+    LaunchedEffect(searchHighlight) {
+        if (searchHighlight != null) {
+            delay(4_000)
+            searchHighlight = null
+        }
+    }
 
     // 리뷰 요청 — 완료 충전이 3회 이상이고 아직 거절하지 않았다면 한 번만 띄웁니다.
     var showReviewDialog by remember { mutableStateOf(false) }
@@ -451,6 +469,12 @@ fun MainScreen(viewModel: MainViewModel) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = { showSettingsSearch = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = stringResource(R.string.settings_search_title),
+                        )
+                    }
                     OverflowMenu(
                         onOpenAlarm = { showAlarmSheet = true },
                         onOpenAlerts = { showAlertsSheet = true },
@@ -791,7 +815,10 @@ fun MainScreen(viewModel: MainViewModel) {
                         overlayGranted = overlayGranted,
                         onRequestOverlayPermission = {
                             overlayPermissionLauncher.launch(viewModel.overlaySettingsIntent())
-                        }
+                        },
+                        scrollRequest = searchScroll,
+                        onScrollConsumed = { searchScroll = null },
+                        highlight = searchHighlight,
                     )
                     1 -> AnimationSettingsTab(
                         settings = settings,
@@ -806,7 +833,10 @@ fun MainScreen(viewModel: MainViewModel) {
                         onPreviewFullScreen = { viewModel.previewFullScreenAnimation(context) },
                         onWatchAdToUnlock = { premiumId ->
                             viewModel.watchAdToUnlock(activity, premiumId)
-                        }
+                        },
+                        scrollRequest = searchScroll,
+                        onScrollConsumed = { searchScroll = null },
+                        highlight = searchHighlight,
                     )
                     2 -> BatteryInfoTab(batteryInfo = batteryInfo)
                 }
@@ -1048,13 +1078,28 @@ fun MainScreen(viewModel: MainViewModel) {
             dynamicColor = settings.dynamicColor,
             onToggleDynamicColor = { viewModel.setDynamicColor(it) },
             highContrast = settings.highContrast,
-            onToggleHighContrast = { viewModel.setHighContrast(it) }
+            onToggleHighContrast = { viewModel.setHighContrast(it) },
+            lightTheme = settings.lightTheme,
+            onToggleLightTheme = { viewModel.setLightTheme(it) }
         )
     }
     if (showScenesSheet) {
         ChargeScenesSheet(
             onDismiss = { showScenesSheet = false },
             onApply = { scene -> viewModel.applyScene(scene); showScenesSheet = false }
+        )
+    }
+
+    if (showSettingsSearch) {
+        SettingsSearchDialog(
+            onDismiss = { showSettingsSearch = false },
+            onPick = { target ->
+                showSettingsSearch = false
+                searchNonce += 1
+                searchScroll = SettingScrollRequest(target.tabIndex, target.itemIndex, searchNonce)
+                searchHighlight = SettingHighlight(target.tabIndex, target.itemIndex, searchNonce)
+                selectedTabIndex = target.tabIndex
+            },
         )
     }
 
@@ -1258,7 +1303,7 @@ fun BatteryLiveHeaderCard(
                         onClick = onTestClick,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = ElectricCyan,
-                            contentColor = Slate950
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = AppShapes.pill,
                         modifier = Modifier
@@ -1420,17 +1465,30 @@ fun SoundSettingsTab(
     onPreviewEdgeGlow: () -> Unit,
     onCustomizeEdgeGlow: () -> Unit,
     overlayGranted: Boolean,
-    onRequestOverlayPermission: () -> Unit
+    onRequestOverlayPermission: () -> Unit,
+    scrollRequest: SettingScrollRequest?,
+    onScrollConsumed: () -> Unit,
+    highlight: SettingHighlight?,
 ) {
     val context = LocalContext.current
 
+    val listState = rememberLazyListState()
+    // 설정 검색 — 이 탭을 지목한 요청만 받아 해당 item 으로 스크롤합니다.
+    LaunchedEffect(scrollRequest) {
+        if (scrollRequest != null && scrollRequest.tabIndex == TAB_SOUND) {
+            listState.animateScrollToItem(scrollRequest.itemIndex)
+            onScrollConsumed()
+        }
+    }
+
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Master Sound Switch Card
-        item {
+        searchItem(0, TAB_SOUND, highlight) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 shape = AppShapes.md,
@@ -1464,7 +1522,7 @@ fun SoundSettingsTab(
                                 text = stringResource(R.string.sound_enable_title),
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.sound_enable_sub),
@@ -1478,7 +1536,7 @@ fun SoundSettingsTab(
                         checked = settings.soundEnabled,
                         onCheckedChange = onToggleSound,
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Slate950,
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                             checkedTrackColor = ElectricCyan,
                             uncheckedThumbColor = Slate400,
                             uncheckedTrackColor = Slate800
@@ -1490,7 +1548,7 @@ fun SoundSettingsTab(
         }
 
         // 엣지 라이팅 — 사운드 탭에서 바로 보이도록 별도 카드로 노출합니다.
-        item {
+        searchItem(1, TAB_SOUND, highlight) {
             EdgeGlowSettingsCard(
                 settings = settings,
                 overlayGranted = overlayGranted,
@@ -1503,7 +1561,7 @@ fun SoundSettingsTab(
         }
 
         // 충전 앰비언트 — 충전 중에만 은은한 패드가 흐릅니다.
-        item {
+        searchItem(2, TAB_SOUND, highlight) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 shape = AppShapes.md,
@@ -1534,7 +1592,7 @@ fun SoundSettingsTab(
                                 text = stringResource(R.string.ambient_sound_title),
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.ambient_sound_sub),
@@ -1546,7 +1604,7 @@ fun SoundSettingsTab(
                             checked = settings.ambientSoundEnabled,
                             onCheckedChange = onToggleAmbientSound,
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Slate950,
+                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                                 checkedTrackColor = ElectricPurple,
                                 uncheckedThumbColor = Slate400,
                                 uncheckedTrackColor = Slate800
@@ -1563,6 +1621,9 @@ fun SoundSettingsTab(
                                 modifier = Modifier.padding(top = 10.dp)
                             )
                             Spacer(modifier = Modifier.height(10.dp))
+                            // 드래그 중에는 로컬 값을 즉시 반영 (DataStore 반영 지연 방지)
+                            val ambient = rememberInteractiveValue(settings.ambientSoundVolume)
+                            val shownAmbient = ambient.local ?: settings.ambientSoundVolume
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1576,15 +1637,20 @@ fun SoundSettingsTab(
                                 Text(
                                     text = stringResource(
                                         R.string.ambient_sound_volume_value,
-                                        (settings.ambientSoundVolume * 100).toInt()
+                                        (shownAmbient * 100).toInt()
                                     ),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = ElectricPurple
                                 )
                             }
                             Slider(
-                                value = settings.ambientSoundVolume,
-                                onValueChange = onAmbientVolumeChange,
+                                value = shownAmbient,
+                                onValueChange = {
+                                    ambient.local = it
+                                    ambient.dragging = true
+                                    onAmbientVolumeChange(it)
+                                },
+                                onValueChangeFinished = { ambient.dragging = false },
                                 valueRange = 0.05f..1f,
                                 colors = SliderDefaults.colors(
                                     thumbColor = ElectricPurple,
@@ -1605,7 +1671,7 @@ fun SoundSettingsTab(
         }
 
         // 음성 안내 · 레벨 톤 · 셔플 — 모두 "알림 방식" 설정이라 한 카드에 묶습니다.
-        item {
+        searchItem(3, TAB_SOUND, highlight) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 shape = AppShapes.md,
@@ -1654,13 +1720,16 @@ fun SoundSettingsTab(
         }
 
         // Volume Slider & Visualizer Card
-        item {
+        searchItem(4, TAB_SOUND, highlight) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 shape = AppShapes.md,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
+                    // 드래그 중에는 로컬 값을 즉시 반영 (DataStore 반영 지연 방지)
+                    val volume = rememberInteractiveValue(settings.volume)
+                    val shownVolume = volume.local ?: settings.volume
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1668,8 +1737,8 @@ fun SoundSettingsTab(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             val volumeIcon = when {
-                                settings.volume <= 0.05f -> Icons.AutoMirrored.Filled.VolumeMute
-                                settings.volume <= 0.5f -> Icons.AutoMirrored.Filled.VolumeDown
+                                shownVolume <= 0.05f -> Icons.AutoMirrored.Filled.VolumeMute
+                                shownVolume <= 0.5f -> Icons.AutoMirrored.Filled.VolumeDown
                                 else -> Icons.AutoMirrored.Filled.VolumeUp
                             }
                             Icon(
@@ -1683,7 +1752,7 @@ fun SoundSettingsTab(
                                 text = stringResource(R.string.sound_volume_title),
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
@@ -1693,7 +1762,7 @@ fun SoundSettingsTab(
                                 Spacer(modifier = Modifier.width(8.dp))
                             }
                             Text(
-                                text = "${(settings.volume * 100).toInt()}%",
+                                text = "${(shownVolume * 100).toInt()}%",
                                 fontWeight = FontWeight.ExtraBold,
                                 color = ElectricCyan,
                                 style = MaterialTheme.typography.bodyLarge,
@@ -1704,8 +1773,13 @@ fun SoundSettingsTab(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Slider(
-                        value = settings.volume,
-                        onValueChange = onVolumeChange,
+                        value = shownVolume,
+                        onValueChange = {
+                            volume.local = it
+                            volume.dragging = true
+                            onVolumeChange(it)
+                        },
+                        onValueChangeFinished = { volume.dragging = false },
                         valueRange = 0f..1f,
                         colors = SliderDefaults.colors(
                             thumbColor = ElectricCyan,
@@ -1755,7 +1829,7 @@ fun SoundSettingsTab(
         }
 
         // Custom MP3 Picker Section (Triggers Test Ad)
-        item {
+        searchItem(5, TAB_SOUND, highlight) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 shape = AppShapes.md,
@@ -1774,7 +1848,7 @@ fun SoundSettingsTab(
                             text = stringResource(R.string.sound_custom_title),
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.titleMedium,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Text(
@@ -1822,7 +1896,7 @@ fun SoundSettingsTab(
                                             text = settings.customSoundName ?: "custom_audio.mp3",
                                             fontWeight = FontWeight.Bold,
                                             style = MaterialTheme.typography.titleSmall,
-                                            color = Color.White
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             text = stringResource(R.string.sound_custom_applied),
@@ -1877,7 +1951,7 @@ fun SoundSettingsTab(
                         onClick = onPickAudio,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Slate800,
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onSurface
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -1908,7 +1982,7 @@ fun SoundSettingsTab(
                         onClick = onRecordAudio,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = ElectricPurple.copy(alpha = 0.18f),
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onSurface
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -1977,7 +2051,7 @@ fun SoundSettingsTab(
         }
 
         // Built-in Presets Section (Triggers Test Ad on Selection)
-        item {
+        searchItem(6, TAB_SOUND, highlight) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 shape = AppShapes.md,
@@ -1988,7 +2062,7 @@ fun SoundSettingsTab(
                         text = stringResource(R.string.sound_presets_title),
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.sound_presets_sub),
@@ -2036,7 +2110,7 @@ fun SoundSettingsTab(
         // ── 프리미엄 사운드는 상단 점3개(⋯) 메뉴로 옮겼습니다 ──
 
         // "광고 없이 사용하기" 카드
-        item {
+        searchItem(7, TAB_SOUND, highlight) {
             AdFreeCard(
                 remainingMinutes = adFreeRemainingMinutes,
                 isAdFreeActive = isAdFreeActive,
@@ -2051,7 +2125,7 @@ fun SoundSettingsTab(
         }
 
         // Haptic Vibration Card
-        item {
+        searchItem(9, TAB_SOUND, highlight) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 shape = AppShapes.md,
@@ -2085,7 +2159,7 @@ fun SoundSettingsTab(
                                 text = stringResource(R.string.vibration_title),
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.vibration_sub),
@@ -2099,7 +2173,7 @@ fun SoundSettingsTab(
                         checked = settings.vibrationEnabled,
                         onCheckedChange = onToggleVibration,
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Slate950,
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                             checkedTrackColor = ElectricAmber,
                             uncheckedThumbColor = Slate400,
                             uncheckedTrackColor = Slate800
@@ -2111,7 +2185,7 @@ fun SoundSettingsTab(
         }
 
         // 사운드 믹서 — 채널 볼륨 · 스테레오 팬 · EQ
-        item {
+        searchItem(10, TAB_SOUND, highlight) {
             SoundLayerMixerCard(
                 settings = settings,
                 isPlayingPreview = isPlayingPreview,
@@ -2125,7 +2199,7 @@ fun SoundSettingsTab(
         }
 
         // 커스텀 알림음 — 충전 완료 / 저전력 / 온도 경고
-        item {
+        searchItem(11, TAB_SOUND, highlight) {
             CustomAlertSoundsCard(
                 settings = settings,
                 onPick = onPickAlertSound,
@@ -2134,7 +2208,7 @@ fun SoundSettingsTab(
         }
 
         // 커스텀 위젯 스킨 — 스타일 + 배경/글자색
-        item {
+        searchItem(12, TAB_SOUND, highlight) {
             WidgetSkinCard(
                 settings = settings,
                 onStyleChange = onWidgetSkinStyleChange,
@@ -2147,7 +2221,7 @@ fun SoundSettingsTab(
         // "다른 앱 위에 표시" 권한 카드
         // Android 10+ 는 백그라운드 액티비티 시작을 차단하므로 이 권한이 없으면
         // 다른 앱 위에 충전 애니메이션을 띄울 수 없습니다.
-        item {
+        searchItem(13, TAB_SOUND, highlight) {
             OverlayPermissionCard(
                 isGranted = overlayGranted,
                 onRequestPermission = onRequestOverlayPermission
@@ -2374,7 +2448,7 @@ private fun PresetAlbumCard(
                     text = stringResource(preset.nameRes),
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (isSelected) ElectricCyan else Color.White,
+                    color = if (isSelected) ElectricCyan else MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -2420,16 +2494,28 @@ fun AnimationSettingsTab(
     onSelectDuration: (Int) -> Unit,
     onToggleLoop: (Boolean) -> Unit,
     onPreviewFullScreen: () -> Unit,
-    onWatchAdToUnlock: (String) -> Unit
+    onWatchAdToUnlock: (String) -> Unit,
+    scrollRequest: SettingScrollRequest?,
+    onScrollConsumed: () -> Unit,
+    highlight: SettingHighlight?,
 ) {
     val context = LocalContext.current
+    val listState = rememberLazyListState()
+    // 설정 검색 — 이 탭을 지목한 요청만 받아 해당 item 으로 스크롤합니다.
+    LaunchedEffect(scrollRequest) {
+        if (scrollRequest != null && scrollRequest.tabIndex == TAB_ANIMATION) {
+            listState.animateScrollToItem(scrollRequest.itemIndex)
+            onScrollConsumed()
+        }
+    }
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Master Animation Toggle Card
-        item {
+        searchItem(0, TAB_ANIMATION, highlight) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 shape = AppShapes.md,
@@ -2463,7 +2549,7 @@ fun AnimationSettingsTab(
                                 text = stringResource(R.string.anim_enable_title),
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.anim_enable_sub),
@@ -2477,7 +2563,7 @@ fun AnimationSettingsTab(
                         checked = settings.animationEnabled,
                         onCheckedChange = onToggleAnimation,
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Slate950,
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                             checkedTrackColor = ElectricAmber,
                             uncheckedThumbColor = Slate400,
                             uncheckedTrackColor = Slate800
@@ -2489,7 +2575,7 @@ fun AnimationSettingsTab(
         }
 
         // Custom Video Picker Card (MP4, AVI, MKV)
-        item {
+        searchItem(1, TAB_ANIMATION, highlight) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 shape = AppShapes.md,
@@ -2508,7 +2594,7 @@ fun AnimationSettingsTab(
                             text = stringResource(R.string.anim_custom_title),
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.titleMedium,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Text(
@@ -2556,7 +2642,7 @@ fun AnimationSettingsTab(
                                             text = settings.customVideoName ?: "custom_video.mp4",
                                             fontWeight = FontWeight.Bold,
                                             style = MaterialTheme.typography.titleSmall,
-                                            color = Color.White
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             text = stringResource(R.string.anim_custom_applied),
@@ -2596,7 +2682,7 @@ fun AnimationSettingsTab(
                         onClick = onPickVideo,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Slate800,
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onSurface
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -2624,7 +2710,7 @@ fun AnimationSettingsTab(
         }
 
         // NEW: Playback Duration SLIDER Card (requested by user)
-        item {
+        searchItem(2, TAB_ANIMATION, highlight) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 shape = AppShapes.md,
@@ -2648,7 +2734,7 @@ fun AnimationSettingsTab(
                                 text = stringResource(R.string.anim_duration_title),
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
@@ -2689,7 +2775,7 @@ fun AnimationSettingsTab(
                             label = { Text(stringResource(R.string.anim_chip_slider), style = MaterialTheme.typography.labelMedium) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = ElectricCyan,
-                                selectedLabelColor = Slate950
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                             ),
                             modifier = Modifier.weight(1f)
                         )
@@ -2699,7 +2785,7 @@ fun AnimationSettingsTab(
                             label = { Text(stringResource(R.string.anim_chip_full), style = MaterialTheme.typography.labelMedium) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = ElectricCyan,
-                                selectedLabelColor = Slate950
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                             ),
                             modifier = Modifier.weight(1f)
                         )
@@ -2709,7 +2795,7 @@ fun AnimationSettingsTab(
                             label = { Text(stringResource(R.string.anim_chip_touch), style = MaterialTheme.typography.labelMedium) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = ElectricCyan,
-                                selectedLabelColor = Slate950
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                             ),
                             modifier = Modifier.weight(1f)
                         )
@@ -2718,15 +2804,23 @@ fun AnimationSettingsTab(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     // The Slider Bar
-                    val currentSliderValue = if (settings.videoDurationSeconds in 1..30) {
+                    // 드래그 중에는 로컬 값을 즉시 반영 (DataStore 반영 지연 방지)
+                    val baseDuration = if (settings.videoDurationSeconds in 1..30) {
                         settings.videoDurationSeconds.toFloat()
                     } else {
                         5f
                     }
+                    val duration = rememberInteractiveValue(baseDuration)
+                    val shownDuration = duration.local ?: baseDuration
 
                     Slider(
-                        value = currentSliderValue,
-                        onValueChange = { onSelectDuration(it.toInt()) },
+                        value = shownDuration,
+                        onValueChange = {
+                            duration.local = it
+                            duration.dragging = true
+                            onSelectDuration(it.toInt())
+                        },
+                        onValueChangeFinished = { duration.dragging = false },
                         valueRange = 1f..30f,
                         steps = 28, // 1초 단위로 스냅
                         colors = SliderDefaults.colors(
@@ -2793,7 +2887,7 @@ fun AnimationSettingsTab(
                                 text = stringResource(R.string.anim_loop_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Medium,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.anim_loop_sub),
@@ -2805,7 +2899,7 @@ fun AnimationSettingsTab(
                             checked = settings.videoLoop,
                             onCheckedChange = onToggleLoop,
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Slate950,
+                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                                 checkedTrackColor = ElectricCyan,
                                 uncheckedThumbColor = Slate400,
                                 uncheckedTrackColor = Slate800
@@ -2817,7 +2911,7 @@ fun AnimationSettingsTab(
         }
 
         // Built-in Visual Themes
-        item {
+        searchItem(3, TAB_ANIMATION, highlight) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 shape = AppShapes.md,
@@ -2828,7 +2922,7 @@ fun AnimationSettingsTab(
                         text = stringResource(R.string.anim_builtin_title),
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.anim_builtin_sub),
@@ -2873,7 +2967,7 @@ fun AnimationSettingsTab(
                                             text = stringResource(mode.nameRes),
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                             style = MaterialTheme.typography.titleSmall,
-                                            color = if (isSelected) ElectricAmber else Color.White
+                                            color = if (isSelected) ElectricAmber else MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             text = stringResource(mode.descRes),
@@ -2892,12 +2986,12 @@ fun AnimationSettingsTab(
         // ── 프리미엄 애니메이션 테마는 상단 점3개(⋯) 메뉴로 옮겼습니다 ──
 
         // Fullscreen Preview Action Button
-        item {
+        searchItem(4, TAB_ANIMATION, highlight) {
             Button(
                 onClick = onPreviewFullScreen,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = ElectricAmber,
-                    contentColor = Slate950
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
@@ -2950,7 +3044,7 @@ fun AdFreeDurationDialog(
             ) {
                 Text(
                     text = stringResource(R.string.adfree_dialog_title),
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.ExtraBold,
                     style = MaterialTheme.typography.headlineSmall,
                 )
@@ -3001,7 +3095,7 @@ fun AdFreeDurationDialog(
                                     else -> minutes / (60 * 24)
                                 }
                             ),
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.titleLarge,
                             )
@@ -3156,7 +3250,7 @@ fun BatteryInfoTab(batteryInfo: BatteryInfo) {
                                 },
                                 fontWeight = FontWeight.ExtraBold,
                                 style = MaterialTheme.typography.headlineMedium,
-                                color = if (batteryInfo.isCharging) ElectricGreen else Color.White
+                                color = if (batteryInfo.isCharging) ElectricGreen else MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(batteryInfo.statusRes),
@@ -3319,7 +3413,7 @@ private fun BatteryInfoRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     value: String,
-    valueTint: Color = Color.White
+    valueTint: Color = MaterialTheme.colorScheme.onSurface
 ) {
     Surface(
         color = Slate900,
@@ -3423,7 +3517,7 @@ private fun EdgeGlowSettingsCard(
                         text = stringResource(R.string.edge_glow_title),
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.edge_glow_card_sub),
@@ -3435,7 +3529,7 @@ private fun EdgeGlowSettingsCard(
                     checked = settings.edgeGlowEnabled,
                     onCheckedChange = onToggle,
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = Slate950,
+                        checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                         checkedTrackColor = ElectricCyan,
                         uncheckedThumbColor = Slate400,
                         uncheckedTrackColor = Slate800
@@ -3460,7 +3554,7 @@ private fun EdgeGlowSettingsCard(
                                 text = stringResource(R.string.edge_glow_persistent_title),
                                 fontWeight = FontWeight.SemiBold,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.edge_glow_persistent_sub),
@@ -3472,7 +3566,7 @@ private fun EdgeGlowSettingsCard(
                             checked = settings.edgeGlowPersistent,
                             onCheckedChange = onTogglePersistent,
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Slate950,
+                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                                 checkedTrackColor = ElectricCyan,
                                 uncheckedThumbColor = Slate400,
                                 uncheckedTrackColor = Slate800
@@ -3525,7 +3619,7 @@ private fun EdgeGlowSettingsCard(
                     // 투명도 · 색상(시작/중간/끝) · 회전 시간 설정
                     OutlinedButton(
                         onClick = onCustomize,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -3669,9 +3763,50 @@ private fun VoiceRecorderDialog(
             }
         },
         containerColor = Slate900,
-        titleContentColor = Color.White,
-        textContentColor = Color.White
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        textContentColor = MaterialTheme.colorScheme.onSurface
     )
+}
+
+/**
+ * 상호작용 중 값을 즉시 반영하는 낙관 상태.
+ *
+ * 설정값은 DataStore 쓰기 → Flow 방출 → 재조합 경로로 반영되므로 드래그 중
+ * 매 이벤트마다 지연이 쌓여 엄지·노브가 손가락을 따라오지 못합니다.
+ * 상호작용 중에는 [local] 값을 그대로 보여주고, 끝난 뒤 설정값이 따라잡으면
+ * [local] 을 비워 정상 경로로 되돌립니다.
+ */
+@Stable
+private class InteractiveValue {
+    /** 상호작용 중 즉시 표시할 로컬 값. null 이면 Flow 의 값을 그대로 씁니다. */
+    var local: Float? by mutableStateOf(null)
+    /** 손가락이 눌려 있는 동안에만 true */
+    var dragging: Boolean by mutableStateOf(false)
+}
+
+/**
+ * [current] (Flow 의 설정값) 와 함께 쓰는 [InteractiveValue].
+ *
+ * 상호작용이 끝나면 설정값이 로컬 값에 도달할 때까지 기다렸다가 로컬 값을
+ * 비웁니다(중간에 같은 값이 오면 스냅백 없이 즉시). 설정값이 계속 안 오면
+ * 500ms 후 설정값을 채택해 외부 변경(프리셋 적용 등)도 반영합니다.
+ */
+@Composable
+private fun rememberInteractiveValue(current: Float): InteractiveValue {
+    val state = remember { InteractiveValue() }
+    LaunchedEffect(current, state.dragging, state.local) {
+        val local = state.local ?: return@LaunchedEffect
+        if (state.dragging) return@LaunchedEffect
+        if (current == local) {
+            // 같은 값 — 스냅백 없이 조용히 비웁니다.
+            state.local = null
+            return@LaunchedEffect
+        }
+        // 아직 저장이 반영 전일 수 있으니 잠시 기다렸다가 Flow 값을 채택합니다.
+        delay(500)
+        if (!state.dragging && state.local == local) state.local = null
+    }
+    return state
 }
 
 /**
@@ -3679,6 +3814,10 @@ private fun VoiceRecorderDialog(
  *
  * 135°(왼쪽 아래)부터 270° 스윕으로 그려 턴테이블 다이얼 느낌을 냅니다.
  * 터치 영역은 84dp 로 넉넉하게 잡아 한 손으로 잡기 쉽게 했습니다.
+ *
+ * 드래그 중에는 [rememberInteractiveValue] 의 로컬 값을 즉시 반영합니다.
+ * `pointerInput` 블록은 재구성돼도 재시작되지 않으므로 최신 콜백은
+ * `rememberUpdatedState` 로 읽어 줍니다.
  */
 @Composable
 private fun RotaryKnob(
@@ -3686,25 +3825,39 @@ private fun RotaryKnob(
     valueRange: ClosedFloatingPointRange<Float>,
     accent: Color,
     label: String,
-    valueText: String,
+    valueText: @Composable (Float) -> String,
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val total = valueRange.endInclusive - valueRange.start
-    val normalized = if (total <= 0f) 0f else ((value - valueRange.start) / total).coerceIn(0f, 1f)
+    val interactive = rememberInteractiveValue(value)
+    val shown = interactive.local ?: value
+    val normalized = if (total <= 0f) 0f else ((shown - valueRange.start) / total).coerceIn(0f, 1f)
     val angleDeg = 135f + 270f * normalized
+
+    // pointerInput 은 값이 바뀌어도 재시작되지 않으므로 최신 참조를 유지합니다.
+    val valueState = rememberUpdatedState(shown)
+    val onValueChangeState = rememberUpdatedState(onValueChange)
 
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
                 .size(84.dp)
                 .pointerInput(valueRange) {
-                    detectDragGestures { change, dragAmount ->
+                    detectDragGestures(
+                        onDragStart = { interactive.dragging = true },
+                        onDragEnd = { interactive.dragging = false },
+                        onDragCancel = { interactive.dragging = false }
+                    ) { change, dragAmount ->
                         change.consume()
                         // 세로 드래그: 위로 밀수록 큼 (170px = 전체 범위)
+                        val base = interactive.local ?: valueState.value
                         val delta = -dragAmount.y / 170f * total
-                        val next = (value + delta).coerceIn(valueRange.start, valueRange.endInclusive)
-                        if (next != value) onValueChange(next)
+                        val next = (base + delta).coerceIn(valueRange.start, valueRange.endInclusive)
+                        if (next != base) {
+                            interactive.local = next
+                            onValueChangeState.value(next)
+                        }
                     }
                 }
         ) {
@@ -3767,7 +3920,7 @@ private fun RotaryKnob(
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = valueText,
+            text = valueText(shown),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             color = accent,
@@ -3858,7 +4011,7 @@ private fun CeremonyCard(
                     text = stringResource(R.string.ceremony_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = stringResource(R.string.ceremony_gained, gainedPercent),
@@ -3926,7 +4079,7 @@ private fun SoundLayerMixerCard(
                         text = stringResource(R.string.sound_mixer_title),
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.sound_mixer_sub),
@@ -3948,7 +4101,7 @@ private fun SoundLayerMixerCard(
                     valueRange = 0f..1f,
                     accent = ElectricCyan,
                     label = stringResource(R.string.mixer_volume_label),
-                    valueText = "${(settings.channelVolume * 100).toInt()}%",
+                    valueText = { v -> "${(v * 100).toInt()}%" },
                     onValueChange = onChannelVolumeChange,
                     modifier = Modifier.weight(1f)
                 )
@@ -3957,12 +4110,14 @@ private fun SoundLayerMixerCard(
                     valueRange = -1f..1f,
                     accent = ElectricAmber,
                     label = stringResource(R.string.mixer_pan_label),
-                    valueText = when {
-                        settings.pan < -0.05f ->
-                            stringResource(R.string.mixer_pan_left, (settings.pan * -100).toInt())
-                        settings.pan > 0.05f ->
-                            stringResource(R.string.mixer_pan_right, (settings.pan * 100).toInt())
-                        else -> stringResource(R.string.mixer_pan_center)
+                    valueText = { v ->
+                        when {
+                            v < -0.05f ->
+                                stringResource(R.string.mixer_pan_left, (v * -100).toInt())
+                            v > 0.05f ->
+                                stringResource(R.string.mixer_pan_right, (v * 100).toInt())
+                            else -> stringResource(R.string.mixer_pan_center)
+                        }
                     },
                     onValueChange = onPanChange,
                     modifier = Modifier.weight(1f)
@@ -4002,12 +4157,12 @@ private fun SoundLayerMixerCard(
                             Text(
                                 text = label,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isSelected) Slate950 else Slate400
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else Slate400
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
                             containerColor = if (isSelected) ElectricCyan else Slate800,
-                            labelColor = if (isSelected) Slate950 else Slate400
+                            labelColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else Slate400
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             borderColor = if (isSelected) ElectricCyan else Slate700,
@@ -4144,7 +4299,7 @@ private fun CustomAlertSoundsCard(
                         text = stringResource(R.string.custom_sounds_title),
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.custom_sounds_sub),
@@ -4206,7 +4361,7 @@ private fun AlertSoundRow(
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = if (path != null) stringResource(R.string.default_sound_set)
@@ -4285,7 +4440,7 @@ private fun WidgetSkinCard(
                         text = stringResource(R.string.widget_skin_title),
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.widget_skin_sub),
@@ -4324,12 +4479,12 @@ private fun WidgetSkinCard(
                             Text(
                                 text = label,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isSelected) Slate950 else Slate400
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else Slate400
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
                             containerColor = if (isSelected) ElectricAmber else Slate800,
-                            labelColor = if (isSelected) Slate950 else Slate400
+                            labelColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else Slate400
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             borderColor = if (isSelected) ElectricAmber else Slate700,

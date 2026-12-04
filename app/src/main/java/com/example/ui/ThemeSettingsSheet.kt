@@ -62,14 +62,16 @@ fun ThemeSettingsSheet(
     dynamicColor: Boolean = false,
     onToggleDynamicColor: (Boolean) -> Unit = {},
     highContrast: Boolean = false,
-    onToggleHighContrast: (Boolean) -> Unit = {}
+    onToggleHighContrast: (Boolean) -> Unit = {},
+    lightTheme: Boolean = false,
+    onToggleLightTheme: (Boolean) -> Unit = {}
 ) {
     SheetScaffold(titleRes = R.string.menu_theme, onDismiss = onDismiss) {
         Text(
             text = stringResource(R.string.accent_title),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(4.dp))
         Text(
@@ -114,7 +116,7 @@ fun ThemeSettingsSheet(
                     text = stringResource(accentLabelRes(key)),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (selected) Color.White else Slate400,
+                    color = if (selected) MaterialTheme.colorScheme.onSurface else Slate400,
                     modifier = Modifier.weight(1f)
                 )
                 if (selected) {
@@ -144,7 +146,7 @@ fun ThemeSettingsSheet(
                             .size(32.dp)
                             .clip(CircleShape)
                             .background(customColor)
-                            .border(2.dp, Color.White.copy(alpha = 0.85f), CircleShape)
+                            .border(2.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f), CircleShape)
                     )
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
@@ -152,7 +154,7 @@ fun ThemeSettingsSheet(
                             text = stringResource(R.string.accent_custom_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = stringResource(R.string.accent_custom_sub),
@@ -208,7 +210,7 @@ fun ThemeSettingsSheet(
             text = stringResource(R.string.font_scale_title),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
         Text(
             text = stringResource(R.string.font_scale_sub),
@@ -238,7 +240,7 @@ fun ThemeSettingsSheet(
                     ) {
                         Text(
                             text = "${(scale * 100).toInt()}%",
-                            color = if (selected) Color.Black else Color.White,
+                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Bold
                         )
@@ -263,9 +265,19 @@ fun ThemeSettingsSheet(
             text = stringResource(R.string.appearance_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
 
+        Spacer(Modifier.height(Spacing.md))
+
+        // 라이트 모드 — 화면 표시 섹션의 첫 항목입니다.
+        // 켜면 MyApplicationTheme 이 중립 팔레트와 강조색 명도를 함께 교체합니다.
+        ToggleRow(
+            title = stringResource(R.string.light_mode_title),
+            subtitle = stringResource(R.string.light_mode_sub),
+            checked = lightTheme,
+            onCheckedChange = onToggleLightTheme
+        )
         Spacer(Modifier.height(Spacing.md))
 
         // Material You 는 Android 12 미만에서 동작하지 않으므로 hidesDisabledAreas 로 감춥니다.

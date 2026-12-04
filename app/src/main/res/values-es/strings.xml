@@ -36,6 +36,9 @@
     <string name="tab_sound">Sonido</string>
     <string name="tab_animation">Animación</string>
     <string name="tab_battery_info">Batería</string>
+    <string name="settings_search_title">Buscar ajustes</string>
+    <string name="settings_search_hint">Buscar por nombre</string>
+    <string name="settings_search_no_results">No hay ajustes coincidentes</string>
 
     <!-- ═══════════════ permiso de superposición ═══════════════ -->
     <string name="overlay_title_granted">Mostrar sobre otras apps: activado</string>
@@ -399,6 +402,8 @@
 
     <!-- ═══════════════ Material 3 ═══════════════ -->
     <string name="appearance_title">Apariencia</string>
+    <string name="light_mode_sub">Fondo claro con texto oscuro en lugar del aspecto neón oscuro</string>
+    <string name="light_mode_title">Modo claro</string>
     <string name="high_contrast_sub">Separa mejor las superficies para que el texto pequeño siga siendo legible</string>
     <string name="high_contrast_title">Más contraste</string>
     <string name="dynamic_color_sub">Adapta los colores a tu fondo de pantalla. Desactiva la paleta de acento neón.</string>

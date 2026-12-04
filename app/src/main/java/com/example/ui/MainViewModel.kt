@@ -594,6 +594,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repository.setHighContrast(enabled) }
     }
 
+    fun setLightTheme(enabled: Boolean) {
+        viewModelScope.launch { repository.setLightTheme(enabled) }
+    }
+
     /** 커스텀 오디오 재생 구간 저장 (0L = 전체) */
     fun setCustomSoundRange(startMs: Long, endMs: Long) {
         viewModelScope.launch { repository.setCustomSoundRange(startMs, endMs) }

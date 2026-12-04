@@ -33,6 +33,9 @@
     <string name="tab_sound">Sound</string>
     <string name="tab_animation">Animation</string>
     <string name="tab_battery_info">Battery</string>
+    <string name="settings_search_title">Search settings</string>
+    <string name="settings_search_hint">Search by name</string>
+    <string name="settings_search_no_results">No matching settings</string>
 
     <!-- ═══════════════ sound settings ═══════════════ -->
     <string name="sound_enable_title">Charging sound</string>
@@ -494,6 +497,8 @@
 
     <!-- ═══════════════ Material 3 ═══════════════ -->
     <string name="appearance_title">Appearance</string>
+    <string name="light_mode_sub">Bright background with dark text instead of the dark neon look</string>
+    <string name="light_mode_title">Light mode</string>
     <string name="high_contrast_sub">Separates surfaces more clearly so small text stays readable</string>
     <string name="high_contrast_title">Higher contrast</string>
     <string name="dynamic_color_sub">Match the colours to your wallpaper. Turns off the neon accent palette.</string>

@@ -14,23 +14,23 @@ import androidx.compose.ui.platform.LocalContext
 
 private val DefaultDarkColorScheme = darkColorScheme(
     primary = ElectricCyan,
-    onPrimary = Slate950,
+    onPrimary = Color(0xFF0A0F1D),
     primaryContainer = ElectricCyanContainer,
     onPrimaryContainer = ElectricCyan,
     secondary = ElectricAmber,
-    onSecondary = Slate950,
+    onSecondary = Color(0xFF0A0F1D),
     secondaryContainer = ElectricAmberContainer,
     onSecondaryContainer = ElectricAmber,
     tertiary = ElectricGreen,
-    onTertiary = Slate950,
-    background = Slate950,
-    onBackground = Slate50,
-    surface = Slate900,
-    onSurface = Slate50,
-    surfaceVariant = Slate800,
-    onSurfaceVariant = Slate200,
-    outline = Slate700,
-    outlineVariant = Slate800
+    onTertiary = Color(0xFF0A0F1D),
+    background = Color(0xFF0A0F1D),
+    onBackground = Color(0xFFF8FAFC),
+    surface = Color(0xFF0F172A),
+    onSurface = Color(0xFFF8FAFC),
+    surfaceVariant = Color(0xFF1E293B),
+    onSurfaceVariant = Color(0xFFE2E8F0),
+    outline = Color(0xFF334155),
+    outlineVariant = Color(0xFF1E293B)
 )
 
 private val DefaultLightColorScheme = lightColorScheme(
@@ -61,34 +61,37 @@ private val DefaultLightColorScheme = lightColorScheme(
  */
 private fun darkSchemeOf(palette: AccentPalette) = darkColorScheme(
     primary = palette.cyan,
-    onPrimary = Slate950,
+    onPrimary = Color(0xFF0A0F1D),
     primaryContainer = palette.cyanContainer,
     onPrimaryContainer = palette.cyan,
     secondary = palette.amber,
-    onSecondary = Slate950,
+    onSecondary = Color(0xFF0A0F1D),
     secondaryContainer = palette.amberContainer,
     onSecondaryContainer = palette.amber,
     tertiary = palette.green,
-    onTertiary = Slate950,
-    background = Slate950,
-    onBackground = Slate50,
-    surface = Slate900,
-    onSurface = Slate50,
-    surfaceVariant = Slate800,
-    onSurfaceVariant = Slate200,
-    outline = Slate700,
-    outlineVariant = Slate800
+    onTertiary = Color(0xFF0A0F1D),
+    background = Color(0xFF0A0F1D),
+    onBackground = Color(0xFFF8FAFC),
+    surface = Color(0xFF0F172A),
+    onSurface = Color(0xFFF8FAFC),
+    surfaceVariant = Color(0xFF1E293B),
+    onSurfaceVariant = Color(0xFFE2E8F0),
+    outline = Color(0xFF334155),
+    outlineVariant = Color(0xFF1E293B)
 )
 
 private fun lightSchemeOf(palette: AccentPalette) = lightColorScheme(
+    // 단순히 palette.cyanDark 를 쓰면 2.4:1 로 흰 배경에 묻힙니다.
+    // darkenedForLight() 를 거친 값이 들어오므로 그대로 써도 4.5:1 이상입니다.
     primary = palette.cyanDark,
     onPrimary = Color.White,
-    primaryContainer = palette.cyanContainer,
-    onPrimaryContainer = Color(0xFF001F28),
+    // 컨테이너는 밝은 틴트, 글자는 어두운 잉크 (기본 팔레트는 어두워 대비가 없습니다).
+    primaryContainer = androidx.compose.ui.graphics.lerp(palette.cyan, Color.White, 0.85f),
+    onPrimaryContainer = palette.cyanDark,
     secondary = palette.amberDark,
     onSecondary = Color.White,
-    secondaryContainer = palette.amberContainer,
-    onSecondaryContainer = Color(0xFF2B1700),
+    secondaryContainer = androidx.compose.ui.graphics.lerp(palette.amber, Color.White, 0.85f),
+    onSecondaryContainer = palette.amberDark,
     tertiary = palette.greenDark,
     onTertiary = Color.White,
     background = Color(0xFFF8FAFC),
@@ -111,6 +114,9 @@ private fun lightSchemeOf(palette: AccentPalette) = lightColorScheme(
  * @param dynamicColor Android 12(Material You) 배경색을 쓸지 여부.
  *   켜면 브랜드 색이 기기 월피퍼 색으로 바뀝니다. 앱 정체성을 유지하려면 꺼 두세요.
  * @param highContrast 대비를 올립니다. 저视力 사용자와 밝은 햇빛 아래를 위한 옵션입니다.
+ * @param applyNeutrals 중립(회색) 전역 색 상수도 함께 교체할지 여부.
+ *   기본값은 true 입니다. 충전 애니메이션 오버레이처럼 "항상 다크"로
+ *   그려야 하는 화면은 false 를 넘겨 전역 상태를 건드리지 않습니다.
  */
 @Composable
 fun MyApplicationTheme(
@@ -118,11 +124,17 @@ fun MyApplicationTheme(
     dynamicColor: Boolean = false,
     highContrast: Boolean = false,
     accent: AccentPalette = AccentPalette.Default,
+    applyNeutrals: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     // 전역 색 상수에 사용자 선택을 반영합니다.
     // 하위 168개 참조 지점이 이 값을 그대로 읽습니다.
-    accent.apply()
+    // 라이트 모드에서는 흰 배경 대비를 위해 강조색 명도를 낮춰 적용합니다.
+    // (충전 오버레이는 darkTheme = true 를 넘기므로 네온 원본이 유지됩니다.)
+    val appliedAccent = if (darkTheme) accent else accent.darkenedForLight()
+    appliedAccent.apply()
+    // 중립 색도 모드에 맞춰 교체합니다 (라이트 모드).
+    if (applyNeutrals) applyNeutralPalette(darkTheme)
 
     val context = LocalContext.current
     val supportsDynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -131,8 +143,8 @@ fun MyApplicationTheme(
         dynamicColor && supportsDynamic ->
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 
-        darkTheme -> darkSchemeOf(accent)
-        else -> lightSchemeOf(accent)
+        darkTheme -> darkSchemeOf(appliedAccent)
+        else -> lightSchemeOf(appliedAccent)
     }
 
     // 고대비는 색 자체를 어둡게/밝게 조정하는 게 아니라, 대비가 낮은

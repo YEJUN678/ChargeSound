@@ -188,6 +188,7 @@ class SettingsRepository(private val context: Context) {
     // ── Material 3 ──
     val KEY_DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
     val KEY_HIGH_CONTRAST = booleanPreferencesKey("high_contrast")
+    val KEY_LIGHT_THEME = booleanPreferencesKey("light_theme")
 
     // ── 커스텀 미디어 구간 선택 ──
     val KEY_SOUND_START_MS = longPreferencesKey("sound_start_ms")
@@ -388,6 +389,7 @@ class SettingsRepository(private val context: Context) {
             fontScale = (prefs[KEY_FONT_SCALE] ?: 1.0f).coerceIn(0.85f, 1.5f),
             dynamicColor = prefs[KEY_DYNAMIC_COLOR] ?: false,
             highContrast = prefs[KEY_HIGH_CONTRAST] ?: false,
+            lightTheme = prefs[KEY_LIGHT_THEME] ?: false,
             customSoundStartMs = prefs[KEY_SOUND_START_MS] ?: 0L,
             customSoundEndMs = prefs[KEY_SOUND_END_MS] ?: 0L,
             customVideoStartMs = prefs[KEY_VIDEO_START_MS] ?: 0L,
@@ -876,6 +878,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setHighContrast(enabled: Boolean) {
         context.dataStore.edit { it[KEY_HIGH_CONTRAST] = enabled }
+    }
+
+    suspend fun setLightTheme(enabled: Boolean) {
+        context.dataStore.edit { it[KEY_LIGHT_THEME] = enabled }
     }
 
     suspend fun setCustomSoundRange(startMs: Long, endMs: Long) {

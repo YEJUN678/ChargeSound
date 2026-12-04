@@ -89,13 +89,20 @@ import com.example.ui.theme.AccentPalette
 import com.example.ui.theme.AppText
 import com.example.ui.theme.Motion
 import com.example.ui.theme.MyApplicationTheme
-import com.example.ui.theme.Slate950
 import com.example.ui.theme.Spacing
 import kotlinx.coroutines.delay
 import java.io.File
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+
+/**
+ * 충전 오버레이 배경색.
+ *
+ * 이 화면은 다른 앱 위에 뜨는 "항상 다크" 스크린이라 라이트 모드와 무관하게
+ * 진한 값을 씁니다 (전역 중립 팔레트를 교체하지 않도록 applyNeutrals = false).
+ */
+private val OverlayInk = Color(0xFF0A0F1D)
 
 class ChargingAnimationActivity : ComponentActivity() {
 
@@ -167,9 +174,12 @@ class ChargingAnimationActivity : ComponentActivity() {
 
         setContent {
             // 충전 애니메이션도 사용자 강조색을 따라갑니다 (onCreate에서 이미 읽은 설정 재사용).
+            // 단, 이 오버레이는 다른 앱 위에 뜨는 "항상 다크" 화면이라 중립 팔레트는
+            // 교체하지 않습니다 — 라이트 모드 사용자의 전역 상태를 건드리지 않습니다.
             MyApplicationTheme(
                 darkTheme = true,
-                accent = AccentPalette.fromKey(accentKey, customAccentArgb)
+                accent = AccentPalette.fromKey(accentKey, customAccentArgb),
+                applyNeutrals = false
             ) {
                 ChargingScreenContent(
                     initialLevel = initialLevel,
@@ -377,7 +387,7 @@ fun ChargingScreenContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Slate950)
+            .background(OverlayInk)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -387,7 +397,7 @@ fun ChargingScreenContent(
     ) {
         // ── 종료 레이어 ────────────────────────────────────────
         //
-        // 배경(Slate950)은 여기서 페이드시키지 않습니다. 창 배경을 색다시 나타내지
+        // 배경(OverlayInk)은 여기서 페이드시키지 않습니다. 창 배경을 색다시 나타내지
         // 않으려면 이 레이어는 불투명해야 하고, 그 위에 있는 것들만 사라집니다.
         Box(
             modifier = Modifier
@@ -439,17 +449,17 @@ fun ChargingScreenContent(
 
         // 비네트 — HUD 글자가 배경 위에서도 읽히도록 위/아래를 어둡게 덮습니다.
         // 화면에 고정(스케일 대상 아님)이라 애니메이션이 커져도 가장자리만 어두워집니다.
-        // Slate950 을 씁니다 — 순수 검정보다 앱 자신의 배경색이라 이질감이 없습니다.
+        // OverlayInk 을 씁니다 — 순수 검정보다 앱 자신의 배경색이라 이질감이 없습니다.
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Slate950.copy(alpha = 0.72f),
+                            OverlayInk.copy(alpha = 0.72f),
                             Color.Transparent,
                             Color.Transparent,
-                            Slate950.copy(alpha = 0.88f)
+                            OverlayInk.copy(alpha = 0.88f)
                         )
                     )
                 )

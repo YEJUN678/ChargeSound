@@ -106,7 +106,7 @@ fun OverflowMenu(
         Icon(
             imageVector = Icons.Default.MoreVert,
             contentDescription = stringResource(R.string.menu_more),
-            tint = Color.White
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 
@@ -223,7 +223,7 @@ fun OverflowMenu(
 @Composable
 fun ChargeScenesSheet(onDismiss: () -> Unit, onApply: (ChargeScene) -> Unit) {
     SheetScaffold(titleRes = R.string.menu_theme, onDismiss = onDismiss) {
-        Text("충전 씬", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)
+        Text("충전 씬", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         Text("사운드 · Edge Glow · 애니메이션 · TTS를 한 번에 적용합니다.", style = MaterialTheme.typography.bodySmall, color = Slate400)
         Spacer(Modifier.height(12.dp))
         ChargeScenes.defaults.forEach { scene ->
@@ -234,7 +234,7 @@ fun ChargeScenesSheet(onDismiss: () -> Unit, onApply: (ChargeScene) -> Unit) {
                 border = BorderStroke(1.dp, ElectricCyan.copy(alpha = 0.35f))
             ) {
                 Column(Modifier.padding(16.dp)) {
-                    Text(scene.name, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(scene.name, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                     Text(scene.description, color = Slate400, style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -364,7 +364,7 @@ fun AboutSheet(onDismiss: () -> Unit, onCheckUpdate: () -> Unit) {
             text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.ExtraBold,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(4.dp))
         Text(
@@ -402,7 +402,7 @@ fun AboutSheet(onDismiss: () -> Unit, onCheckUpdate: () -> Unit) {
                         text = stringResource(R.string.update_check_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.update_check_sub),
@@ -442,7 +442,7 @@ fun AboutSheet(onDismiss: () -> Unit, onCheckUpdate: () -> Unit) {
                         text = stringResource(R.string.about_privacy_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.about_privacy_sub),
@@ -491,7 +491,7 @@ fun AlarmSettingsSheet(
             text = stringResource(R.string.alarm_target_title),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
         Text(
             text = stringResource(R.string.alarm_target_multi_sub),
@@ -521,7 +521,7 @@ fun AlarmSettingsSheet(
                     ) {
                         Text(
                             text = "$percent",
-                            color = if (selected) Color.Black else Color.White,
+                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -545,7 +545,7 @@ fun AlarmSettingsSheet(
             text = stringResource(R.string.alarm_snooze_title),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -565,7 +565,7 @@ fun AlarmSettingsSheet(
                     ) {
                         Text(
                             text = stringResource(R.string.alarm_snooze_minutes, minutes),
-                            color = if (selected) Color.Black else Color.White,
+                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Bold
                         )
@@ -594,7 +594,7 @@ fun AlarmSettingsSheet(
             text = stringResource(R.string.completion_routine_title),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
         Text(
             text = stringResource(R.string.completion_routine_sub),
@@ -643,7 +643,7 @@ fun AlarmSettingsSheet(
                         ) {
                             Text(
                                 text = "$percent%",
-                                color = if (selected) Color.Black else Color.White,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -706,7 +706,7 @@ fun AlertSettingsSheet(
                         ) {
                             Text(
                                 text = "${threshold.toInt()}°",
-                                color = if (selected) Color.Black else Color.White,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -757,7 +757,7 @@ fun AlertSettingsSheet(
                         ) {
                             Text(
                                 text = "$threshold%",
-                                color = if (selected) Color.Black else Color.White,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold
                             )
@@ -804,7 +804,7 @@ fun AlertSettingsSheet(
                         ) {
                             Text(
                                 text = stringResource(R.string.duration_minutes, minutes),
-                                color = if (selected) Color.Black else Color.White,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold
                             )
@@ -840,7 +840,7 @@ fun AlertSettingsSheet(
                         ) {
                             Text(
                                 text = "-$drop%",
-                                color = if (selected) Color.Black else Color.White,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold
                             )
@@ -933,7 +933,7 @@ fun UpdateAvailableDialog(
                 Spacer(Modifier.height(10.dp))
                 Text(
                     text = stringResource(R.string.update_dialog_title),
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -951,7 +951,7 @@ fun UpdateAvailableDialog(
                     onClick = onUpdate,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = ElectricCyan,
-                        contentColor = Color.Black
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()

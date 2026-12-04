@@ -151,6 +151,31 @@ data class AccentPalette(
     }
 }
 
+/**
+ * 라이트 모드용 명도 보정 — 다크 모드에서는 절대 부르지 않습니다.
+ *
+ * 네온 원색은 흰 배경 위에서 대비가 1.3~1.6:1 로 떨어져 글자·아이콘·
+ * 테두리가 거의 보이지 않습니다. 검정 쪽으로 45% 를 섞어 4.5:1 이상을
+ * 확보합니다. 다크 배경에서는 이 보정을 거치면 어두워지므로 반드시
+ * `darkTheme` 일 때만 원본 팔레트를 씁니다.
+ *
+ * 컨테이너 색(cyanContainer 등)은 원래도 어두워 그대로 둡니다.
+ */
+fun AccentPalette.darkenedForLight(): AccentPalette {
+    fun dark(c: Color) = androidx.compose.ui.graphics.lerp(c, Color.Black, 0.45f)
+    return AccentPalette(
+        cyan = dark(cyan),
+        cyanDark = dark(cyanDark),
+        cyanContainer = cyanContainer,
+        amber = dark(amber),
+        amberDark = dark(amberDark),
+        amberContainer = amberContainer,
+        green = dark(green),
+        greenDark = dark(greenDark),
+        purple = dark(purple)
+    )
+}
+
 /** 두 팔레트 사이의 색을 보간해 상태 전환을 부드럽게 만듭니다. */
 fun AccentPalette.interpolateTo(target: AccentPalette, fraction: Float): AccentPalette {
     fun blend(from: Color, to: Color) = androidx.compose.ui.graphics.lerp(from, to, fraction)
@@ -178,15 +203,83 @@ var ElectricGreenDark = AccentPalette.Default.greenDark
 
 var ElectricPurple = AccentPalette.Default.purple
 
-// 중립 색은 강조색과 무관하므로 고정입니다.
-val Slate950 = Color(0xFF0A0F1D)
-val Slate900 = Color(0xFF0F172A)
-val Slate800 = Color(0xFF1E293B)
-val Slate700 = Color(0xFF334155)
-val Slate600 = Color(0xFF475569)
-val Slate400 = Color(0xFF94A3B8)
-val Slate200 = Color(0xFFE2E8F0)
-val Slate50 = Color(0xFFF8FAFC)
+// 중립 색은 강조색과 무관하지만, 라이트 모드에서는 밝은 팔레트로 바뀝니다.
+// MyApplicationTheme 이 darkTheme 에 맞춰 applyNeutralPalette() 를 부릅니다.
+// (var 인 이유는 AccentPalette.apply() 와 같은 방식 — 전역 상수를 교체하고
+//  하위 컴포저블이 그 값을 그대로 읽습니다. 테마가 재조합되면 다시 적용됩니다.)
+var Slate950 = DarkNeutrals.slate950
+var Slate900 = DarkNeutrals.slate900
+var Slate800 = DarkNeutrals.slate800
+var Slate700 = DarkNeutrals.slate700
+var Slate600 = DarkNeutrals.slate600
+var Slate400 = DarkNeutrals.slate400
+var Slate200 = DarkNeutrals.slate200
+var Slate50 = DarkNeutrals.slate50
+
+/**
+ * 두 모드의 중립 팔레트가 같은 "자리(역할)"를 공유하도록 합니다.
+ * [applyNeutralPalette] 가 두 객체를 한 타입으로 다룰 수 있게 하는 장치입니다.
+ */
+private interface NeutralPalette {
+    val slate950: Color
+    val slate900: Color
+    val slate800: Color
+    val slate700: Color
+    val slate600: Color
+    val slate400: Color
+    val slate200: Color
+    val slate50: Color
+}
+
+/** 다크 모드 중립 팔레트 (기본값). */
+private object DarkNeutrals : NeutralPalette {
+    override val slate950 = Color(0xFF0A0F1D)
+    override val slate900 = Color(0xFF0F172A)
+    override val slate800 = Color(0xFF1E293B)
+    override val slate700 = Color(0xFF334155)
+    override val slate600 = Color(0xFF475569)
+    override val slate400 = Color(0xFF94A3B8)
+    override val slate200 = Color(0xFFE2E8F0)
+    override val slate50 = Color(0xFFF8FAFC)
+}
+
+/**
+ * 라이트 모드 중립 팔레트 — 이름의 "자리(역할)"는 다크와 같습니다.
+ *
+ * - 400/600: 본문보다 흐린 글자 → 밝은 배경에서는 더 진해야 대비가 같습니다.
+ *   (다크에서는 400 이 600보다 밝으므로, 라이트에서는 400 이 600보다 어둡습니다.)
+ * - 700/800: 테두리·비활성 트랙·구분선 → 밝은 배경에서는 더 옅습니다.
+ * - 900: 표면(다이얼 본체·다이얼로그 컨테이너) → 흰색 계열.
+ * - 200/50: 다크에서 "밝은 글자" 자리 → 라이트에서는 "어두운 글자".
+ *
+ * Slate950 만 두 모드 모두 진하게 둡니다 — 다크 전용 미리보기 배경
+ * (위젯 스킨 미리보기)으로 쓰이기 때문입니다. 강조색 위에 얹는 글자는
+ * `colorScheme.onPrimary` 로 따로 관리합니다. 라이트 모드에서 강조색이
+ * 명도를 낮추므로 잉크 색도 함께 달라져야 하기 때문입니다.
+ */
+private object LightNeutrals : NeutralPalette {
+    override val slate950 = Color(0xFF0A0F1D)
+    override val slate900 = Color(0xFFFFFFFF)
+    override val slate800 = Color(0xFFE2E8F0)
+    override val slate700 = Color(0xFFCBD5E1)
+    override val slate600 = Color(0xFF64748B)
+    override val slate400 = Color(0xFF475569)
+    override val slate200 = Color(0xFF334155)
+    override val slate50 = Color(0xFF0F172A)
+}
+
+/** 현재 모드의 중립 팔레트를 전역 색 상수에 적용합니다. */
+fun applyNeutralPalette(dark: Boolean) {
+    val palette = if (dark) DarkNeutrals else LightNeutrals
+    Slate950 = palette.slate950
+    Slate900 = palette.slate900
+    Slate800 = palette.slate800
+    Slate700 = palette.slate700
+    Slate600 = palette.slate600
+    Slate400 = palette.slate400
+    Slate200 = palette.slate200
+    Slate50 = palette.slate50
+}
 
 /** 선택된 팔레트를 전역 색 상수에 반영합니다. */
 fun AccentPalette.apply() {

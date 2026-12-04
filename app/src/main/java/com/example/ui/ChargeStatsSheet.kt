@@ -161,7 +161,7 @@ fun ChargeStatsSheet(
                 text = stringResource(R.string.stats_week_title),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(Modifier.height(4.dp))
             Text(
@@ -192,7 +192,7 @@ fun ChargeStatsSheet(
             text = stringResource(R.string.stats_chart_title),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(4.dp))
         Text(
@@ -217,7 +217,7 @@ fun ChargeStatsSheet(
             text = stringResource(R.string.stats_recent_title),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(8.dp))
 
@@ -247,7 +247,7 @@ fun ChargeStatsSheet(
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = formatRecordDate(record.startedAt) + " · " +
@@ -313,7 +313,7 @@ private fun ChargerComparison(records: List<ChargeRecord>) {
         if (samples.isEmpty()) null else type to samples
     }
     if (groups.isEmpty()) return
-    Text(stringResource(R.string.stats_charger_title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = Color.White)
+    Text(stringResource(R.string.stats_charger_title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
     Spacer(Modifier.height(4.dp))
     Text(stringResource(R.string.stats_charger_sub), style = MaterialTheme.typography.labelSmall, color = Slate600)
     Spacer(Modifier.height(10.dp))
@@ -332,7 +332,7 @@ private fun ChargerComparison(records: List<ChargeRecord>) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text(name, style = MaterialTheme.typography.labelLarge, color = Color.White)
+                Text(name, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text(stringResource(R.string.stats_charger_samples, samples.size), style = MaterialTheme.typography.labelSmall, color = Slate600)
             }
             Column(horizontalAlignment = Alignment.End) {
@@ -461,7 +461,7 @@ private fun BatteryInsightsSection(records: List<ChargeRecord>) {
         text = stringResource(R.string.temp_trend_title),
         style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.Bold,
-        color = Color.White
+        color = MaterialTheme.colorScheme.onSurface
     )
     Spacer(Modifier.height(4.dp))
     Text(
@@ -509,7 +509,7 @@ private fun BatteryInsightsSection(records: List<ChargeRecord>) {
         text = stringResource(R.string.habits_title),
         style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.Bold,
-        color = Color.White
+        color = MaterialTheme.colorScheme.onSurface
     )
     Spacer(Modifier.height(4.dp))
     Text(

@@ -175,7 +175,7 @@ fun AdFreeCard(
                         },
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 if (isAdFreeActive && remainingMinutes > 0) {
@@ -207,7 +207,7 @@ fun AdFreeCard(
                         onClick = onWatchAd,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = ElectricAmber,
-                            contentColor = Color.Black
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f)
@@ -228,7 +228,7 @@ fun AdFreeCard(
                         onClick = onChooseDuration,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Slate700,
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onSurface
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -285,7 +285,7 @@ fun PremiumLockedRow(
                         text = stringResource(nameRes),
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleSmall,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(descriptionRes),
@@ -374,7 +374,7 @@ fun PremiumUnlockedRow(
                         text = stringResource(nameRes),
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         style = MaterialTheme.typography.titleSmall,
-                        color = if (isSelected) accent else Color.White
+                        color = if (isSelected) accent else MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(descriptionRes),
@@ -436,7 +436,7 @@ fun OverlayPermissionCard(
                     },
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
@@ -458,7 +458,7 @@ fun OverlayPermissionCard(
                     onClick = onRequestPermission,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = ElectricAmber,
-                        contentColor = Color.Black
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -512,7 +512,7 @@ fun FreeUnlockOfferDialog(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.offer_title, appliedLabel),
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.ExtraBold,
                     style = MaterialTheme.typography.labelSmall
                 )
@@ -530,7 +530,7 @@ fun FreeUnlockOfferDialog(
                     onClick = onWatchAd,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = ElectricAmber,
-                        contentColor = Color.Black
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()

@@ -413,7 +413,7 @@ private fun TrimTimeline(
                     .offset(x = (headPx - 1f).dp)
                     .width(2.dp)
                     .fillMaxHeight()
-                    .background(Color.White)
+                    .background(MaterialTheme.colorScheme.onSurface)
             )
         }
         // 손잡이 두 개 (몸통 + 솟은 머리)
@@ -443,7 +443,7 @@ private fun TrimTimeChip(label: String, value: String, modifier: Modifier = Modi
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(text = label, style = MaterialTheme.typography.labelSmall, color = Slate600)
-        Text(text = value, style = MaterialTheme.typography.titleMedium, color = Color.White)
+        Text(text = value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -465,7 +465,7 @@ private fun TrimIconButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = if (enabled) Color.White else Slate700,
+            tint = if (enabled) MaterialTheme.colorScheme.onSurface else Slate700,
             modifier = Modifier.size(24.dp)
         )
     }
@@ -507,7 +507,7 @@ private fun TrimApplyRow(
                 text = applyLabel,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = if (enabled) Color.Black else Slate700
+                color = if (enabled) MaterialTheme.colorScheme.onPrimary else Slate700
             )
         }
     }

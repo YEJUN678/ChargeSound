@@ -116,7 +116,7 @@ fun SoundContextSettingsSheet(
                                 ) {
                                     Text(
                                         text = stringResource(preset.nameRes),
-                                        color = if (selected) Color.Black else Color.White,
+                                        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                         style = MaterialTheme.typography.labelSmall,
                                         lineHeight = 11.sp,
                                         maxLines = 2,
@@ -179,7 +179,7 @@ fun SoundContextSettingsSheet(
                                 ) {
                                     Text(
                                         text = if (slot < 0) "—" else "${slot + 1}",
-                                        color = if (selected) Color.Black else Color.White,
+                                        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -291,7 +291,7 @@ private fun TimePickerField(
                 text = formatMinute(minuteOfDay),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }
@@ -316,8 +316,8 @@ private fun TimePickerField(
             title = { Text(stringResource(R.string.quiet_hours_pick_title)) },
             text = { TimePicker(state = state) },
             containerColor = Slate900,
-            titleContentColor = Color.White,
-            textContentColor = Color.White
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            textContentColor = MaterialTheme.colorScheme.onSurface
         )
     }
 }

@@ -29,12 +29,19 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
-import com.example.ui.theme.Slate950
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
+
+/**
+ * 프리미엄 애니메이션 미리보기 배경.
+ *
+ * 미리보기는 언제나 어두운 화면에서 네온이 빛나야 합니다 — 라이트 모드에서도
+ * 다크 전용이므로 전역 중립 팔레트(PreviewInk) 대신 고정 값을 씁니다.
+ */
+private val PreviewInk = Color(0xFF0A0F1D)
 
 /**
  * 프리미엄 애니메이션 테마.
@@ -93,10 +100,10 @@ fun NebulaAnimation() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Slate950)
+            .background(PreviewInk)
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            drawRect(Slate950)
+            drawRect(PreviewInk)
             // 중심에서 방사되는 두 개의 부드러운 광휘
             val cx = size.width / 2f
             val cy = size.height / 2f
@@ -182,10 +189,10 @@ fun MatrixRainAnimation() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Slate950)
+            .background(PreviewInk)
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            drawRect(Slate950)
+            drawRect(PreviewInk)
             val colWidth = size.width / columns.size
             // 텍스트는 Canvas 텍스트 드로잉 대신 간단한 블록으로 표현하여 성능을 유지
             columns.forEachIndexed { colIndex, (_, speed, offset) ->
@@ -247,12 +254,12 @@ fun AbyssAnimation() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Slate950)
+            .background(PreviewInk)
     ) {
         Canvas(Modifier.fillMaxSize()) {
             drawRect(
                 brush = Brush.verticalGradient(
-                    listOf(AbyssB.copy(alpha = 0.6f), AbyssA.copy(alpha = 0.35f), Slate950)
+                    listOf(AbyssB.copy(alpha = 0.6f), AbyssA.copy(alpha = 0.35f), PreviewInk)
                 )
             )
             // 수중 광선
@@ -319,10 +326,10 @@ fun PrismAnimation() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Slate950)
+            .background(PreviewInk)
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            drawRect(Slate950)
+            drawRect(PreviewInk)
             val cx = size.width / 2f
             val cy = size.height / 2f
             val radius = size.minDimension * 0.32f
@@ -388,10 +395,10 @@ fun FireworksAnimation() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Slate950)
+            .background(PreviewInk)
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            drawRect(Slate950)
+            drawRect(PreviewInk)
             val cycle = 60
             bursts.forEach { (info, hue) ->
                 val (bx, by, phase) = info

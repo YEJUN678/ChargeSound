@@ -345,7 +345,15 @@ data class ChargeSettings(
      * 표면 역할 색을 단계적으로 분리해 대비를 올립니다.
      * 작은 글씨가 많거나 밝은 야외에서 쓰는 경우에 도움이 됩니다.
      */
-    val highContrast: Boolean = false
+    val highContrast: Boolean = false,
+    /**
+     * 라이트 모드.
+     *
+     * 기본값은 다크입니다 — 앱 전체가 네온 다크 디자인이라 이미지·리뷰
+     * 스크린샷도 여기에 맞춰져 있습니다. 켜면 배경·카드·글자가 밝은 계열로
+     * 바뀝니다 (com.example.ui.theme.applyNeutralPalette 참조).
+     */
+    val lightTheme: Boolean = false
 ) {
 
     /**
