@@ -353,7 +353,16 @@ data class ChargeSettings(
      * 스크린샷도 여기에 맞춰져 있습니다. 켜면 배경·카드·글자가 밝은 계열로
      * 바뀝니다 (com.example.ui.theme.applyNeutralPalette 참조).
      */
-    val lightTheme: Boolean = false
+    val lightTheme: Boolean = false,
+
+    /**
+     * 순수 검정(AMOLED) 모드 — 다크 모드에서만 적용됩니다.
+     *
+     * 배경·표면을 순수 검정(#000000)으로 내려 AMOLED 화면에서
+     * 픽셀이 꺼져 배터리를 절약하고, 블랙 의존 화면이 더 깊어 보입니다.
+     * 라이트 모드가 켜져 있으면 무시됩니다.
+     */
+    val pureBlack: Boolean = false
 ) {
 
     /**

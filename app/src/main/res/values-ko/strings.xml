@@ -493,6 +493,8 @@
     <string name="appearance_title">화면 표시</string>
     <string name="light_mode_sub">다크 네온 화면 대신 밝은 배경에 어두운 글자로 표시합니다</string>
     <string name="light_mode_title">라이트 모드</string>
+    <string name="pure_black_title">순수 검정 (AMOLED)</string>
+    <string name="pure_black_sub">AMOLED 화면에서 배터리를 절약하는 진짜 검정 배경</string>
     <string name="high_contrast_sub">표면을 더 또렷하게 나누어 작은 글씨가 잘 보이게 합니다</string>
     <string name="high_contrast_title">고대비</string>
     <string name="dynamic_color_sub">벽paper 색에 맞춰 앱 색을 바꿉니다. 네온 강조색은 사용하지 않습니다.</string>

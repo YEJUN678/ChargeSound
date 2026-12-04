@@ -88,7 +88,10 @@ class MainActivity : ComponentActivity() {
                     darkTheme = !settings.lightTheme,
                     dynamicColor = settings.dynamicColor,
                     highContrast = settings.highContrast,
-                    accent = activeAccent
+                    accent = activeAccent,
+                    // 순수 검정은 다크에서만 의미가 있으므로 라이트 모드와 함께
+                    // 켜져 있을 때는 무시합니다 (테마 내부에서도 다시 한번 걸러집니다).
+                    pureBlack = settings.pureBlack && !settings.lightTheme
                 ) {
                     MainScreen(viewModel = viewModel)
                 }

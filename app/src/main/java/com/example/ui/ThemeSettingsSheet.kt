@@ -64,7 +64,9 @@ fun ThemeSettingsSheet(
     highContrast: Boolean = false,
     onToggleHighContrast: (Boolean) -> Unit = {},
     lightTheme: Boolean = false,
-    onToggleLightTheme: (Boolean) -> Unit = {}
+    onToggleLightTheme: (Boolean) -> Unit = {},
+    pureBlack: Boolean = false,
+    onTogglePureBlack: (Boolean) -> Unit = {}
 ) {
     SheetScaffold(titleRes = R.string.menu_theme, onDismiss = onDismiss) {
         Text(
@@ -279,6 +281,17 @@ fun ThemeSettingsSheet(
             onCheckedChange = onToggleLightTheme
         )
         Spacer(Modifier.height(Spacing.md))
+
+        // 순수 검정(AMOLED) — 라이트 모드일 때는 의미가 없으므로 숨깁니다.
+        if (!lightTheme) {
+            ToggleRow(
+                title = stringResource(R.string.pure_black_title),
+                subtitle = stringResource(R.string.pure_black_sub),
+                checked = pureBlack,
+                onCheckedChange = onTogglePureBlack
+            )
+            Spacer(Modifier.height(Spacing.md))
+        }
 
         // Material You 는 Android 12 미만에서 동작하지 않으므로 hidesDisabledAreas 로 감춥니다.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

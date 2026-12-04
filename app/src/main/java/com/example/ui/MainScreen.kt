@@ -1080,7 +1080,9 @@ fun MainScreen(viewModel: MainViewModel) {
             highContrast = settings.highContrast,
             onToggleHighContrast = { viewModel.setHighContrast(it) },
             lightTheme = settings.lightTheme,
-            onToggleLightTheme = { viewModel.setLightTheme(it) }
+            onToggleLightTheme = { viewModel.setLightTheme(it) },
+            pureBlack = settings.pureBlack,
+            onTogglePureBlack = { viewModel.setPureBlack(it) }
         )
     }
     if (showScenesSheet) {

@@ -189,6 +189,7 @@ class SettingsRepository(private val context: Context) {
     val KEY_DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
     val KEY_HIGH_CONTRAST = booleanPreferencesKey("high_contrast")
     val KEY_LIGHT_THEME = booleanPreferencesKey("light_theme")
+    val KEY_PURE_BLACK = booleanPreferencesKey("pure_black")
 
     // ── 커스텀 미디어 구간 선택 ──
     val KEY_SOUND_START_MS = longPreferencesKey("sound_start_ms")
@@ -390,6 +391,7 @@ class SettingsRepository(private val context: Context) {
             dynamicColor = prefs[KEY_DYNAMIC_COLOR] ?: false,
             highContrast = prefs[KEY_HIGH_CONTRAST] ?: false,
             lightTheme = prefs[KEY_LIGHT_THEME] ?: false,
+            pureBlack = prefs[KEY_PURE_BLACK] ?: false,
             customSoundStartMs = prefs[KEY_SOUND_START_MS] ?: 0L,
             customSoundEndMs = prefs[KEY_SOUND_END_MS] ?: 0L,
             customVideoStartMs = prefs[KEY_VIDEO_START_MS] ?: 0L,
@@ -882,6 +884,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setLightTheme(enabled: Boolean) {
         context.dataStore.edit { it[KEY_LIGHT_THEME] = enabled }
+    }
+
+    suspend fun setPureBlack(enabled: Boolean) {
+        context.dataStore.edit { it[KEY_PURE_BLACK] = enabled }
     }
 
     suspend fun setCustomSoundRange(startMs: Long, endMs: Long) {

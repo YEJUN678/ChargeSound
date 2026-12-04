@@ -499,6 +499,8 @@
     <string name="appearance_title">Appearance</string>
     <string name="light_mode_sub">Bright background with dark text instead of the dark neon look</string>
     <string name="light_mode_title">Light mode</string>
+    <string name="pure_black_title">Pure black (AMOLED)</string>
+    <string name="pure_black_sub">True black background that saves battery on AMOLED screens</string>
     <string name="high_contrast_sub">Separates surfaces more clearly so small text stays readable</string>
     <string name="high_contrast_title">Higher contrast</string>
     <string name="dynamic_color_sub">Match the colours to your wallpaper. Turns off the neon accent palette.</string>

@@ -404,6 +404,8 @@
     <string name="appearance_title">Apariencia</string>
     <string name="light_mode_sub">Fondo claro con texto oscuro en lugar del aspecto neón oscuro</string>
     <string name="light_mode_title">Modo claro</string>
+    <string name="pure_black_title">Negro puro (AMOLED)</string>
+    <string name="pure_black_sub">Fondo negro real que ahorra batería en pantallas AMOLED</string>
     <string name="high_contrast_sub">Separa mejor las superficies para que el texto pequeño siga siendo legible</string>
     <string name="high_contrast_title">Más contraste</string>
     <string name="dynamic_color_sub">Adapta los colores a tu fondo de pantalla. Desactiva la paleta de acento neón.</string>

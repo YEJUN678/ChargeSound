@@ -268,9 +268,33 @@ private object LightNeutrals : NeutralPalette {
     override val slate50 = Color(0xFF0F172A)
 }
 
-/** 현재 모드의 중립 팔레트를 전역 색 상수에 적용합니다. */
-fun applyNeutralPalette(dark: Boolean) {
-    val palette = if (dark) DarkNeutrals else LightNeutrals
+/**
+ * 순수 검정(AMOLED) 다크 팔레트 — [DarkNeutrals] 의 배경 단계만 검정으로 내립니다.
+ *
+ * - 950/900: 앱 배경·표면 → 순수 검정 (#000000). AMOLED 에서 픽셀 소등.
+ * - 800: 카드 → 아주 미세하게 떠 있는 #121212 (완전 검정과의 경계 유지).
+ * - 700: 테두리·구분선 → #2B2B2B (검정 위에서 여전히 보이도록).
+ * - 글자/강조 역할(600/400/200/50)은 다크와 동일 — 대비가 이미 맞습니다.
+ */
+private object PureBlackNeutrals : NeutralPalette {
+    override val slate950 = Color.Black
+    override val slate900 = Color.Black
+    override val slate800 = Color(0xFF121212)
+    override val slate700 = Color(0xFF2B2B2B)
+    override val slate600 = DarkNeutrals.slate600
+    override val slate400 = DarkNeutrals.slate400
+    override val slate200 = DarkNeutrals.slate200
+    override val slate50 = DarkNeutrals.slate50
+}
+
+/** 현재 모드의 중립 팔레트를 전역 색 상수에 적용합니다.
+ *  [pureBlack] 은 다크일 때만 의미가 있습니다 — 라이트에서는 LightNeutrals 를 씁니다. */
+fun applyNeutralPalette(dark: Boolean, pureBlack: Boolean = false) {
+    val palette = when {
+        !dark -> LightNeutrals
+        pureBlack -> PureBlackNeutrals
+        else -> DarkNeutrals
+    }
     Slate950 = palette.slate950
     Slate900 = palette.slate900
     Slate800 = palette.slate800

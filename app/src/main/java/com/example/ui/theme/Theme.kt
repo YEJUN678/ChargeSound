@@ -117,6 +117,9 @@ private fun lightSchemeOf(palette: AccentPalette) = lightColorScheme(
  * @param applyNeutrals 중립(회색) 전역 색 상수도 함께 교체할지 여부.
  *   기본값은 true 입니다. 충전 애니메이션 오버레이처럼 "항상 다크"로
  *   그려야 하는 화면은 false 를 넘겨 전역 상태를 건드리지 않습니다.
+ * @param pureBlack 순수 검정(AMOLED) 모드. 다크일 때만 적용되어
+ *   배경·표면을 #000000 으로 내립니다. 라이트 모드와 함께 켜져 있어도
+ *   무시됩니다.
  */
 @Composable
 fun MyApplicationTheme(
@@ -125,6 +128,7 @@ fun MyApplicationTheme(
     highContrast: Boolean = false,
     accent: AccentPalette = AccentPalette.Default,
     applyNeutrals: Boolean = true,
+    pureBlack: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     // 전역 색 상수에 사용자 선택을 반영합니다.
@@ -133,8 +137,9 @@ fun MyApplicationTheme(
     // (충전 오버레이는 darkTheme = true 를 넘기므로 네온 원본이 유지됩니다.)
     val appliedAccent = if (darkTheme) accent else accent.darkenedForLight()
     appliedAccent.apply()
-    // 중립 색도 모드에 맞춰 교체합니다 (라이트 모드).
-    if (applyNeutrals) applyNeutralPalette(darkTheme)
+    // 중립 색도 모드에 맞춰 교체합니다 (라이트 모드 / 순수 검정).
+    val effectivePureBlack = pureBlack && darkTheme
+    if (applyNeutrals) applyNeutralPalette(darkTheme, effectivePureBlack)
 
     val context = LocalContext.current
     val supportsDynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -147,10 +152,22 @@ fun MyApplicationTheme(
         else -> lightSchemeOf(appliedAccent)
     }
 
+    // 순수 검정(AMOLED): 다크일 때만 배경·표면·구분선 단계를 #000000 으로 내립니다.
+    // Material You 스킴도 같은 규칙을 적용합니다 — 사용자가 "검정"을 택했으면
+    // 월피퍼 유래 배경색보다 검정이 우선입니다.
+    val blackScheme = if (effectivePureBlack) {
+        baseScheme.copy(
+            background = Color.Black,
+            surface = Color.Black,
+            surfaceVariant = Color(0xFF121212),
+            outlineVariant = Color(0xFF2B2B2B)
+        )
+    } else baseScheme
+
     // 고대비는 색 자체를 어둡게/밝게 조정하는 게 아니라, 대비가 낮은
     // 보조 역할 색만 단계적으로 분리해 줍니다. 그러면 어떤 팔레트에서도
     // 텍스트가 배경에 묻히지 않습니다.
-    val colorScheme = if (highContrast) baseScheme.boostContrast(darkTheme) else baseScheme
+    val colorScheme = if (highContrast) blackScheme.boostContrast(darkTheme) else blackScheme
 
     MaterialTheme(
         colorScheme = colorScheme,
