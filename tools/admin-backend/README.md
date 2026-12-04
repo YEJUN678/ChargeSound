@@ -10,13 +10,36 @@ Google 시트 + Apps Script로 관리자 페이지(사용자 목록·선물·공
 
 ## 2. Apps Script 붙여넣기
 
+### 방법 A — 시트 안에서 열기 (정상일 때)
+
 1. 시트 상단 **확장 프로그램 → Apps Script** 를 엽니다.
 2. 기본으로 열린 `Code.gs` 의 내용을 **전부 지우고**
    `tools/admin-backend/Code.gs` 파일 내용을 **전부 붙여넣기** 합니다.
-3. 맨 위 `ADMIN_TOKEN` 값을 본인이 정한 비밀 문자열로 바꿉니다.
+
+### 방법 B — 메뉴가 회색으로 비활성화됐을 때
+
+`확장 프로그램 → Apps Script` 가 비활성화되는 원인:
+
+- **조직(Google Workspace/학교) 계정** — 관리자가 Apps Script를 차단한 경우
+- **공유 드라이브 안의 파일** — 컨테이너 바인딩이 지원되지 않음
+- **편집 권한이 없는 문서** (열람 전용)
+- 미성년(만 18세 미만) 계정의 일부 제한
+
+이럴 때는 **시트와 상관없이 스크립트를 직접 만듭니다:**
+
+1. [script.google.com](https://script.google.com) 접속 → **새 프로젝트**.
+2. 기본 `Code.gs` 내용을 지우고 `tools/admin-backend/Code.gs` 를 붙여넣습니다.
+3. 시트 URL 에서 `/d/` 와 `/edit` 사이의 **ID** 를 복사해
+   `Code.gs` 맨 위 `SPREADSHEET_ID = '';` 안에 붙여넣습니다.
+   (시트 ID: `https://docs.google.com/spreadsheets/d/**여기**/edit`)
+4. 아래 3단계(배포)부터 동일하게 진행합니다.
+
+### 공통 설정
+
+1. 맨 위 `ADMIN_TOKEN` 값을 본인이 정한 비밀 문자열로 바꿉니다.
    (앱의 `AdminBackend.ADMIN_TOKEN` 과 **같아야 합니다** — 기본값은
    `chargesound-admin-2026` 입니다.)
-4. **저장** (Ctrl+S).
+2. **저장** (Ctrl+S).
 
 ## 3. 웹 앱으로 배포
 

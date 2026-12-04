@@ -19,6 +19,14 @@
 
 // ── 설정 ──
 var ADMIN_TOKEN = 'chargesound-admin-2026';
+/**
+ * 스프레드시트 ID — 시트 URL 의 /d/ 와 /edit 사이 문자열.
+ *
+ * 시트 안의 "확장 프로그램 → Apps Script"로 열면(컨테이너 바인딩)
+ * 비워 두어도 됩니다. script.google.com 에서 별도 스크립트로 만들면
+ * 반드시 이 ID 를 붙여넣어야 합니다.
+ */
+var SPREADSHEET_ID = '';
 var SHEET_DEVICES = 'devices';
 var SHEET_GIFTS = 'gifts';
 var SHEET_NOTICES = 'notices';
@@ -250,8 +258,20 @@ function json(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function getSheet_(name, headers) {
+/**
+ * 시트를 찾습니다.
+ * - 시트 안에서 연 스크립트(컨테이너 바인딩)면 현재 문서를 사용합니다.
+ * - script.google.com 에서 만든 스크립트면 SPREADSHEET_ID 를 사용합니다.
+ */
+function getSpreadsheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss) return ss;
+  if (SPREADSHEET_ID) return SpreadsheetApp.openById(SPREADSHEET_ID);
+  throw 'SPREADSHEET_ID 를 설정하세요 (Code.gs 맨 위)';
+}
+
+function getSheet_(name, headers) {
+  var ss = getSpreadsheet_();
   var sheet = ss.getSheetByName(name);
   if (!sheet) {
     sheet = ss.insertSheet(name);
