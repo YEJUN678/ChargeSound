@@ -156,6 +156,26 @@ data class ChargeSettings(
     /** 사용자 맞춤 고빈도 설정 (프리미엄 콘텐츠 용량 해제 후 활성화) */
     val premiumUnlocked: Boolean = false,
 
+    // ── 관리자 선물 / 공지 ──
+    /**
+     * 관리자 선물 종류. "" = 없음, "adfree" = 기간제 광고 없는 시간,
+     * "permanent" = 영구(광고 없음 + 프리미엄). 선물 회수는 ""로 돌아옵니다.
+     * [adminGiftAt] 은 서버의 지급 시각(ACK용)으로, 회수 후에도 남아
+     * 같은 선물을 반복 적용하지 않게 합니다.
+     */
+    val adminGiftKind: String = "",
+    /** 기간제 선물의 만료 시각 (permanent 는 0) */
+    val adminGiftUntil: Long = 0L,
+    /** 서버가 기록한 지급/회수 시각 */
+    val adminGiftAt: Long = 0L,
+    /** 선물 소개 팝업을 띄운 시각 — 같으면 이미 본 것 */
+    val adminGiftIntroAt: Long = 0L,
+    // ── 관리자 공지 ──
+    val adminNoticeId: String = "",
+    val adminNoticeText: String = "",
+    /** 확인한 공지 id — 다르면 팝업을 띄웁니다 */
+    val adminNoticeSeenId: String = "",
+
     /** 온보딩(권한 안내 + 자동실행 토글)을 완료했는지 */
     val onboardingDone: Boolean = false,
     /** 충전기 연결 시 애니메이션을 자동으로 시작할지 */

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PlayArrow
@@ -141,9 +142,12 @@ internal fun android.content.Context.findActivity(): Activity? {
 fun AdFreeCard(
     remainingMinutes: Int,
     isAdFreeActive: Boolean,
+    /** 관리자 선물 종류 — "adfree"/"permanent" 일 때 광고 상품 대신 선물 항목을 보여 줍니다. */
+    adminGiftKind: String = "",
     onWatchAd: () -> Unit,
     onChooseDuration: () -> Unit
 ) {
+    val isGifted = adminGiftKind == "adfree" || adminGiftKind == "permanent"
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = Slate900),
@@ -177,6 +181,34 @@ fun AdFreeCard(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+                    // 관리자 선물 배지 — 광고로 받은 게 아니라 관리자가
+                    // 직접 줬다는 것을 분명히 합니다.
+                    if (isGifted) {
+                        Spacer(Modifier.width(8.dp))
+                        Surface(
+                            color = ElectricCyan.copy(alpha = 0.16f),
+                            shape = RoundedCornerShape(999.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CardGiftcard,
+                                    contentDescription = null,
+                                    tint = ElectricCyan,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    text = stringResource(R.string.admin_gift_badge),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ElectricCyan
+                                )
+                            }
+                        }
+                    }
                 }
                 if (isAdFreeActive && remainingMinutes > 0) {
                     Text(
@@ -191,10 +223,18 @@ fun AdFreeCard(
             Spacer(Modifier.height(6.dp))
 
             Text(
-                text = if (isAdFreeActive) {
-                    stringResource(R.string.adfree_card_active_desc)
-                } else {
-                    stringResource(R.string.adfree_card_desc)
+                text = when {
+                    isGifted && isAdFreeActive -> {
+                        stringResource(
+                            if (adminGiftKind == "permanent") {
+                                R.string.admin_gift_card_desc_permanent
+                            } else {
+                                R.string.admin_gift_card_desc_adfree
+                            }
+                        )
+                    }
+                    isAdFreeActive -> stringResource(R.string.adfree_card_active_desc)
+                    else -> stringResource(R.string.adfree_card_desc)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = Slate600

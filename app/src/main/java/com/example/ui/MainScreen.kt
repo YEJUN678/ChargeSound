@@ -3,9 +3,11 @@ package com.example.ui
 import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -43,6 +45,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -55,6 +58,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeMute
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Bolt
@@ -73,6 +77,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Power
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Stop
@@ -144,7 +149,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -163,6 +170,8 @@ import com.example.battery.PowerTracker
 import com.example.data.AnimationMode
 import com.example.data.AdFreePlan
 import com.example.data.ChargeSettings
+import com.example.data.MixerPreset
+import com.example.data.PresetShareCodec
 import com.example.data.PremiumCatalog
 import com.example.data.SoundMode
 import com.example.data.SoundPreset
@@ -217,6 +226,8 @@ fun MainScreen(viewModel: MainViewModel) {
     var showThemeSheet by remember { mutableStateOf(false) }
     var showScenesSheet by remember { mutableStateOf(false) }
     var showStatsSheet by remember { mutableStateOf(false) }
+    var showBackupSheet by remember { mutableStateOf(false) }
+    var showAdminSheet by remember { mutableStateOf(false) }
     var showTrimSheet by remember { mutableStateOf(false) }
     var latestVersionName by remember { mutableStateOf<String?>(null) }
 
@@ -242,6 +253,12 @@ fun MainScreen(viewModel: MainViewModel) {
     // 네트워크가 없거나 확인에 실패해도 아무 것도 하지 않습니다 (조용히 넘어갑니다).
     LaunchedEffect(Unit) {
         UpdateChecker.isUpdateAvailable()?.let { latestVersionName = it.versionName }
+    }
+
+    // 관리자 백엔드 동기화 — 앱 실행 시 1회, 기기 등록과 선물/공지 수신.
+    // 백엔드 URL이 비어 있으면(미설정) ViewModel 안에서 조용히 건너뜁니다.
+    LaunchedEffect(Unit) {
+        viewModel.syncDeviceData()
     }
 
     // 충전 중에는 방해하지 않고, 충전기가 빠진 뒤 앱을 열었을 때 요청합니다.
@@ -485,6 +502,7 @@ fun MainScreen(viewModel: MainViewModel) {
                         onOpenTheme = { showThemeSheet = true },
                         onOpenScenes = { showScenesSheet = true },
                         onOpenStats = { showStatsSheet = true },
+                        onOpenBackup = { showBackupSheet = true },
                         onOpenAbout = { showAbout = true },
                         adFreeMinutesRemaining = adFreeMinutes
                     )
@@ -567,6 +585,14 @@ fun MainScreen(viewModel: MainViewModel) {
                 modifier = Modifier.testTag("quick_preview_fab")
             )
         },
+        // 하단 플로팅 탭 바 — 상단 배터리 영역을 줄인 대신 본문 아래로
+        // 알약 형태로 띄워 두었습니다. 한 손으로 닿는 위치라 탭 전환도 빠릅니다.
+        bottomBar = {
+            FloatingTabBar(
+                selectedTabIndex = selectedTabIndex,
+                onSelect = { selectedTabIndex = it }
+            )
+        },
         containerColor = MaterialTheme.colorScheme.surface
     ) { innerPadding ->
         Column(
@@ -605,98 +631,8 @@ fun MainScreen(viewModel: MainViewModel) {
                 )
             }
 
-            // Tabs: 0: Sound (MP3), 1: Animation (MP4/AVI), 2: Battery Info
-            //
-            // 인디케이터를 직접 그리지 않고 기본값을 씁니다.
-            // 이전에 쓰던 SecondaryIndicator 는 Material 3 초기 스타일이라
-            // 지금은 얇아 보입니다. 기본 Primary 인디케이터가 두껍고 현재 표준입니다.
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Spacing.screen, vertical = Spacing.xs),
-                shape = AppShapes.lg,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
-                TabRow(
-                    selectedTabIndex = selectedTabIndex,
-                    containerColor = Color.Transparent,
-                    contentColor = ElectricCyan,
-                    divider = {},
-                    indicator = { tabPositions ->
-                        TabRowDefaults.PrimaryIndicator(
-                            modifier = Modifier
-                                .tabIndicatorOffset(tabPositions[selectedTabIndex])
-                                .padding(horizontal = Spacing.lg)
-                                // 선택된 탭 아래로 시안 글로우가 번집니다
-                                .shadow(10.dp, RoundedCornerShape(4.dp), spotColor = ElectricCyan),
-                            width = 32.dp,
-                            color = ElectricCyan,
-                        )
-                    },
-                ) {
-                Tab(
-                    selected = selectedTabIndex == 0,
-                    onClick = { selectedTabIndex = 0 },
-                    text = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Audiotrack,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(Spacing.sm))
-                            Text(
-                                text = stringResource(R.string.tab_sound),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
-                    },
-                    selectedContentColor = ElectricCyan,
-                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Tab(
-                    selected = selectedTabIndex == 1,
-                    onClick = { selectedTabIndex = 1 },
-                    text = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Videocam,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(Spacing.sm))
-                            Text(
-                                text = stringResource(R.string.tab_animation),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
-                    },
-                    selectedContentColor = ElectricCyan,
-                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Tab(
-                    selected = selectedTabIndex == 2,
-                    onClick = { selectedTabIndex = 2 },
-                    text = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(Spacing.sm))
-                            Text(
-                                text = stringResource(R.string.tab_battery_info),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
-                    },
-                    selectedContentColor = ElectricCyan,
-                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                }
-            }
+            // 탭은 하단 플로팅 바(Scaffold.bottomBar 의 FloatingTabBar)로 옮겼습니다.
+            // 상단 배터리 영역을 줄이고 본문에 자리를 내주기 위함입니다.
 
             // Tab Content
             //
@@ -901,6 +837,63 @@ fun MainScreen(viewModel: MainViewModel) {
                 showAbout = false
                 // 수동 확인은 항상 즉시 스토어 페이지를 엽니다.
                 UpdateChecker.openStorePage(context)
+            },
+            onOpenAdmin = {
+                showAbout = false
+                showAdminSheet = true
+            }
+        )
+    }
+
+    if (showAdminSheet) {
+        AdminSheet(onDismiss = { showAdminSheet = false })
+    }
+
+    // 관리자 공지 — 서버에서 새 공지가 오면 확인할 때까지 팝업을 띄웁니다.
+    if (settings.adminNoticeId.isNotEmpty() &&
+        settings.adminNoticeId != settings.adminNoticeSeenId
+    ) {
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissAdminNotice() },
+            title = { Text(stringResource(R.string.admin_notice_title)) },
+            text = {
+                Text(
+                    text = settings.adminNoticeText,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.dismissAdminNotice() }) {
+                    Text(stringResource(R.string.btn_confirm))
+                }
+            }
+        )
+    }
+
+    // 관리자 선물 소개 — 관리자가 선물을 지급하면 한 번만 안내를 띄웁니다.
+    if (settings.adminGiftKind.isNotEmpty() &&
+        settings.adminGiftKind != "revoked" &&
+        settings.adminGiftAt > settings.adminGiftIntroAt
+    ) {
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissAdminGiftIntro() },
+            title = { Text(stringResource(R.string.admin_gift_intro_title)) },
+            text = {
+                Text(
+                    text = stringResource(
+                        if (settings.adminGiftKind == "permanent") {
+                            R.string.admin_gift_intro_permanent
+                        } else {
+                            R.string.admin_gift_intro_adfree
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.dismissAdminGiftIntro() }) {
+                    Text(stringResource(R.string.btn_confirm))
+                }
             }
         )
     }
@@ -1105,6 +1098,10 @@ fun MainScreen(viewModel: MainViewModel) {
         )
     }
 
+    if (showBackupSheet) {
+        BackupSheet(onDismiss = { showBackupSheet = false })
+    }
+
     if (showStatsSheet) {
         ChargeStatsSheet(
             records = chargeHistory,
@@ -1211,11 +1208,11 @@ fun BatteryLiveHeaderCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(156.dp)
+                    .height(88.dp)
                     .background(heroBrush)
             )
 
-            Column(modifier = Modifier.padding(Spacing.lg)) {
+            Column(modifier = Modifier.padding(Spacing.md)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -1224,7 +1221,7 @@ fun BatteryLiveHeaderCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
-                                .size(58.dp)
+                                .size(44.dp)
                                 .background(
                                     ringColor.copy(alpha = if (batteryInfo.isCharging) 0.22f else 0.14f),
                                     CircleShape
@@ -1238,7 +1235,7 @@ fun BatteryLiveHeaderCard(
                         ) {
                             CircularProgressIndicator(
                                 progress = { (batteryInfo.level / 100f).coerceIn(0f, 1f) },
-                                modifier = Modifier.size(58.dp),
+                                modifier = Modifier.size(44.dp),
                                 color = ringColor,
                                 trackColor = Color.Transparent,
                                 strokeWidth = 2.dp
@@ -1247,15 +1244,15 @@ fun BatteryLiveHeaderCard(
                                 imageVector = if (batteryInfo.isCharging) Icons.Default.BatteryChargingFull else Icons.Default.FlashOn,
                                 contentDescription = null,
                                 tint = ringColor,
-                                modifier = Modifier.size(30.dp)
+                                modifier = Modifier.size(22.dp)
                             )
                         }
-                        Spacer(modifier = Modifier.width(Spacing.md))
+                        Spacer(modifier = Modifier.width(Spacing.sm))
                         Column {
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text(
                                     text = "${batteryInfo.level}%",
-                                    style = MaterialTheme.typography.displaySmall.copy(
+                                    style = MaterialTheme.typography.headlineMedium.copy(
                                         shadow = Shadow(
                                             color = ElectricCyan.copy(
                                                 alpha = if (batteryInfo.isCharging) glowStrength else 0.16f
@@ -1326,20 +1323,20 @@ fun BatteryLiveHeaderCard(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(Spacing.md))
+                Spacer(modifier = Modifier.height(Spacing.sm))
 
                 LinearProgressIndicator(
                     progress = { (batteryInfo.level / 100f).coerceIn(0f, 1f) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(8.dp)
+                        .height(6.dp)
                         .clip(CircleShape),
                     color = ringColor,
                     trackColor = Slate800
                 )
 
                 // ── 충전 허브 스탯: 완충 예상 · 경과 시간 · 전력 ──
-                Spacer(modifier = Modifier.height(Spacing.md))
+                Spacer(modifier = Modifier.height(Spacing.sm))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
@@ -1419,6 +1416,79 @@ private fun formatDurationShort(millis: Long): String {
         stringResource(R.string.duration_hours, hours.toInt())
     } else {
         stringResource(R.string.duration_minutes, minutes.toInt())
+    }
+}
+
+/**
+ * 하단 플로팅 탭 바 — 효과음·애니메이션·배터리 정보 세 탭으로 이동합니다.
+ *
+ * 상단에 탭 행을 두면 그 아래 본문이 위에서 눌려서, 배터리 헤더를
+ * 줄여도 화면이 부족했습니다. 알약 형태로 띄워 두면 본문이 전부
+ * 확보되고, 엄지손가락이 닿는 위치라 전환도 더 빠릅니다.
+ */
+@Composable
+private fun FloatingTabBar(
+    selectedTabIndex: Int,
+    onSelect: (Int) -> Unit
+) {
+    val items = listOf(
+        Triple(Icons.Default.Audiotrack, R.string.tab_sound, 0),
+        Triple(Icons.Default.Videocam, R.string.tab_animation, 1),
+        Triple(Icons.Default.Info, R.string.tab_battery_info, 2),
+    )
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.screen, vertical = Spacing.sm)
+            .navigationBarsPadding()
+            // 떠 있는 느낌을 주는 그림자 — 알약 형태에 맞춰 깎습니다.
+            .shadow(12.dp, RoundedCornerShape(26.dp)),
+        shape = RoundedCornerShape(26.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            items.forEach { (icon, labelRes, index) ->
+                val selected = selectedTabIndex == index
+                val tint = if (selected) {
+                    ElectricCyan
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(
+                            if (selected) ElectricCyan.copy(alpha = 0.16f) else Color.Transparent
+                        )
+                        .clickable { onSelect(index) }
+                        .padding(vertical = 9.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = tint,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(labelRes),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = tint,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -2116,6 +2186,7 @@ fun SoundSettingsTab(
             AdFreeCard(
                 remainingMinutes = adFreeRemainingMinutes,
                 isAdFreeActive = isAdFreeActive,
+                adminGiftKind = settings.adminGiftKind,
                 onWatchAd = onWatchAdForAdFree,
                 onChooseDuration = onChooseAdFreeDuration
             )
@@ -4054,6 +4125,11 @@ private fun SoundLayerMixerCard(
     onLoadPreset: (Int) -> Unit,
     onClearPreset: (Int) -> Unit
 ) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    var showImportDialog by remember { mutableStateOf(false) }
+    var importCode by remember { mutableStateOf("") }
+
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = AppShapes.md,
@@ -4263,6 +4339,112 @@ private fun SoundLayerMixerCard(
                 color = Slate600,
                 modifier = Modifier.padding(top = 8.dp)
             )
+
+            // 프리셋 공유 코드 — 현재 믹서 조합을 10자리 코드로 주고받습니다.
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        val code = PresetShareCodec.encode(
+                            MixerPreset(settings.channelVolume, settings.pan, settings.eqPreset)
+                        )
+                        clipboard.setText(AnnotatedString(code))
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, code)
+                        }
+                        context.startActivity(Intent.createChooser(send, null))
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.mixer_share_copied),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.mixer_share_action),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+                OutlinedButton(
+                    onClick = { showImportDialog = true },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.mixer_import_action),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+            }
+
+            if (showImportDialog) {
+                AlertDialog(
+                    onDismissRequest = { showImportDialog = false },
+                    title = { Text(stringResource(R.string.mixer_import_title)) },
+                    text = {
+                        Column {
+                            OutlinedTextField(
+                                value = importCode,
+                                onValueChange = { importCode = it },
+                                singleLine = true,
+                                placeholder = { Text("CS1-...") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Text(
+                                text = stringResource(R.string.mixer_import_hint),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Slate600,
+                                modifier = Modifier.padding(top = 8.dp)
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            val preset = PresetShareCodec.decode(importCode)
+                            if (preset == null) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.mixer_import_invalid),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            } else {
+                                onChannelVolumeChange(preset.volume)
+                                onPanChange(preset.pan)
+                                onEqPresetChange(preset.eqPreset)
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.mixer_import_applied),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                                showImportDialog = false
+                            }
+                        }) {
+                            Text(stringResource(R.string.btn_confirm))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showImportDialog = false }) {
+                            Text(stringResource(R.string.btn_cancel))
+                        }
+                    }
+                )
+            }
         }
     }
 }

@@ -17,6 +17,7 @@ import com.example.ad.AdManager
 import com.example.battery.BatteryInfo
 import com.example.battery.BatteryInfoHelper
 import com.example.battery.PlugType
+import com.example.data.AdminBackend
 import com.example.data.AnimationMode
 import com.example.data.AdFreePlan
 import com.example.data.ChargeRecord
@@ -264,7 +265,52 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun adFreeRemainingMinutes(): Int = settings.value.adFreeRemainingMinutes(System.currentTimeMillis())
 
     fun isAdFreeActive(): Boolean =
-        settings.value.adFreeUntil > System.currentTimeMillis()
+        settings.value.adminGiftKind == "permanent" ||
+            settings.value.adFreeUntil > System.currentTimeMillis()
+
+    // ─────────────────────── 관리자 백엔드 ───────────────────────
+
+    /** 앱 실행당 서버 동기화 1회 시도 — 실패해도 다음 실행에서 다시 시도합니다. */
+    private var deviceSynced = false
+
+    /**
+     * 기기 등록 + 관리자 선물/공지 수신 — 앱 실행 시 1회 호출합니다.
+     *
+     * [AdminBackend.BACKEND_URL] 이 비어 있으면(백엔드 미설정) 조용히 건너뜁니다.
+     * 회신은 "아직 이 기기가 모르는" 선물/공지만 담겨 있으므로
+     * 매 실행마다 같은 팝업이 반복 뜨지 않습니다.
+     */
+    fun syncDeviceData() {
+        if (deviceSynced || !AdminBackend.isEnabled()) return
+        deviceSynced = true
+        viewModelScope.launch {
+            val current = settings.value
+            val result = AdminBackend.register(
+                deviceId = repository.getOrCreateDeviceId(),
+                settings = current,
+                ackGiftAt = current.adminGiftAt,
+                ackNoticeId = current.adminNoticeSeenId
+            ) ?: return@launch
+            result.gift?.let { gift ->
+                repository.applyAdminGift(gift.kind, gift.until, gift.at)
+            }
+            result.notice?.let { notice ->
+                repository.setAdminNotice(notice.id, notice.text)
+            }
+        }
+    }
+
+    /** 관리자 공지 팝업을 확인했음을 기록합니다. */
+    fun dismissAdminNotice() {
+        viewModelScope.launch { repository.markAdminNoticeSeen() }
+    }
+
+    /** 관리자 선물 소개 팝업을 봤음을 기록합니다. */
+    fun dismissAdminGiftIntro() {
+        viewModelScope.launch {
+            repository.markAdminGiftIntro(settings.value.adminGiftAt)
+        }
+    }
 
     // ─────────────────────── 오디오 / 영상 파일 선택 ───────────────────────
 

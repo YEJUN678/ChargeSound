@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Warning
@@ -97,6 +98,7 @@ fun OverflowMenu(
     onOpenTheme: () -> Unit,
     onOpenScenes: () -> Unit,
     onOpenStats: () -> Unit,
+    onOpenBackup: () -> Unit,
     onOpenAbout: () -> Unit,
     adFreeMinutesRemaining: Int
 ) {
@@ -193,6 +195,14 @@ fun OverflowMenu(
             onClick = {
                 expanded = false
                 onOpenStats()
+            }
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.menu_backup)) },
+            leadingIcon = { Icon(Icons.Default.Save, contentDescription = null) },
+            onClick = {
+                expanded = false
+                onOpenBackup()
             }
         )
         // 크래시 기록이 남아 있으면 여기에 나타납니다 (로컬 저장, 서버 전송 없음).
@@ -356,15 +366,33 @@ fun PremiumAnimationsSheet(
 /** 앱 정보 + 개인정보처리방침 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutSheet(onDismiss: () -> Unit, onCheckUpdate: () -> Unit) {
+fun AboutSheet(
+    onDismiss: () -> Unit,
+    onCheckUpdate: () -> Unit,
+    onOpenAdmin: () -> Unit = {}
+) {
     val context = LocalContext.current
+
+    // 관리자 페이지 숨은 진입 — 앱 이름을 7번 연속 탭합니다.
+    // 2초 이상 간격이 멀어지면 카운터를 초기화해 우연히 열리지 않게 합니다.
+    var adminTapCount by remember { mutableStateOf(0) }
+    var adminLastTapAt by remember { mutableStateOf(0L) }
 
     SheetScaffold(titleRes = R.string.menu_about, onDismiss = onDismiss) {
         Text(
             text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.ExtraBold,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.clickable {
+                val now = System.currentTimeMillis()
+                adminTapCount = if (now - adminLastTapAt > 2_000L) 1 else adminTapCount + 1
+                adminLastTapAt = now
+                if (adminTapCount >= 7) {
+                    adminTapCount = 0
+                    onOpenAdmin()
+                }
+            }
         )
         Spacer(Modifier.height(4.dp))
         Text(

@@ -106,6 +106,16 @@ class SettingsRepository(private val context: Context) {
         val KEY_OVERLAY_GRANTED = booleanPreferencesKey("overlay_granted")
         val KEY_OVERLAY_PROMPT_SEEN = booleanPreferencesKey("overlay_prompt_seen")
         val KEY_PREMIUM_UNLOCKED = booleanPreferencesKey("premium_unlocked")
+
+        // ── 관리자 선물 / 공지 / 기기 등록 ──
+        val KEY_DEVICE_ID = stringPreferencesKey("device_id")
+        val KEY_ADMIN_GIFT_KIND = stringPreferencesKey("admin_gift_kind")
+        val KEY_ADMIN_GIFT_UNTIL = longPreferencesKey("admin_gift_until")
+        val KEY_ADMIN_GIFT_AT = longPreferencesKey("admin_gift_at")
+        val KEY_ADMIN_GIFT_INTRO_AT = longPreferencesKey("admin_gift_intro_at")
+        val KEY_ADMIN_NOTICE_ID = stringPreferencesKey("admin_notice_id")
+        val KEY_ADMIN_NOTICE_TEXT = stringPreferencesKey("admin_notice_text")
+        val KEY_ADMIN_NOTICE_SEEN_ID = stringPreferencesKey("admin_notice_seen_id")
         val KEY_FREE_UNLOCK_CREDITS = intPreferencesKey("free_unlock_credits")
 
     // ── 충전 알람 ──
@@ -335,6 +345,13 @@ class SettingsRepository(private val context: Context) {
             overlayPermissionGranted = prefs[KEY_OVERLAY_GRANTED] ?: false,
             overlayPromptSeen = prefs[KEY_OVERLAY_PROMPT_SEEN] ?: false,
             premiumUnlocked = prefs[KEY_PREMIUM_UNLOCKED] ?: false,
+            adminGiftKind = prefs[KEY_ADMIN_GIFT_KIND] ?: "",
+            adminGiftUntil = prefs[KEY_ADMIN_GIFT_UNTIL] ?: 0L,
+            adminGiftAt = prefs[KEY_ADMIN_GIFT_AT] ?: 0L,
+            adminGiftIntroAt = prefs[KEY_ADMIN_GIFT_INTRO_AT] ?: 0L,
+            adminNoticeId = prefs[KEY_ADMIN_NOTICE_ID] ?: "",
+            adminNoticeText = prefs[KEY_ADMIN_NOTICE_TEXT] ?: "",
+            adminNoticeSeenId = prefs[KEY_ADMIN_NOTICE_SEEN_ID] ?: "",
             onboardingDone = prefs[KEY_ONBOARDING_DONE] ?: false,
             autoStartAnimation = prefs[KEY_AUTO_START] ?: true,
             freeUnlockCredits = prefs[KEY_FREE_UNLOCK_CREDITS] ?: 0,
@@ -788,6 +805,86 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setPremiumUnlocked(unlocked: Boolean) {
         context.dataStore.edit { it[KEY_PREMIUM_UNLOCKED] = unlocked }
+    }
+
+    /**
+     * 기기 등록용 UUID — 첫 호출에서 만들어 DataStore 에 보관합니다.
+     * 앱 삭제 시 같이 사라지므로 재설치는 새 기기로 집계됩니다.
+     */
+    suspend fun getOrCreateDeviceId(): String {
+        context.dataStore.data.first().let { prefs ->
+            prefs[KEY_DEVICE_ID]?.let { return it }
+        }
+        val fresh = java.util.UUID.randomUUID().toString()
+        context.dataStore.edit { it[KEY_DEVICE_ID] = fresh }
+        return fresh
+    }
+
+    /**
+     * 관리자 선물을 적용합니다.
+     *
+     * - "adfree": 선물 만료까지 광고 없는 시간을 연장합니다 (기존 광고 보상
+     *   [KEY_AD_FREE_UNTIL] 을 그대로 쓰므로 광고가 숨기는 모든 동작이 그대로
+     *   동작합니다).
+     * - "permanent": 광고 없는 시간 + 프리미엄을 영구 해금합니다.
+     * - "revoked": 선물을 회수합니다 — 영구였으면 프리미엄을 되돌리고,
+     *   기간제였으면 선물이 만료 시각이면 광고 없는 시간을 종료합니다.
+     *   ([adminGiftAt] 은 남아서 같은 지급이 반복 적용되지 않습니다.)
+     */
+    suspend fun applyAdminGift(kind: String, until: Long, at: Long) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_ADMIN_GIFT_AT] = at
+            when (kind) {
+                "adfree" -> {
+                    prefs[KEY_ADMIN_GIFT_KIND] = "adfree"
+                    prefs[KEY_ADMIN_GIFT_UNTIL] = until
+                    val current = prefs[KEY_AD_FREE_UNTIL] ?: 0L
+                    if (until > current) prefs[KEY_AD_FREE_UNTIL] = until
+                }
+                "permanent" -> {
+                    prefs[KEY_ADMIN_GIFT_KIND] = "permanent"
+                    prefs[KEY_ADMIN_GIFT_UNTIL] = 0L
+                    prefs[KEY_PREMIUM_UNLOCKED] = true
+                }
+                "revoked" -> {
+                    val prevKind = prefs[KEY_ADMIN_GIFT_KIND] ?: ""
+                    val prevUntil = prefs[KEY_ADMIN_GIFT_UNTIL] ?: 0L
+                    if (prevKind == "permanent") prefs[KEY_PREMIUM_UNLOCKED] = false
+                    if (prevKind == "adfree" && prevUntil > 0L) {
+                        val adFree = prefs[KEY_AD_FREE_UNTIL] ?: 0L
+                        // 선물이 만료 시각의 원본이면 종료 — 사용자가 따로 받은
+                        // 광고 없는 시간(adFree > prevUntil)은 그대로 둡니다.
+                        if (adFree <= prevUntil) {
+                            prefs[KEY_AD_FREE_UNTIL] = System.currentTimeMillis()
+                        }
+                    }
+                    prefs[KEY_ADMIN_GIFT_KIND] = ""
+                    prefs[KEY_ADMIN_GIFT_UNTIL] = 0L
+                }
+                else -> {
+                    prefs[KEY_ADMIN_GIFT_KIND] = ""
+                    prefs[KEY_ADMIN_GIFT_UNTIL] = 0L
+                }
+            }
+        }
+    }
+
+    /** 새 공지를 저장합니다 — [adminNoticeSeenId] 와 다르면 앱이 팝업을 띄웁니다. */
+    suspend fun setAdminNotice(id: String, text: String) {
+        context.dataStore.edit {
+            it[KEY_ADMIN_NOTICE_ID] = id
+            it[KEY_ADMIN_NOTICE_TEXT] = text
+        }
+    }
+
+    suspend fun markAdminNoticeSeen() {
+        val id = context.dataStore.data.first()[KEY_ADMIN_NOTICE_ID] ?: ""
+        context.dataStore.edit { it[KEY_ADMIN_NOTICE_SEEN_ID] = id }
+    }
+
+    /** 선물 소개 팝업을 봤음을 기록합니다. */
+    suspend fun markAdminGiftIntro(at: Long) {
+        context.dataStore.edit { it[KEY_ADMIN_GIFT_INTRO_AT] = at }
     }
 
     // ── 충전 알람 ──
