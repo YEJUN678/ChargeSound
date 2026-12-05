@@ -152,6 +152,24 @@ object AdminBackend {
                 .put("deviceId", deviceId)
         )
 
+    /** 관리자: **전체 사용자**에게 일괄 선물 지급. */
+    suspend fun grantAll(kind: String, until: Long): Boolean =
+        requestOk(
+            JSONObject()
+                .put("action", "grantAll")
+                .put("token", ADMIN_TOKEN)
+                .put("kind", kind)
+                .put("until", until)
+        )
+
+    /** 관리자: **전체 사용자**의 선물 일괄 회수. */
+    suspend fun revokeAll(): Boolean =
+        requestOk(
+            JSONObject()
+                .put("action", "revokeAll")
+                .put("token", ADMIN_TOKEN)
+        )
+
     /** 관리자: 공지 보내기. target = "all" 또는 deviceId */
     suspend fun notice(target: String, text: String): Boolean =
         requestOk(

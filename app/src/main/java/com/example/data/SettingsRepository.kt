@@ -44,6 +44,7 @@ class SettingsRepository(private val context: Context) {
         val KEY_SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
         val KEY_VOICE_ANNOUNCE = booleanPreferencesKey("voice_announce_enabled")
         val KEY_VOICE_RATE = floatPreferencesKey("voice_rate")
+        val KEY_VOICE_PITCH = floatPreferencesKey("voice_pitch")
         val KEY_VOICE_START_TEMPLATE = stringPreferencesKey("voice_start_template")
         val KEY_VOICE_TARGET_TEMPLATE = stringPreferencesKey("voice_target_template")
         val KEY_LEVEL_TONES = booleanPreferencesKey("level_tones_enabled")
@@ -99,6 +100,13 @@ class SettingsRepository(private val context: Context) {
         val KEY_PLAY_ON_DISCONNECT = booleanPreferencesKey("play_on_disconnect")
 
         val KEY_UNLOCKED_PREMIUM = stringSetPreferencesKey("unlocked_premium")
+        /**
+         * 관리자 선물이 해제해 준 ID 목록.
+         *
+         * 선물이 준 것과 사용자가광고로 푼 것을 구분해 두지 않으면,
+         * 선물 회수(revoked) 시 사용자가 직접 해제한 항목까지 함께잠깁니다.
+         */
+        val KEY_ADMIN_GRANTED_PREMIUM = stringSetPreferencesKey("admin_granted_premium")
         val KEY_REWARD_PROGRESS = stringPreferencesKey("reward_progress")
         val KEY_AD_FREE_UNTIL = longPreferencesKey("ad_free_until")
         val KEY_AD_FREE_PENDING_MINUTES = intPreferencesKey("ad_free_pending_minutes")
@@ -320,6 +328,7 @@ class SettingsRepository(private val context: Context) {
             soundEnabled = prefs[KEY_SOUND_ENABLED] ?: true,
             voiceAnnounceEnabled = prefs[KEY_VOICE_ANNOUNCE] ?: false,
             voiceRate = (prefs[KEY_VOICE_RATE] ?: 0.95f).coerceIn(0.5f, 1.5f),
+            voicePitch = (prefs[KEY_VOICE_PITCH] ?: 1.0f).coerceIn(0.5f, 2.0f),
             voiceStartTemplate = prefs[KEY_VOICE_START_TEMPLATE] ?: "충전을 시작합니다. 현재 배터리는 (%)퍼센트입니다.",
             voiceTargetTemplate = prefs[KEY_VOICE_TARGET_TEMPLATE] ?: "배터리가 (%)퍼센트입니다. 오늘은 (d)입니다.",
             levelTonesEnabled = prefs[KEY_LEVEL_TONES] ?: false,
@@ -727,6 +736,11 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it[KEY_VOICE_RATE] = rate.coerceIn(0.5f, 1.5f) }
     }
 
+    /** 음높이를 저장합니다 (0.5 ~ 2.0) — 보이스 스튜디오에서 조절합니다. */
+    suspend fun setVoicePitch(pitch: Float) {
+        context.dataStore.edit { it[KEY_VOICE_PITCH] = pitch.coerceIn(0.5f, 2.0f) }
+    }
+
     suspend fun setCompletionRoutine(sound: Boolean, tts: Boolean, vibration: Boolean, animation: Boolean, notification: Boolean) {
         context.dataStore.edit {
             it[KEY_ROUTINE_SOUND] = sound
@@ -821,6 +835,20 @@ class SettingsRepository(private val context: Context) {
     }
 
     /**
+     * 선물로프리미엄을 열어준 ID를 기록합니다.
+     *
+     * 해제 ID는 [KEY_UNLOCKED_PREMIUM] 에 넣고, 그중 어떤 것이 선물 때문인지
+     * [KEY_ADMIN_GRANTED_PREMIUM] 에 따로 남깁니다 — 선물을 회수할 때
+     * **선물이 준 것만** 되돌리고 사용자가광고로 푼 항목은 남기기 위함입니다.
+     */
+    private fun grantGiftPremium(prefs: MutablePreferences, ids: Set<String>) {
+        if (ids.isEmpty()) return
+        prefs[KEY_UNLOCKED_PREMIUM] = (prefs[KEY_UNLOCKED_PREMIUM] ?: emptySet()) + ids
+        prefs[KEY_ADMIN_GRANTED_PREMIUM] =
+            (prefs[KEY_ADMIN_GRANTED_PREMIUM] ?: emptySet()) + ids
+    }
+
+    /**
      * 관리자 선물을 적용합니다.
      *
      * - "adfree": 선물 만료까지 광고 없는 시간을 연장합니다 (기존 광고 보상
@@ -828,11 +856,13 @@ class SettingsRepository(private val context: Context) {
      *   동작합니다).
      * - "permanent": 광고 없는 시간 + 프리미엄을 영구 해금합니다.
      * - "premium": 프리미엄 콘텐츠만 해금합니다 (광고는 그대로 표시).
+     * - "trial": [until] 동안 프리미엄을 해금합니다 (만료 시 자동 회수).
+     * - "pro": 보이스 스튜디오(프로 기능)만 해금합니다 (기간 없음).
      * - "credits": 무료 잠금 해제 크레딧을 [until] 개수만큼 지급합니다
      *   (개수를 [adminGiftUntil] 에 함께 보관해 소개 팝업에 표시합니다).
-     * - "revoked": 선물을 회수합니다 — 영구/프리미엄이었으면 프리미엄을
-     *   되돌리고, 기간제 광고 없는 시간이면 선물 만료 시각이면 종료합니다.
-     *   (크레딧은 이미 쓸 수 있는 것이므로 회수하지 않습니다.
+     * - "revoked": 선물을 회수합니다 — 영구/프리미엄/프로였으면 선물이 준
+     *   해제 ID만 되돌리고, 기간제 광고 없는 시간이면 선물 만료 시각이면
+     *   종료합니다. (크레딧은 이미 쓸 수 있는 것이므로 회수하지 않습니다.
      *   [adminGiftAt] 은 남아서 같은 지급이 반복 적용되지 않습니다.)
      */
     suspend fun applyAdminGift(kind: String, until: Long, at: Long) {
@@ -849,11 +879,13 @@ class SettingsRepository(private val context: Context) {
                     prefs[KEY_ADMIN_GIFT_KIND] = "permanent"
                     prefs[KEY_ADMIN_GIFT_UNTIL] = 0L
                     prefs[KEY_PREMIUM_UNLOCKED] = true
+                    grantGiftPremium(prefs, PremiumCatalog.allPremiumIds())
                 }
                 "premium" -> {
                     prefs[KEY_ADMIN_GIFT_KIND] = "premium"
                     prefs[KEY_ADMIN_GIFT_UNTIL] = 0L
                     prefs[KEY_PREMIUM_UNLOCKED] = true
+                    grantGiftPremium(prefs, PremiumCatalog.allPremiumIds())
                 }
                 // 프리미엄 체험 — [until] 은 만료 시각. 만료되면 앱이
                 // 실행 시 (syncDeviceData) 자동으로 "revoked" 처리합니다.
@@ -861,6 +893,14 @@ class SettingsRepository(private val context: Context) {
                     prefs[KEY_ADMIN_GIFT_KIND] = "trial"
                     prefs[KEY_ADMIN_GIFT_UNTIL] = until
                     prefs[KEY_PREMIUM_UNLOCKED] = true
+                    grantGiftPremium(prefs, PremiumCatalog.allPremiumIds())
+                }
+                // 프로 기능 팩 — 보이스 스튜디오만 엽니다. 기간은 없습니다.
+                "pro" -> {
+                    prefs[KEY_ADMIN_GIFT_KIND] = "pro"
+                    prefs[KEY_ADMIN_GIFT_UNTIL] = 0L
+                    prefs[KEY_PREMIUM_UNLOCKED] = true
+                    grantGiftPremium(prefs, setOf(PremiumCatalog.VOICE_STUDIO_ID))
                 }
                 "credits" -> {
                     prefs[KEY_ADMIN_GIFT_KIND] = "credits"
@@ -872,9 +912,16 @@ class SettingsRepository(private val context: Context) {
                     val prevKind = prefs[KEY_ADMIN_GIFT_KIND] ?: ""
                     val prevUntil = prefs[KEY_ADMIN_GIFT_UNTIL] ?: 0L
                     if (prevKind == "permanent" || prevKind == "premium" ||
-                        prevKind == "trial"
+                        prevKind == "trial" || prevKind == "pro"
                     ) {
-                        prefs[KEY_PREMIUM_UNLOCKED] = false
+                        // 선물이 준 해제 ID만 되돌립니다 — 사용자가광고로
+                        // 직접 푼 항목은 그대로 남습니다.
+                        val granted = prefs[KEY_ADMIN_GRANTED_PREMIUM] ?: emptySet()
+                        val remaining = (prefs[KEY_UNLOCKED_PREMIUM] ?: emptySet()) - granted
+                        if (remaining.isEmpty()) prefs.remove(KEY_UNLOCKED_PREMIUM)
+                        else prefs[KEY_UNLOCKED_PREMIUM] = remaining
+                        prefs.remove(KEY_ADMIN_GRANTED_PREMIUM)
+                        prefs[KEY_PREMIUM_UNLOCKED] = remaining.isNotEmpty()
                     }
                     if (prevKind == "adfree" && prevUntil > 0L) {
                         val adFree = prefs[KEY_AD_FREE_UNTIL] ?: 0L

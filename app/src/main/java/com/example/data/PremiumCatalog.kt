@@ -24,6 +24,19 @@ object PremiumCatalog {
     /** 해제에 필요한 보상형 광고 시청 횟수 */
     const val ADS_REQUIRED_PER_UNLOCK = 2
 
+    /**
+     * "보이스 스튜디오"(프로 기능)의 해제 ID.
+     *
+     * 카탈로그에 실리는 사운드/애니메이션은 아니지만, 해제 판정은
+     * [ChargeSettings.isUnlocked] 로 하므로 같은 ID 규칙을 따릅니다.
+     * 광고 2회 또는 관리자 선물(pro)로 열립니다.
+     */
+    const val VOICE_STUDIO_ID = "voice_studio"
+
+    /** 광고 또는 관리자 선물로 열 수 있는 모든 프리미엄 ID */
+    fun allPremiumIds(): Set<String> =
+        sounds.map { it.id }.toSet() + animations.map { it.id }.toSet() + VOICE_STUDIO_ID
+
     /** 광고 없이 배너를 숨기는 시간별 보상형 광고 시청 횟수입니다. */
     val AD_FREE_DURATION_OPTIONS = listOf(
         AdFreePlan(minutes = 30, rewardsRequired = 2),

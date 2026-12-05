@@ -497,6 +497,7 @@
     <string name="admin_gift_kind_trial">Premium trial</string>
     <string name="admin_gift_kind_premium">Premium gift</string>
     <string name="admin_gift_kind_credits">Credits gift</string>
+    <string name="admin_gift_kind_pro">Pro gift</string>
     <string name="admin_per_user_notice">Notice to this user</string>
     <string name="admin_load_failed">Could not load</string>
     <string name="admin_empty">No registered users yet</string>
@@ -516,6 +517,7 @@
     <string name="admin_gift_trial_1d">Premium trial 1 day</string>
     <string name="admin_gift_trial_7d">Premium trial 7 days</string>
     <string name="admin_gift_premium_only">Premium content</string>
+    <string name="admin_gift_pro">Pro feature pack (Voice Studio)</string>
     <string name="admin_gift_credits_3">3 free credits</string>
     <string name="admin_gift_credits_5">5 free credits</string>
     <string name="admin_gift_credits_10">10 free credits</string>
@@ -523,6 +525,7 @@
     <string name="admin_gift_credits_50">50 free credits</string>
     <string name="admin_gift_section_adfree">AD-FREE TIME</string>
     <string name="admin_gift_section_credits">FREE CREDITS</string>
+    <string name="admin_gift_section_pro">PRO FEATURES</string>
     <string name="admin_gift_all">Gift to all</string>
     <string name="admin_revoke_all">Revoke all</string>
     <string name="admin_revoke_all_title">Revoke all gifts</string>
@@ -531,6 +534,7 @@
     <string name="admin_gift_revoked_all">All gifts revoked</string>
     <string name="admin_gift_intro_premium">The admin gifted you premium content! All premium content is unlocked.</string>
     <string name="admin_gift_intro_trial">The admin gifted you a premium trial! Premium content unlocks now and locks again automatically when the trial ends.</string>
+    <string name="admin_gift_intro_pro">The admin gifted you the pro feature pack! Voice Studio is unlocked.</string>
     <string name="admin_gift_intro_credits">The admin gifted you %1$d free credits!</string>
     <string name="admin_all_users">All users</string>
     <string name="stats_empty">No charging history yet</string>
@@ -719,6 +723,14 @@
 <!-- v1.7: voice announcements, weekly stats, seasonal sounds, crash report -->
 <string name="voice_announce_title">Voice announcement</string>
 <string name="voice_announce_sub">Speaks when charging starts and when your target level is reached. Muted during quiet hours.</string>
+<!-- v1.8: 보이스 스튜디오 — 발화 속도·음높이 조절 (프로 기능) -->
+<string name="voice_studio_name">Voice Studio</string>
+<string name="voice_studio_sub">Fine-tune how charging announcements sound, then hear a preview.</string>
+<string name="voice_studio_locked">Voice Studio is a pro feature. Watch %1$d ads to unlock it, or wait for a gift from the admin. Your normal voice announcements keep working either way.</string>
+    <string name="voice_studio_rate">Speech speed</string>
+    <string name="voice_studio_pitch">Pitch</string>
+    <string name="voice_studio_preview">Play preview</string>
+    <string name="voice_studio_applies">Saved — used for every charging announcement.</string>
     <string name="voice_template_hint">Tokens: (%) battery level · (t) estimated time to target · (d) today’s date</string>
     <string name="voice_template_start">When charging starts</string>
     <string name="voice_template_target">When target level is reached</string>

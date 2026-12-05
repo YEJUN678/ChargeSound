@@ -219,6 +219,7 @@ fun MainScreen(viewModel: MainViewModel) {
     var showAlertsSheet by remember { mutableStateOf(false) }
     var showSoundContextSheet by remember { mutableStateOf(false) }
     var showVoiceRecorder by remember { mutableStateOf(false) }
+    var showVoiceStudio by remember { mutableStateOf(false) }
     // 마이크 사전 고지 — 시스템 권한 다이얼로그보다 먼저 뜹니다.
     // 원스토어 검수: 접근권한(마이크) 요청 전 사전 고지·동의 절차 요구.
     var showMicNotice by remember { mutableStateOf(false) }
@@ -724,6 +725,7 @@ fun MainScreen(viewModel: MainViewModel) {
                         onToggleVibration = { viewModel.toggleVibration(it) },
                         onToggleVoiceAnnounce = { viewModel.setVoiceAnnounce(it) },
                         onSaveVoiceTemplates = { start, target -> viewModel.setVoiceTemplates(start, target) },
+                        onOpenVoiceStudio = { showVoiceStudio = true },
                         onToggleLevelTones = { viewModel.setLevelTones(it) },
                         onToggleShuffle = { viewModel.setShuffleSounds(it) },
                         onPlayCurrent = {
@@ -885,6 +887,7 @@ fun MainScreen(viewModel: MainViewModel) {
                             "permanent" -> R.string.admin_gift_intro_permanent
                             "premium" -> R.string.admin_gift_intro_premium
                             "trial" -> R.string.admin_gift_intro_trial
+                            "pro" -> R.string.admin_gift_intro_pro
                             // 크레딧 개수는 adminGiftUntil 에 함께 옵니다.
                             "credits" -> R.string.admin_gift_intro_credits
                             else -> R.string.admin_gift_intro_adfree
@@ -996,6 +999,18 @@ fun MainScreen(viewModel: MainViewModel) {
                 showVoiceRecorder = false
                 viewModel.applyRecordedAudio(file)
             }
+        )
+    }
+
+    // 보이스 스튜디오 — 발화 속도·음높이 조절과 미리듣기.
+    if (showVoiceStudio) {
+        VoiceStudioSheet(
+            settings = settings,
+            onDismiss = { showVoiceStudio = false },
+            onRateChange = { viewModel.setVoiceRate(it) },
+            onPitchChange = { viewModel.setVoicePitch(it) },
+            onPreview = { viewModel.previewVoiceAnnouncement() },
+            onWatchAd = { viewModel.watchAdToUnlock(activity, PremiumCatalog.VOICE_STUDIO_ID) },
         )
     }
 
@@ -1496,6 +1511,83 @@ private fun FloatingTabBar(
     }
 }
 
+/**
+ * 보이스 스튜디오 진입 행 (사운드 탭 · 음성 안내 카드).
+ *
+ * 잠겨 있으면 오른쪽에 "광고 N회" 또는 "해금" 표시를 띄웁니다 —
+ * 무엇으로 여는지 미리 알 수 있도록. 눌러도 시트 안에서 거부할 수 있습니다.
+ */
+@Composable
+private fun VoiceStudioRow(
+    unlocked: Boolean,
+    adsRemaining: Int,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f),
+        ) {
+            Icon(
+                imageVector = Icons.Default.Mic,
+                contentDescription = null,
+                tint = if (unlocked) ElectricCyan else Slate400,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(10.dp))
+            Column {
+                Text(
+                    text = stringResource(R.string.voice_studio_name),
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.voice_studio_sub),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Slate600,
+                )
+            }
+        }
+
+        if (unlocked) {
+            Text(
+                text = "PRO",
+                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.labelSmall,
+                color = ElectricCyan,
+            )
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (adsRemaining <= 0) {
+                        stringResource(R.string.premium_btn_unlock)
+                    } else {
+                        stringResource(R.string.premium_btn_ads_left, adsRemaining)
+                    },
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ElectricCyan,
+                )
+                Spacer(Modifier.width(6.dp))
+                Icon(
+                    imageVector = Icons.Default.Lock,
+                    contentDescription = null,
+                    tint = Slate400,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun SoundSettingsTab(
     settings: ChargeSettings,
@@ -1527,6 +1619,7 @@ fun SoundSettingsTab(
     onToggleVibration: (Boolean) -> Unit,
     onToggleVoiceAnnounce: (Boolean) -> Unit,
     onSaveVoiceTemplates: (String, String) -> Unit,
+    onOpenVoiceStudio: () -> Unit,
     onToggleLevelTones: (Boolean) -> Unit,
     onToggleShuffle: (Boolean) -> Unit,
     onPlayCurrent: () -> Unit,
@@ -1767,6 +1860,17 @@ fun SoundSettingsTab(
                             onSave = onSaveVoiceTemplates
                         )
                     }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(MaterialTheme.colorScheme.outlineVariant)
+                    )
+                    VoiceStudioRow(
+                        unlocked = settings.isUnlocked(PremiumCatalog.VOICE_STUDIO_ID),
+                        adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.VOICE_STUDIO_ID),
+                        onClick = onOpenVoiceStudio,
+                    )
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -3854,7 +3958,7 @@ private fun VoiceRecorderDialog(
  * [local] 을 비워 정상 경로로 되돌립니다.
  */
 @Stable
-private class InteractiveValue {
+internal class InteractiveValue {
     /** 상호작용 중 즉시 표시할 로컬 값. null 이면 Flow 의 값을 그대로 씁니다. */
     var local: Float? by mutableStateOf(null)
     /** 손가락이 눌려 있는 동안에만 true */
@@ -3869,7 +3973,7 @@ private class InteractiveValue {
  * 500ms 후 설정값을 채택해 외부 변경(프리셋 적용 등)도 반영합니다.
  */
 @Composable
-private fun rememberInteractiveValue(current: Float): InteractiveValue {
+internal fun rememberInteractiveValue(current: Float): InteractiveValue {
     val state = remember { InteractiveValue() }
     LaunchedEffect(current, state.dragging, state.local) {
         val local = state.local ?: return@LaunchedEffect

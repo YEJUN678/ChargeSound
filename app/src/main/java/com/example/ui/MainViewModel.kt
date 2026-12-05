@@ -156,6 +156,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** 프리미엄 항목의 현재 언어 표시 이름 (스낵바 메시지용) */
     private fun displayNameOf(premiumId: String): String {
         val context = getApplication<Application>()
+        if (premiumId == PremiumCatalog.VOICE_STUDIO_ID) {
+            return context.getString(R.string.voice_studio_name)
+        }
         PremiumCatalog.soundById(premiumId)?.let { return context.getString(it.nameRes) }
         PremiumCatalog.animationById(premiumId)?.let { return context.getString(it.nameRes) }
         return context.getString(R.string.premium_generic_name)
@@ -441,6 +444,40 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setVoiceTemplates(start: String, target: String) {
         viewModelScope.launch { repository.setVoiceTemplates(start, target) }
+    }
+
+    /** 발화 속도를 저장하고 TTS 에 즉시 반영합니다 (보이스 스튜디오). */
+    fun setVoiceRate(rate: Float) {
+        viewModelScope.launch { repository.setVoiceRate(rate) }
+        com.example.voice.VoiceAnnouncer.setRate(rate)
+    }
+
+    /** 음높이를 저장하고 TTS 에 즉시 반영합니다 (보이스 스튜디오). */
+    fun setVoicePitch(pitch: Float) {
+        viewModelScope.launch { repository.setVoicePitch(pitch) }
+        com.example.voice.VoiceAnnouncer.setPitch(pitch)
+    }
+
+    /**
+     * 보이스 스튜디오 미리듣기 — 저장된 속도/음높이로 "충전 시작" 문구를
+     * 지금 바로 읽습니다.
+     *
+     * 조용한 시간대여도미리듣기는 합니다 — 사용자가 직접 요청한 소리이므로
+     * 알림과 성격이 다릅니다.
+     */
+    fun previewVoiceAnnouncement() {
+        viewModelScope.launch {
+            val s = settings.value
+            com.example.voice.VoiceAnnouncer.setRate(s.voiceRate)
+            com.example.voice.VoiceAnnouncer.setPitch(s.voicePitch)
+            val info = batteryInfo.value
+            val eta = com.example.service.ChargingSessionTracker
+                .snapshot(getApplication(), info).etaMillis
+            com.example.voice.VoiceAnnouncer.announce(
+                getApplication(),
+                com.example.voice.VoiceTemplate.expand(s.voiceStartTemplate, info.level, eta)
+            )
+        }
     }
 
     fun setCompletionRoutine(sound: Boolean, tts: Boolean, vibration: Boolean, animation: Boolean, notification: Boolean) {

@@ -196,6 +196,9 @@ class ChargingBroadcastReceiver : BroadcastReceiver() {
         if (settings.voiceAnnounceEnabled && !quietNow) {
             val info = batteryInfoOf(context)
             val eta = ChargingSessionTracker.snapshot(context, info).etaMillis
+            // 저장된 발화 속도·음높이를 그대로 씁니다 (보이스 스튜디오에서 조절).
+            com.example.voice.VoiceAnnouncer.setRate(settings.voiceRate)
+            com.example.voice.VoiceAnnouncer.setPitch(settings.voicePitch)
             com.example.voice.VoiceAnnouncer.announce(
                 context,
                 VoiceTemplate.expand(settings.voiceStartTemplate, info.level, eta)

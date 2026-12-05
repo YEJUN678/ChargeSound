@@ -214,10 +214,12 @@ function adminList() {
 //   permanent: 영구 광고 없음 + 프리미엄 (until = 0)
 //   premium  : 프리미엄 콘텐츠만 해금 (until = 0)
 //   trial    : 프리미엄 체험 — 기간만료 시 앱이 자동 해제 (until = 만료 epoch ms)
+//   pro      : 프로 기능 팩(보이스 스튜디오) 해금 (until = 0)
 //   credits  : 무료 잠금 해제 크레딧 (until = 개수)
 function validKind_(kind) {
   return kind === 'adfree' || kind === 'permanent' ||
-    kind === 'premium' || kind === 'trial' || kind === 'credits';
+    kind === 'premium' || kind === 'trial' || kind === 'pro' ||
+    kind === 'credits';
 }
 
 /** 기기 행 한 줄에 선물을 기록합니다. */

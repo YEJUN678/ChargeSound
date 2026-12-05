@@ -492,6 +492,7 @@
     <string name="admin_gift_kind_trial">프리미엄 체험</string>
     <string name="admin_gift_kind_premium">프리미엄 선물</string>
     <string name="admin_gift_kind_credits">크레딧 선물</string>
+    <string name="admin_gift_kind_pro">프로 선물</string>
     <string name="admin_per_user_notice">이 사용자에게 공지</string>
     <string name="admin_load_failed">불러오지 못했습니다</string>
     <string name="admin_empty">등록된 사용자가 없습니다</string>
@@ -511,6 +512,7 @@
     <string name="admin_gift_trial_1d">프리미엄 체험 1일</string>
     <string name="admin_gift_trial_7d">프리미엄 체험 7일</string>
     <string name="admin_gift_premium_only">프리미엄 콘텐츠</string>
+    <string name="admin_gift_pro">프로 기능 팩 (목소리 스튜디오)</string>
     <string name="admin_gift_credits_3">무료 크레딧 3개</string>
     <string name="admin_gift_credits_5">무료 크레딧 5개</string>
     <string name="admin_gift_credits_10">무료 크레딧 10개</string>
@@ -518,6 +520,7 @@
     <string name="admin_gift_credits_50">무료 크레딧 50개</string>
     <string name="admin_gift_section_adfree">광고 없는 시간</string>
     <string name="admin_gift_section_credits">무료 크레딧</string>
+    <string name="admin_gift_section_pro">프로 기능</string>
     <string name="admin_gift_all">전체 선물</string>
     <string name="admin_revoke_all">전체 회수</string>
     <string name="admin_revoke_all_title">전체 선물 회수</string>
@@ -526,6 +529,7 @@
     <string name="admin_gift_revoked_all">전체 선물을 회수했습니다</string>
     <string name="admin_gift_intro_premium">관리자가 프리미엄 콘텐츠를 선물했습니다! 모든 프리미엄 콘텐츠가 열렸습니다.</string>
     <string name="admin_gift_intro_trial">관리자가 프리미엄 체험을 선물했습니다! 프리미엄 콘텐츠가 열리며 체험이 끝나면 자동으로 닫힙니다.</string>
+    <string name="admin_gift_intro_pro">관리자가 프로 기능 팩을 선물했습니다! 목소리 스튜디오가 열렸습니다.</string>
     <string name="admin_gift_intro_credits">관리자가 무료 크레딧 %1$d개를 선물했습니다!</string>
     <string name="admin_all_users">전체 사용자</string>
     <string name="stats_empty">아직 충전 기록이 없습니다</string>
@@ -713,6 +717,14 @@
 <!-- v1.7: 음성 안내, 주간 통계, 시즌 사운드, 오류 보고서 -->
 <string name="voice_announce_title">음성 안내</string>
 <string name="voice_announce_sub">충전이 시작될 때와 목표 잔량에 도달했을 때 말로 알려줍니다. 조용한 시간에는 나오지 않습니다.</string>
+<!-- v1.8: 목소리 스튜디오 — 발화 속도·음높이 조절 (프로 기능) -->
+<string name="voice_studio_name">목소리 스튜디오</string>
+<string name="voice_studio_sub">충전 안내 목소리의 속도와 음높이를 조절하고 미리듣습니다.</string>
+<string name="voice_studio_locked">목소리 스튜디오는 프로 기능입니다. 광고 %1$d회를 시청하거나 관리자 선물을 기다리면 열립니다. 그동안에도 기본 음성 안내는 그대로 쓸 수 있습니다.</string>
+    <string name="voice_studio_rate">발화 속도</string>
+    <string name="voice_studio_pitch">음높이</string>
+    <string name="voice_studio_preview">미리듣기</string>
+    <string name="voice_studio_applies">저장됩니다 — 모든 충전 안내에 적용됩니다.</string>
     <string name="voice_template_hint">토큰: (%) 현재 배터리 · (t) 목표까지 예상 시간 · (d) 오늘 날짜</string>
     <string name="voice_template_start">충전 시작 시</string>
     <string name="voice_template_target">목표 잔량 도달 시</string>

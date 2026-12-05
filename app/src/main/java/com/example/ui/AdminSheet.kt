@@ -451,6 +451,7 @@ private fun GiftBadge(kind: String) {
         "trial" -> stringResource(R.string.admin_gift_kind_trial)
         "premium" -> stringResource(R.string.admin_gift_kind_premium)
         "credits" -> stringResource(R.string.admin_gift_kind_credits)
+        "pro" -> stringResource(R.string.admin_gift_kind_pro)
         else -> return
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -663,6 +664,11 @@ private fun GrantGiftDialog(
                 }
                 GrantOption(stringResource(R.string.admin_gift_permanent)) {
                     onPick("permanent", 0L)
+                }
+
+                GiftSectionLabel(stringResource(R.string.admin_gift_section_pro))
+                GrantOption(stringResource(R.string.admin_gift_pro)) {
+                    onPick("pro", 0L)
                 }
 
                 GiftSectionLabel(stringResource(R.string.admin_gift_section_credits))

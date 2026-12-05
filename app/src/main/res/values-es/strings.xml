@@ -417,6 +417,7 @@
     <string name="admin_gift_kind_trial">Prueba premium</string>
     <string name="admin_gift_kind_premium">Regalo premium</string>
     <string name="admin_gift_kind_credits">Regalo de créditos</string>
+    <string name="admin_gift_kind_pro">Regalo pro</string>
     <string name="admin_per_user_notice">Aviso a este usuario</string>
     <string name="admin_load_failed">No se pudo cargar</string>
     <string name="admin_empty">Aún no hay usuarios registrados</string>
@@ -436,6 +437,7 @@
     <string name="admin_gift_trial_1d">Prueba premium 1 día</string>
     <string name="admin_gift_trial_7d">Prueba premium 7 días</string>
     <string name="admin_gift_premium_only">Contenido premium</string>
+    <string name="admin_gift_pro">Paquete de funciones pro (Estudio de voz)</string>
     <string name="admin_gift_credits_3">3 créditos gratis</string>
     <string name="admin_gift_credits_5">5 créditos gratis</string>
     <string name="admin_gift_credits_10">10 créditos gratis</string>
@@ -443,6 +445,7 @@
     <string name="admin_gift_credits_50">50 créditos gratis</string>
     <string name="admin_gift_section_adfree">TIEMPO SIN ANUNCIOS</string>
     <string name="admin_gift_section_credits">CRÉDITOS GRATIS</string>
+    <string name="admin_gift_section_pro">FUNCIONES PRO</string>
     <string name="admin_gift_all">Regalo a todos</string>
     <string name="admin_revoke_all">Retirar todo</string>
     <string name="admin_revoke_all_title">Retirar todos los regalos</string>
@@ -451,6 +454,7 @@
     <string name="admin_gift_revoked_all">Todos los regalos retirados</string>
     <string name="admin_gift_intro_premium">¡El administrador te regaló contenido premium! Todo el contenido premium está desbloqueado.</string>
     <string name="admin_gift_intro_trial">¡El administrador te regaló una prueba premium! El contenido premium se desbloquea y se vuelve a cerrar solo al terminar.</string>
+    <string name="admin_gift_intro_pro">¡El administrador te regaló el paquete de funciones pro! Estudio de voz está desbloqueado.</string>
     <string name="admin_gift_intro_credits">¡El administrador te regaló %1$d créditos gratis!</string>
     <string name="admin_all_users">Todos los usuarios</string>
     <string name="stats_empty">Todavía no hay historial de carga</string>
@@ -624,6 +628,14 @@
 <!-- v1.7: aviso por voz, estadisticas semanales, sonidos de temporada, informe de errores -->
 <string name="voice_announce_title">Aviso por voz</string>
 <string name="voice_announce_sub">Lo dice cuando empieza la carga y al alcanzar el nivel objetivo. Se silencia en las horas tranquilas.</string>
+<!-- v1.8: Estudio de voz — velocidad y tono (función pro) -->
+<string name="voice_studio_name">Estudio de voz</string>
+<string name="voice_studio_sub">Ajusta la velocidad y el tono de los avisos de carga y escucha una vista previa.</string>
+<string name="voice_studio_locked">Estudio de voz es una función pro. Mira %1$d anuncios para desbloquearla o espera un regalo del administrador. Tus avisos de voz normales siguen funcionando igual.</string>
+    <string name="voice_studio_rate">Velocidad de voz</string>
+    <string name="voice_studio_pitch">Tono</string>
+    <string name="voice_studio_preview">Reproducir vista previa</string>
+    <string name="voice_studio_applies">Se guarda: se usa en cada aviso de carga.</string>
 <string name="level_tone_title">Tono de nivel</string>
 <string name="level_tone_sub">Un tono corto al 50, 80 y 100%. Silenciado en horas tranquilas.</string>
 <string name="shuffle_title">Sonidos aleatorios</string>

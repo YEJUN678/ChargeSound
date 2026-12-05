@@ -227,6 +227,7 @@ object BatteryAlertManager {
             com.example.voice.VoiceAnnouncer.setRate(
                 if (rapidCharge) settings.voiceRate * 1.15f else settings.voiceRate
             )
+            com.example.voice.VoiceAnnouncer.setPitch(settings.voicePitch)
             com.example.voice.VoiceAnnouncer.announce(
                 context,
                 com.example.voice.VoiceTemplate.expand(

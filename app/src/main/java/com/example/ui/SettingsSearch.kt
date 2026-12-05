@@ -114,6 +114,12 @@ fun settingSearchIndex(): List<SettingSearchTarget> = listOf(
     ),
     SettingSearchTarget(
         TAB_SOUND, 3,
+        stringResource(R.string.voice_studio_name),
+        stringResource(R.string.voice_studio_sub),
+        "voice studio speed pitch tts rate 목소리 스튜디오 속도 음높이",
+    ),
+    SettingSearchTarget(
+        TAB_SOUND, 3,
         stringResource(R.string.level_tone_title),
         stringResource(R.string.level_tone_sub),
         "level tone chime beep 레벨 톤",

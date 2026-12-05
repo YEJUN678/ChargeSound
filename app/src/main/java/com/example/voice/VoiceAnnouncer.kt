@@ -28,17 +28,28 @@ object VoiceAnnouncer {
     private const val DEFAULT_RATE = 0.95f
     private const val MIN_RATE = 0.5f
     private const val MAX_RATE = 1.5f
+    private const val DEFAULT_PITCH = 1.0f
+    private const val MIN_PITCH = 0.5f
+    private const val MAX_PITCH = 2.0f
 
     private var tts: TextToSpeech? = null
     private var ready = false
     private var pendingText: String? = null
     private var rate: Float = DEFAULT_RATE
+    private var pitch: Float = DEFAULT_PITCH
 
     /** 발화 속도를 설정한다 (0.5 ~ 1.5). */
     @Synchronized
     fun setRate(newRate: Float) {
         rate = newRate.coerceIn(MIN_RATE, MAX_RATE)
         tts?.setSpeechRate(rate)
+    }
+
+    /** 음높이를 설정한다 (0.5 ~ 2.0) — 보이스 스튜디오에서 조절합니다. */
+    @Synchronized
+    fun setPitch(newPitch: Float) {
+        pitch = newPitch.coerceIn(MIN_PITCH, MAX_PITCH)
+        tts?.setPitch(pitch)
     }
 
     @Synchronized
@@ -59,6 +70,7 @@ object VoiceAnnouncer {
                         engine?.setLanguage(Locale.KOREAN)
                     }
                     engine?.setSpeechRate(rate)
+                    engine?.setPitch(pitch)
                     ready = true
                     pendingText?.let { queued ->
                         pendingText = null
@@ -82,6 +94,7 @@ object VoiceAnnouncer {
         try {
             val engine = tts
             engine?.setSpeechRate(rate)
+            engine?.setPitch(pitch)
             engine?.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID)
         } catch (e: Exception) {
             Log.w(TAG, "speak failed", e)

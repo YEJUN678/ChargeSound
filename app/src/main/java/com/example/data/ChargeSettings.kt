@@ -89,6 +89,8 @@ data class ChargeSettings(
     val voiceAnnounceEnabled: Boolean = false,
     /** TTS 발화 속도 (0.5 ~ 1.5). */
     val voiceRate: Float = 0.95f,
+    /** TTS 음높이 (0.5 ~ 2.0). 보이스 스튜디오에서 조절합니다. */
+    val voicePitch: Float = 1.0f,
     /** TTS 문구 템플릿. (%), (t), (d)는 발화 직전에 실제 값으로 바뀝니다. */
     val voiceStartTemplate: String = "충전을 시작합니다. 현재 배터리는 (%)퍼센트입니다.",
     val voiceTargetTemplate: String = "배터리가 (%)퍼센트입니다. 오늘은 (d)입니다.",
