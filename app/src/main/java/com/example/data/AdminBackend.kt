@@ -26,7 +26,7 @@ object AdminBackend {
 
     /** 배포한 Apps Script 웹 앱 URL. 비어 있으면 관리자 기능 꺼짐. */
     const val BACKEND_URL =
-        "https://script.google.com/macros/s/AKfycbznsItLfwku-8aMBqMsFWGswMc_4loj0MtRwo8ED3LYiv_5_Y6bk4AQxqgw1Ob6IeOO/exec"
+        "https://script.google.com/macros/s/AKfycbzWtIHfPfXJrCKN0ACwoh2AwOUmUt9_bed_KuugXF_lKy2WDpigsgOiRtoMxl4jPO3L/exec"
 
     /** 관리자 시트 진입 PIN (About 시트에서 앱 이름 7번 탭). */
     const val ADMIN_PIN = "9412"
