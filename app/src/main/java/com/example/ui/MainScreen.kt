@@ -220,6 +220,8 @@ fun MainScreen(viewModel: MainViewModel) {
     var showSoundContextSheet by remember { mutableStateOf(false) }
     var showVoiceRecorder by remember { mutableStateOf(false) }
     var showVoiceStudio by remember { mutableStateOf(false) }
+    var showSoundStudio by remember { mutableStateOf(false) }
+    var showHapticStudio by remember { mutableStateOf(false) }
     // 마이크 사전 고지 — 시스템 권한 다이얼로그보다 먼저 뜹니다.
     // 원스토어 검수: 접근권한(마이크) 요청 전 사전 고지·동의 절차 요구.
     var showMicNotice by remember { mutableStateOf(false) }
@@ -726,6 +728,8 @@ fun MainScreen(viewModel: MainViewModel) {
                         onToggleVoiceAnnounce = { viewModel.setVoiceAnnounce(it) },
                         onSaveVoiceTemplates = { start, target -> viewModel.setVoiceTemplates(start, target) },
                         onOpenVoiceStudio = { showVoiceStudio = true },
+                        onOpenSoundStudio = { showSoundStudio = true },
+                        onOpenHapticStudio = { showHapticStudio = true },
                         onToggleLevelTones = { viewModel.setLevelTones(it) },
                         onToggleShuffle = { viewModel.setShuffleSounds(it) },
                         onPlayCurrent = {
@@ -1011,6 +1015,30 @@ fun MainScreen(viewModel: MainViewModel) {
             onPitchChange = { viewModel.setVoicePitch(it) },
             onPreview = { viewModel.previewVoiceAnnouncement() },
             onWatchAd = { viewModel.watchAdToUnlock(activity, PremiumCatalog.VOICE_STUDIO_ID) },
+        )
+    }
+
+    // 사운드 스튜디오 — 충전 사운드의 속도·음높이 조절과 미리듣기.
+    if (showSoundStudio) {
+        SoundStudioSheet(
+            settings = settings,
+            onDismiss = { showSoundStudio = false },
+            onRateChange = { viewModel.setSoundRate(it) },
+            onPitchChange = { viewModel.setSoundPitch(it) },
+            onPreview = { viewModel.previewPlayCurrentSound() },
+            onWatchAd = { viewModel.watchAdToUnlock(activity, PremiumCatalog.SOUND_STUDIO_ID) },
+        )
+    }
+
+    // 햅틱 스튜디오 — 진동 패턴·강도 조절과 테스트.
+    if (showHapticStudio) {
+        HapticStudioSheet(
+            settings = settings,
+            onDismiss = { showHapticStudio = false },
+            onPatternChange = { viewModel.setHapticPattern(it) },
+            onIntensityChange = { viewModel.setHapticIntensity(it) },
+            onPreview = { id, intensity -> viewModel.previewHaptic(id, intensity) },
+            onWatchAd = { viewModel.watchAdToUnlock(activity, PremiumCatalog.HAPTIC_STUDIO_ID) },
         )
     }
 
@@ -1588,6 +1616,86 @@ private fun VoiceStudioRow(
     }
 }
 
+/**
+ * 프로 스튜디오 진입 행 — 보이스/사운드/햅틱 스튜디오가 공용으로 씁니다.
+ *
+ * 잠겨 있으면 오른쪽에 "광고 N회" 또는 "해금" 표시를 띄웁니다 —
+ * 무엇으로 여는지 미리 알 수 있도록. 눌러도 시트 안에서 거부할 수 있습니다.
+ */
+@Composable
+private fun StudioEntryRow(
+    title: String,
+    sub: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    unlocked: Boolean,
+    adsRemaining: Int,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(top = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (unlocked) ElectricCyan else Slate400,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(10.dp))
+            Column {
+                Text(
+                    text = title,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = sub,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Slate600,
+                )
+            }
+        }
+
+        if (unlocked) {
+            Text(
+                text = "PRO",
+                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.labelSmall,
+                color = ElectricCyan,
+            )
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (adsRemaining <= 0) {
+                        stringResource(R.string.premium_btn_unlock)
+                    } else {
+                        stringResource(R.string.premium_btn_ads_left, adsRemaining)
+                    },
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ElectricCyan,
+                )
+                Spacer(Modifier.width(6.dp))
+                Icon(
+                    imageVector = Icons.Default.Lock,
+                    contentDescription = null,
+                    tint = Slate400,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun SoundSettingsTab(
     settings: ChargeSettings,
@@ -1620,6 +1728,8 @@ fun SoundSettingsTab(
     onToggleVoiceAnnounce: (Boolean) -> Unit,
     onSaveVoiceTemplates: (String, String) -> Unit,
     onOpenVoiceStudio: () -> Unit,
+    onOpenSoundStudio: () -> Unit,
+    onOpenHapticStudio: () -> Unit,
     onToggleLevelTones: (Boolean) -> Unit,
     onToggleShuffle: (Boolean) -> Unit,
     onPlayCurrent: () -> Unit,
@@ -2004,6 +2114,21 @@ fun SoundSettingsTab(
                             )
                         }
                     }
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(MaterialTheme.colorScheme.outlineVariant)
+                    )
+                    StudioEntryRow(
+                        title = stringResource(R.string.sound_studio_name),
+                        sub = stringResource(R.string.sound_studio_sub),
+                        icon = Icons.Default.Speed,
+                        unlocked = settings.isUnlocked(PremiumCatalog.SOUND_STUDIO_ID),
+                        adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.SOUND_STUDIO_ID),
+                        onClick = onOpenSoundStudio,
+                    )
                 }
             }
         }
@@ -2312,55 +2437,74 @@ fun SoundSettingsTab(
                 shape = AppShapes.md,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(
-                            color = ElectricAmber.copy(alpha = 0.15f),
-                            shape = CircleShape,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Vibration,
-                                    contentDescription = null,
-                                    tint = ElectricAmber,
-                                    modifier = Modifier.size(22.dp)
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(
+                                color = ElectricAmber.copy(alpha = 0.15f),
+                                shape = CircleShape,
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.Vibration,
+                                        contentDescription = null,
+                                        tint = ElectricAmber,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.vibration_title),
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = stringResource(R.string.vibration_sub),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Slate400
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text = stringResource(R.string.vibration_title),
-                                fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = stringResource(R.string.vibration_sub),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Slate400
-                            )
-                        }
+
+                        Switch(
+                            checked = settings.vibrationEnabled,
+                            onCheckedChange = onToggleVibration,
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                                checkedTrackColor = ElectricAmber,
+                                uncheckedThumbColor = Slate400,
+                                uncheckedTrackColor = Slate800
+                            ),
+                            modifier = Modifier.testTag("vibration_toggle_switch")
+                        )
                     }
 
-                    Switch(
-                        checked = settings.vibrationEnabled,
-                        onCheckedChange = onToggleVibration,
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                            checkedTrackColor = ElectricAmber,
-                            uncheckedThumbColor = Slate400,
-                            uncheckedTrackColor = Slate800
-                        ),
-                        modifier = Modifier.testTag("vibration_toggle_switch")
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .height(1.dp)
+                            .background(MaterialTheme.colorScheme.outlineVariant)
                     )
+                    StudioEntryRow(
+                        title = stringResource(R.string.haptic_studio_name),
+                        sub = stringResource(R.string.haptic_studio_sub),
+                        icon = Icons.Default.Vibration,
+                        unlocked = settings.isUnlocked(PremiumCatalog.HAPTIC_STUDIO_ID),
+                        adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.HAPTIC_STUDIO_ID),
+                        onClick = onOpenHapticStudio,
+                    )
+                    Spacer(Modifier.height(6.dp))
                 }
             }
         }

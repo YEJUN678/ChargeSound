@@ -28,6 +28,10 @@ enum class AnimationMode(
     PREMIUM_PRISM(R.string.mode_prism_name, R.string.mode_prism_desc),
     PREMIUM_FIREWORKS(R.string.mode_fireworks_name, R.string.mode_fireworks_desc),
     PREMIUM_BLACKHOLE(R.string.mode_blackhole_name, R.string.mode_blackhole_desc),
+    PREMIUM_AURORA(R.string.mode_aurora_name, R.string.mode_aurora_desc),
+    PREMIUM_STARDRIFT(R.string.mode_stardrift_name, R.string.mode_stardrift_desc),
+    PREMIUM_SAKURA(R.string.mode_sakura_name, R.string.mode_sakura_desc),
+    PREMIUM_SOLAR(R.string.mode_solar_name, R.string.mode_solar_desc),
     CUSTOM_VIDEO(R.string.mode_custom_video_name, R.string.mode_custom_video_desc);
 
     /** 프리미엄 테마는 광고 시청으로 해제해야 사용할 수 있습니다. */
@@ -46,7 +50,11 @@ object PremiumAnimationModes {
         AnimationMode.PREMIUM_ABYSS to "prm_anim_ocean",
         AnimationMode.PREMIUM_PRISM to "prm_anim_prism",
         AnimationMode.PREMIUM_FIREWORKS to "prm_anim_fireworks",
-        AnimationMode.PREMIUM_BLACKHOLE to "prm_anim_blackhole"
+        AnimationMode.PREMIUM_BLACKHOLE to "prm_anim_blackhole",
+        AnimationMode.PREMIUM_AURORA to "prm_anim_aurora",
+        AnimationMode.PREMIUM_STARDRIFT to "prm_anim_stardrift",
+        AnimationMode.PREMIUM_SAKURA to "prm_anim_sakura",
+        AnimationMode.PREMIUM_SOLAR to "prm_anim_solar"
     )
 
     fun premiumIdOf(mode: AnimationMode): String? = byMode[mode]
@@ -91,6 +99,14 @@ data class ChargeSettings(
     val voiceRate: Float = 0.95f,
     /** TTS 음높이 (0.5 ~ 2.0). 보이스 스튜디오에서 조절합니다. */
     val voicePitch: Float = 1.0f,
+    /** 충전 사운드 재생 속도 (0.5 ~ 1.5). 사운드 스튜디오에서 조절합니다. */
+    val soundRate: Float = 1.0f,
+    /** 충전 사운드 음높이 (0.5 ~ 2.0). 사운드 스튜디오에서 조절합니다. */
+    val soundPitch: Float = 1.0f,
+    /** 진동 패턴 id ("classic", "gentle", "strong", "pulse", "double"). 햅틱 스튜디오. */
+    val hapticPattern: String = "classic",
+    /** 진동 강도 배율 (0.3 ~ 1.5). 햅틱 스튜디오에서 조절합니다. */
+    val hapticIntensity: Float = 1.0f,
     /** TTS 문구 템플릿. (%), (t), (d)는 발화 직전에 실제 값으로 바뀝니다. */
     val voiceStartTemplate: String = "충전을 시작합니다. 현재 배터리는 (%)퍼센트입니다.",
     val voiceTargetTemplate: String = "배터리가 (%)퍼센트입니다. 오늘은 (d)입니다.",
@@ -411,6 +427,29 @@ data class ChargeSettings(
         if (adFreeUntil <= nowMillis) return 0
         return ((adFreeUntil - nowMillis) / 60_000L).toInt()
     }
+
+    /**
+     * 사운드 스튜디오 튜닝 — 프로 기능이 잠겨 있으면 항상 기본값(1.0)을
+     * 돌려줍니다. 광고를 거부해도 충전 사운드는 원래대로 재생됩니다.
+     */
+    fun studioSpeed(): Float =
+        if (isUnlocked(com.example.data.PremiumCatalog.SOUND_STUDIO_ID)) soundRate else 1.0f
+
+    /** 사운드 스튜디오 음높이 — 잠겨 있을 때는 기본값(1.0). */
+    fun studioPitch(): Float =
+        if (isUnlocked(com.example.data.PremiumCatalog.SOUND_STUDIO_ID)) soundPitch else 1.0f
+
+    /** 햅틱 스튜디오 진동 패턴 — 잠겨 있을 때는 기본 패턴(classic). */
+    fun studioHapticPattern(): String =
+        if (isUnlocked(com.example.data.PremiumCatalog.HAPTIC_STUDIO_ID)) {
+            hapticPattern
+        } else {
+            com.example.haptics.HapticStudio.DEFAULT_PATTERN_ID
+        }
+
+    /** 햅틱 스튜디오 진동 강도 — 잠겨 있을 때는 기본값(1.0). */
+    fun studioHapticIntensity(): Float =
+        if (isUnlocked(com.example.data.PremiumCatalog.HAPTIC_STUDIO_ID)) hapticIntensity else 1.0f
 
     /** 현재 시각이 조용한 시간대에 해당하는지 */
     fun isQuietHourNow(nowMinuteOfDay: Int): Boolean {

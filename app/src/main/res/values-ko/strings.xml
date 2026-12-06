@@ -512,7 +512,7 @@
     <string name="admin_gift_trial_1d">프리미엄 체험 1일</string>
     <string name="admin_gift_trial_7d">프리미엄 체험 7일</string>
     <string name="admin_gift_premium_only">프리미엄 콘텐츠</string>
-    <string name="admin_gift_pro">프로 기능 팩 (목소리 스튜디오)</string>
+    <string name="admin_gift_pro">프로 기능 팩 (목소리 스튜디오 + 사운드 스튜디오 + 햅틱 스튜디오)</string>
     <string name="admin_gift_credits_3">무료 크레딧 3개</string>
     <string name="admin_gift_credits_5">무료 크레딧 5개</string>
     <string name="admin_gift_credits_10">무료 크레딧 10개</string>
@@ -850,5 +850,55 @@
     <string name="widget_preview_charging">고속 충전</string>
     <string name="widget_preview_power">전력</string>
     <string name="widget_preview_temp">온도</string>
+    <!-- ── 프리미엄 확장 팩: 신규 프리미엄 사운드 (절차 합성) ── -->
+    <string name="prm_lofi_name">로파이 소파</string>
+    <string name="prm_lofi_desc">따뜻한 바이닐 소리와 느린 코드.</string>
+    <string name="prm_orchestra_name">오케스트라 상승</string>
+    <string name="prm_orchestra_desc">크레센도로 커지는 현악 스웰.</string>
+    <string name="prm_forest_name">아침 숲</string>
+    <string name="prm_forest_desc">새벽 바람과 새소리.</string>
+    <string name="prm_cosmos_name">심우주</string>
+    <string name="prm_cosmos_desc">고요한 별빛 드론과 쉼머.</string>
+    <string name="prm_techno_name">네온 테크노</string>
+    <string name="prm_techno_desc">밀어붙이는 120BPM 킥과 베이스.</string>
+    <string name="prm_kalimba_name">칼림바 새벽</string>
+    <string name="prm_kalimba_desc">밝은 펜타토닉 플럭.</string>
+    <string name="prm_rain_name">비 오는 창가</string>
+    <string name="prm_rain_desc">부드러운 빗소리와 물방울.</string>
+    <string name="prm_warp_name">워프 드라이브</string>
+    <string name="prm_warp_desc">하이퍼스페이스로 치솟는 상승음.</string>
+
+    <!-- ── 프리미엄 확장 팩: 신규 프리미엄 애니메이션 ── -->
+    <string name="mode_aurora_name">오로라</string>
+    <string name="mode_aurora_desc">하늘을 흔드는 북극광 커튼.</string>
+    <string name="mode_stardrift_name">스타 드리프트</string>
+    <string name="mode_stardrift_desc">별의 바다를 지나는 비행.</string>
+    <string name="mode_sakura_name">벚꽃 날림</string>
+    <string name="mode_sakura_desc">어둠 위로 흩날리는 꽃잎.</string>
+    <string name="mode_solar_name">태양 플레어</string>
+    <string name="mode_solar_desc">맥동하는 태양과 회전하는 광선.</string>
+
+    <!-- ── 프로 기능: 사운드 스튜디오 ── -->
+    <string name="sound_studio_name">사운드 스튜디오</string>
+    <string name="sound_studio_sub">충전 사운드의 재생 속도와 음높이를 조절합니다.</string>
+    <string name="sound_studio_locked">사운드 스튜디오는 프로 기능입니다. 광고 %1$d회를 시청하거나 관리자 선물을 기다리세요. 어떤 경우에도 충전 사운드는 그대로 재생됩니다.</string>
+    <string name="sound_studio_rate">재생 속도</string>
+    <string name="sound_studio_pitch">음높이</string>
+    <string name="sound_studio_preview">미리듣기</string>
+    <string name="sound_studio_applies">저장됨 — 모든 충전 사운드에 적용됩니다.</string>
+
+    <!-- ── 프로 기능: 햅틱 스튜디오 ── -->
+    <string name="haptic_studio_name">햅틱 스튜디오</string>
+    <string name="haptic_studio_sub">충전 알림 진동의 패턴과 강도를 고릅니다.</string>
+    <string name="haptic_studio_locked">햅틱 스튜디오는 프로 기능입니다. 광고 %1$d회를 시청하거나 관리자 선물을 기다리세요. 어떤 경우에도 충전 알림 진동은 기본 패턴으로 계속 울립니다.</string>
+    <string name="haptic_pattern_section">패턴</string>
+    <string name="haptic_intensity">강도</string>
+    <string name="haptic_studio_applies">저장됨 — 모든 충전 알림 진동에 적용됩니다.</string>
+    <string name="haptic_test">테스트</string>
+    <string name="haptic_pattern_classic">클래식</string>
+    <string name="haptic_pattern_gentle">부드러움</string>
+    <string name="haptic_pattern_strong">강하게</string>
+    <string name="haptic_pattern_pulse">펄스</string>
+    <string name="haptic_pattern_double">두 번</string>
 
 </resources>

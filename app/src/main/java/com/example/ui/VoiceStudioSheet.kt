@@ -74,7 +74,9 @@ fun VoiceStudioSheet(
                 onPreview = onPreview,
             )
         } else {
-            LockedPanel(
+            StudioLockedPanel(
+                title = stringResource(R.string.voice_studio_name),
+                lockedText = stringResource(R.string.voice_studio_locked, PremiumCatalog.ADS_REQUIRED_PER_UNLOCK),
                 adsWatched = settings.rewardProgress[PremiumCatalog.VOICE_STUDIO_ID] ?: 0,
                 adsRequired = PremiumCatalog.ADS_REQUIRED_PER_UNLOCK,
                 onWatchAd = onWatchAd,
@@ -169,7 +171,9 @@ private fun StudioControls(
 
 /** 잠긴 상태 — 무엇을 얻는지, 어떻게 여는지, 거부해도 괜찮은지를 모두 표시. */
 @Composable
-private fun LockedPanel(
+internal fun StudioLockedPanel(
+    title: String,
+    lockedText: String,
     adsWatched: Int,
     adsRequired: Int,
     onWatchAd: () -> Unit,
@@ -195,7 +199,7 @@ private fun LockedPanel(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = stringResource(R.string.voice_studio_name),
+                    text = title,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -204,7 +208,7 @@ private fun LockedPanel(
 
             Spacer(Modifier.height(10.dp))
             Text(
-                text = stringResource(R.string.voice_studio_locked, adsRequired),
+                text = lockedText,
                 style = MaterialTheme.typography.bodySmall,
                 color = Slate600,
             )
@@ -251,7 +255,7 @@ private fun LockedPanel(
 
 /** 슬라이더 위/아래 한 줄 — 이름과 현재 값을 양끝에 표시합니다. */
 @Composable
-private fun SliderLabel(label: String, value: String) {
+internal fun SliderLabel(label: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -273,11 +277,11 @@ private fun SliderLabel(label: String, value: String) {
 }
 
 @Composable
-private fun studioSliderColors() = SliderDefaults.colors(
+internal fun studioSliderColors() = SliderDefaults.colors(
     thumbColor = ElectricCyan,
     activeTrackColor = ElectricCyan,
     inactiveTrackColor = Slate800,
 )
 
 /** 값을 "95%" 형태로 표시합니다 — 소수점 자리수 로케일 문제를 피합니다. */
-private fun percentLabel(value: Float): String = "${(value * 100).toInt()}%"
+internal fun percentLabel(value: Float): String = "${(value * 100).toInt()}%"

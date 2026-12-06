@@ -9,9 +9,6 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.RingtoneManager
 import android.os.Build
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.example.MainActivity
@@ -207,10 +204,12 @@ object BatteryAlertManager {
 
 
         // 루틴에서 켠 동작만 실행합니다. 앱 전체 진동 설정도 함께 존중합니다.
+        // 패턴·강도는 햅틱 스튜디오 값을 씁니다 (잠겨 있으면 기본값).
         if (settings.completionRoutineVibration && settings.vibrationEnabled) {
-            vibrate(
+            com.example.haptics.HapticStudio.play(
                 context,
-                if (rapidCharge) longArrayOf(0, 500, 250, 500, 250, 1000) else longArrayOf(0, 400, 200, 400, 200, 800)
+                settings.studioHapticPattern(),
+                settings.studioHapticIntensity() * (if (rapidCharge) 1.15f else 1f)
             )
         }
 
@@ -595,27 +594,7 @@ private fun evaluateLowBattery(context: Context, settings: ChargeSettings, info:
     }
 
     // ─────────────────────── 진동 ───────────────────────
-
-    private fun vibrate(context: Context, pattern: LongArray) {
-        try {
-            val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val mgr = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-                mgr?.defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-            } ?: return
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1))
-            } else {
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(pattern, -1)
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "Vibration failed", e)
-        }
-    }
+    // 패턴·강도 재생은 com.example.haptics.HapticStudio 가 담당합니다.
 
     /** 앱 시작 시 알림 쿨다운 상태를 초기화합니다. */
     fun resetCooldowns() {

@@ -437,7 +437,7 @@
     <string name="admin_gift_trial_1d">Prueba premium 1 día</string>
     <string name="admin_gift_trial_7d">Prueba premium 7 días</string>
     <string name="admin_gift_premium_only">Contenido premium</string>
-    <string name="admin_gift_pro">Paquete de funciones pro (Estudio de voz)</string>
+    <string name="admin_gift_pro">Pack de funciones pro (Estudio de voz, Estudio de sonido y Estudio háptico)</string>
     <string name="admin_gift_credits_3">3 créditos gratis</string>
     <string name="admin_gift_credits_5">5 créditos gratis</string>
     <string name="admin_gift_credits_10">10 créditos gratis</string>
@@ -818,5 +818,55 @@
     <string name="widget_preview_charging">Carga rápida</string>
     <string name="widget_preview_power">Potencia</string>
     <string name="widget_preview_temp">Temp</string>
+    <!-- ── Premium expansion pack: new sounds (procedurally synthesized) ── -->
+    <string name="prm_lofi_name">Sofá lo-fi</string>
+    <string name="prm_lofi_desc">Cálido crujido de vinilo sobre acordes lentos.</string>
+    <string name="prm_orchestra_name">Ascenso orquestal</string>
+    <string name="prm_orchestra_desc">Cuerdas que crecen hasta un crescendo brillante.</string>
+    <string name="prm_forest_name">Bosque al amanecer</string>
+    <string name="prm_forest_desc">Brisa del alba con cantos de aves.</string>
+    <string name="prm_cosmos_name">Cosmos profundo</string>
+    <string name="prm_cosmos_desc">Drone lento de estrellas con brillo.</string>
+    <string name="prm_techno_name">Tecno de neón</string>
+    <string name="prm_techno_desc">Bombo y bajo a 120 BPM.</string>
+    <string name="prm_kalimba_name">Kalimba al alba</string>
+    <string name="prm_kalimba_desc">Destellos pentatónicos brillantes.</string>
+    <string name="prm_rain_name">Ventana lluviosa</string>
+    <string name="prm_rain_desc">Lluvia suave y gotas cayendo.</string>
+    <string name="prm_warp_name">Propulsión warp</string>
+    <string name="prm_warp_desc">Una subida hacia el hiperespacio.</string>
+
+    <!-- ── Premium expansion pack: new animations ── -->
+    <string name="mode_aurora_name">Aurora</string>
+    <string name="mode_aurora_desc">Cortinas de luz polar ondulantes.</string>
+    <string name="mode_stardrift_name">Deriva estelar</string>
+    <string name="mode_stardrift_desc">Vuela a través de un campo de estrellas.</string>
+    <string name="mode_sakura_name">Cerezos al viento</string>
+    <string name="mode_sakura_desc">Pétalos cayendo sobre la oscuridad.</string>
+    <string name="mode_solar_name">Fulgor solar</string>
+    <string name="mode_solar_desc">Un sol pulsante con rayos giratorios.</string>
+
+    <!-- ── Función pro: Estudio de sonido ── -->
+    <string name="sound_studio_name">Estudio de sonido</string>
+    <string name="sound_studio_sub">Ajusta la velocidad y el tono de tu sonido de carga.</string>
+    <string name="sound_studio_locked">Estudio de sonido es una función pro. Mira %1$d anuncios para desbloquearla o espera un regalo del administrador. Tu sonido de carga sigue sonando con normalidad.</string>
+    <string name="sound_studio_rate">Velocidad de reproducción</string>
+    <string name="sound_studio_pitch">Tono</string>
+    <string name="sound_studio_preview">Reproducir vista previa</string>
+    <string name="sound_studio_applies">Guardado: se aplica a todos los sonidos de carga.</string>
+
+    <!-- ── Función pro: Estudio háptico ── -->
+    <string name="haptic_studio_name">Estudio háptico</string>
+    <string name="haptic_studio_sub">Elige el patrón y la intensidad de la vibración de los avisos de carga.</string>
+    <string name="haptic_studio_locked">Estudio háptico es una función pro. Mira %1$d anuncios para desbloquearlo o espera un regalo del administrador. Los avisos de carga siguen vibrando con el patrón predeterminado.</string>
+    <string name="haptic_pattern_section">Patrón</string>
+    <string name="haptic_intensity">Intensidad</string>
+    <string name="haptic_studio_applies">Guardado: se aplica a la vibración de todos los avisos de carga.</string>
+    <string name="haptic_test">Probar</string>
+    <string name="haptic_pattern_classic">Clásico</string>
+    <string name="haptic_pattern_gentle">Suave</string>
+    <string name="haptic_pattern_strong">Fuerte</string>
+    <string name="haptic_pattern_pulse">Pulso</string>
+    <string name="haptic_pattern_double">Doble golpe</string>
 
 </resources>

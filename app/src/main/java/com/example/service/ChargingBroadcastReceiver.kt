@@ -7,9 +7,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -127,9 +124,13 @@ class ChargingBroadcastReceiver : BroadcastReceiver() {
             Log.i(TAG, "Quiet hours active - suppressing sound")
         }
 
-        // 1. Vibration
+        // 1. Vibration (패턴·강도는 햅틱 스튜디오 — 잠겨 있으면 기본값)
         if (settings.vibrationEnabled) {
-            triggerVibration(context)
+            com.example.haptics.HapticStudio.play(
+                context,
+                settings.studioHapticPattern(),
+                settings.studioHapticIntensity()
+            )
         }
 
         // 1-1. 화면 가장자리 네온 효과 — 다른 앱을 쓰는 중에도 방해 없이 보여 줍니다.
@@ -188,7 +189,10 @@ class ChargingBroadcastReceiver : BroadcastReceiver() {
                 context = context,
                 filePath = soundPath,
                 volume = settings.volume,
-                durationSeconds = settings.videoDurationSeconds
+                durationSeconds = settings.videoDurationSeconds,
+                // 사운드 스튜디오 튜닝 — 프로 기능이 잠기면 기본값(1.0)이 됩니다.
+                speed = settings.studioSpeed(),
+                pitch = settings.studioPitch()
             )
         }
 
@@ -333,29 +337,6 @@ class ChargingBroadcastReceiver : BroadcastReceiver() {
         if (settings.playOnDisconnect) {
             val disconnectTone = SoundManager.getPresetFile(context, "gentle_ding").absolutePath
             SoundManager.playSound(context, disconnectTone, settings.volume * 0.7f, 0f, 2)
-        }
-    }
-
-    private fun triggerVibration(context: Context) {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-                val vibrator = vibratorManager?.defaultVibrator
-                val pattern = VibrationEffect.createWaveform(longArrayOf(0, 100, 80, 150), intArrayOf(0, 180, 0, 255), -1)
-                vibrator?.vibrate(pattern)
-            } else {
-                @Suppress("DEPRECATION")
-                val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    val effect = VibrationEffect.createWaveform(longArrayOf(0, 100, 80, 150), -1)
-                    vibrator?.vibrate(effect)
-                } else {
-                    @Suppress("DEPRECATION")
-                    vibrator?.vibrate(250)
-                }
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "Vibration failed", e)
         }
     }
 }

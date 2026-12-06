@@ -33,9 +33,28 @@ object PremiumCatalog {
      */
     const val VOICE_STUDIO_ID = "voice_studio"
 
+    /**
+     * "사운드 스튜디오"(프로 기능)의 해제 ID — 충전 사운드의 재생 속도·음높이
+     * 튜닝입니다. 해제 규칙은 [VOICE_STUDIO_ID]와 동일합니다
+     * (광고 2회 또는 관리자 선물 pro).
+     */
+    const val SOUND_STUDIO_ID = "sound_studio"
+
+    /**
+     * "햅틱 스튜디오"(프로 기능)의 해제 ID — 충전 알림 진동의 패턴·강도
+     * 조절입니다. 해제 규칙은 [VOICE_STUDIO_ID]와 동일합니다.
+     */
+    const val HAPTIC_STUDIO_ID = "haptic_studio"
+
     /** 광고 또는 관리자 선물로 열 수 있는 모든 프리미엄 ID */
     fun allPremiumIds(): Set<String> =
-        sounds.map { it.id }.toSet() + animations.map { it.id }.toSet() + VOICE_STUDIO_ID
+        sounds.map { it.id }.toSet() +
+            animations.map { it.id }.toSet() +
+            setOf(VOICE_STUDIO_ID, SOUND_STUDIO_ID, HAPTIC_STUDIO_ID)
+
+    /** 관리자 선물(pro)이 여는 프로 기능 ID 모음 */
+    fun allProFeatureIds(): Set<String> =
+        setOf(VOICE_STUDIO_ID, SOUND_STUDIO_ID, HAPTIC_STUDIO_ID)
 
     /** 광고 없이 배너를 숨기는 시간별 보상형 광고 시청 횟수입니다. */
     val AD_FREE_DURATION_OPTIONS = listOf(
@@ -128,6 +147,71 @@ object PremiumCatalog {
             iconName = "bell",
             accentArgb = 0xFFA5B4FC,
             remoteUrl = null
+        ),
+        // ── 프리미엄 확장 팩 (절차 합성) ──────────────────────────────────
+        PremiumSound(
+            id = "prm_lofi",
+            nameRes = R.string.prm_lofi_name,
+            descriptionRes = R.string.prm_lofi_desc,
+            iconName = "waves",
+            accentArgb = 0xFFFFB37A,
+            remoteUrl = null
+        ),
+        PremiumSound(
+            id = "prm_orchestra",
+            nameRes = R.string.prm_orchestra_name,
+            descriptionRes = R.string.prm_orchestra_desc,
+            iconName = "music",
+            accentArgb = 0xFFFCD34D,
+            remoteUrl = null
+        ),
+        PremiumSound(
+            id = "prm_forest",
+            nameRes = R.string.prm_forest_name,
+            descriptionRes = R.string.prm_forest_desc,
+            iconName = "bell",
+            accentArgb = 0xFF6EE7B7,
+            remoteUrl = null
+        ),
+        PremiumSound(
+            id = "prm_cosmos",
+            nameRes = R.string.prm_cosmos_name,
+            descriptionRes = R.string.prm_cosmos_desc,
+            iconName = "bolt",
+            accentArgb = 0xFF818CF8,
+            remoteUrl = null
+        ),
+        PremiumSound(
+            id = "prm_techno",
+            nameRes = R.string.prm_techno_name,
+            descriptionRes = R.string.prm_techno_desc,
+            iconName = "speed",
+            accentArgb = 0xFFF472B6,
+            remoteUrl = null
+        ),
+        PremiumSound(
+            id = "prm_kalimba",
+            nameRes = R.string.prm_kalimba_name,
+            descriptionRes = R.string.prm_kalimba_desc,
+            iconName = "bell",
+            accentArgb = 0xFFFBBF24,
+            remoteUrl = null
+        ),
+        PremiumSound(
+            id = "prm_rain",
+            nameRes = R.string.prm_rain_name,
+            descriptionRes = R.string.prm_rain_desc,
+            iconName = "waves",
+            accentArgb = 0xFF38BDF8,
+            remoteUrl = null
+        ),
+        PremiumSound(
+            id = "prm_warp",
+            nameRes = R.string.prm_warp_name,
+            descriptionRes = R.string.prm_warp_desc,
+            iconName = "bolt",
+            accentArgb = 0xFFA78BFA,
+            remoteUrl = null
         )
     )
 
@@ -178,6 +262,38 @@ object PremiumCatalog {
             descriptionRes = R.string.mode_blackhole_desc,
             accentArgb = 0xFF818CF8,
             mode = AnimationMode.PREMIUM_BLACKHOLE,
+            remoteUrl = null
+        ),
+        PremiumAnimation(
+            id = "prm_anim_aurora",
+            nameRes = R.string.mode_aurora_name,
+            descriptionRes = R.string.mode_aurora_desc,
+            accentArgb = 0xFF34D399,
+            mode = AnimationMode.PREMIUM_AURORA,
+            remoteUrl = null
+        ),
+        PremiumAnimation(
+            id = "prm_anim_stardrift",
+            nameRes = R.string.mode_stardrift_name,
+            descriptionRes = R.string.mode_stardrift_desc,
+            accentArgb = 0xFF93C5FD,
+            mode = AnimationMode.PREMIUM_STARDRIFT,
+            remoteUrl = null
+        ),
+        PremiumAnimation(
+            id = "prm_anim_sakura",
+            nameRes = R.string.mode_sakura_name,
+            descriptionRes = R.string.mode_sakura_desc,
+            accentArgb = 0xFFF9A8D4,
+            mode = AnimationMode.PREMIUM_SAKURA,
+            remoteUrl = null
+        ),
+        PremiumAnimation(
+            id = "prm_anim_solar",
+            nameRes = R.string.mode_solar_name,
+            descriptionRes = R.string.mode_solar_desc,
+            accentArgb = 0xFFFDBA74,
+            mode = AnimationMode.PREMIUM_SOLAR,
             remoteUrl = null
         )
     )

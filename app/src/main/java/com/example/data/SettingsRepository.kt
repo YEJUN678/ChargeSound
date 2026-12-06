@@ -45,6 +45,10 @@ class SettingsRepository(private val context: Context) {
         val KEY_VOICE_ANNOUNCE = booleanPreferencesKey("voice_announce_enabled")
         val KEY_VOICE_RATE = floatPreferencesKey("voice_rate")
         val KEY_VOICE_PITCH = floatPreferencesKey("voice_pitch")
+        val KEY_SOUND_RATE = floatPreferencesKey("sound_rate")
+        val KEY_SOUND_PITCH = floatPreferencesKey("sound_pitch")
+        val KEY_HAPTIC_PATTERN = stringPreferencesKey("haptic_pattern")
+        val KEY_HAPTIC_INTENSITY = floatPreferencesKey("haptic_intensity")
         val KEY_VOICE_START_TEMPLATE = stringPreferencesKey("voice_start_template")
         val KEY_VOICE_TARGET_TEMPLATE = stringPreferencesKey("voice_target_template")
         val KEY_LEVEL_TONES = booleanPreferencesKey("level_tones_enabled")
@@ -329,6 +333,10 @@ class SettingsRepository(private val context: Context) {
             voiceAnnounceEnabled = prefs[KEY_VOICE_ANNOUNCE] ?: false,
             voiceRate = (prefs[KEY_VOICE_RATE] ?: 0.95f).coerceIn(0.5f, 1.5f),
             voicePitch = (prefs[KEY_VOICE_PITCH] ?: 1.0f).coerceIn(0.5f, 2.0f),
+            soundRate = (prefs[KEY_SOUND_RATE] ?: 1.0f).coerceIn(0.5f, 1.5f),
+            soundPitch = (prefs[KEY_SOUND_PITCH] ?: 1.0f).coerceIn(0.5f, 2.0f),
+            hapticPattern = prefs[KEY_HAPTIC_PATTERN] ?: com.example.haptics.HapticStudio.DEFAULT_PATTERN_ID,
+            hapticIntensity = (prefs[KEY_HAPTIC_INTENSITY] ?: 1.0f).coerceIn(0.3f, 1.5f),
             voiceStartTemplate = prefs[KEY_VOICE_START_TEMPLATE] ?: "충전을 시작합니다. 현재 배터리는 (%)퍼센트입니다.",
             voiceTargetTemplate = prefs[KEY_VOICE_TARGET_TEMPLATE] ?: "배터리가 (%)퍼센트입니다. 오늘은 (d)입니다.",
             levelTonesEnabled = prefs[KEY_LEVEL_TONES] ?: false,
@@ -741,6 +749,26 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it[KEY_VOICE_PITCH] = pitch.coerceIn(0.5f, 2.0f) }
     }
 
+    /** 충전 사운드 재생 속도를 저장합니다 (0.5 ~ 1.5) — 사운드 스튜디오. */
+    suspend fun setSoundRate(rate: Float) {
+        context.dataStore.edit { it[KEY_SOUND_RATE] = rate.coerceIn(0.5f, 1.5f) }
+    }
+
+    /** 충전 사운드 음높이를 저장합니다 (0.5 ~ 2.0) — 사운드 스튜디오. */
+    suspend fun setSoundPitch(pitch: Float) {
+        context.dataStore.edit { it[KEY_SOUND_PITCH] = pitch.coerceIn(0.5f, 2.0f) }
+    }
+
+    /** 진동 패턴을 저장합니다 — 햅틱 스튜디오. */
+    suspend fun setHapticPattern(patternId: String) {
+        context.dataStore.edit { it[KEY_HAPTIC_PATTERN] = patternId }
+    }
+
+    /** 진동 강도를 저장합니다 (0.3 ~ 1.5) — 햅틱 스튜디오. */
+    suspend fun setHapticIntensity(intensity: Float) {
+        context.dataStore.edit { it[KEY_HAPTIC_INTENSITY] = intensity.coerceIn(0.3f, 1.5f) }
+    }
+
     suspend fun setCompletionRoutine(sound: Boolean, tts: Boolean, vibration: Boolean, animation: Boolean, notification: Boolean) {
         context.dataStore.edit {
             it[KEY_ROUTINE_SOUND] = sound
@@ -895,12 +923,12 @@ class SettingsRepository(private val context: Context) {
                     prefs[KEY_PREMIUM_UNLOCKED] = true
                     grantGiftPremium(prefs, PremiumCatalog.allPremiumIds())
                 }
-                // 프로 기능 팩 — 보이스 스튜디오만 엽니다. 기간은 없습니다.
+                // 프로 기능 팩 — 보이스 스튜디오 + 사운드 스튜디오를 엽니다. 기간은 없습니다.
                 "pro" -> {
                     prefs[KEY_ADMIN_GIFT_KIND] = "pro"
                     prefs[KEY_ADMIN_GIFT_UNTIL] = 0L
                     prefs[KEY_PREMIUM_UNLOCKED] = true
-                    grantGiftPremium(prefs, setOf(PremiumCatalog.VOICE_STUDIO_ID))
+                    grantGiftPremium(prefs, PremiumCatalog.allProFeatureIds())
                 }
                 "credits" -> {
                     prefs[KEY_ADMIN_GIFT_KIND] = "credits"

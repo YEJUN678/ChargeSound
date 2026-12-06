@@ -76,6 +76,31 @@ private val HoleA = Color(0xFF818CF8)
 private val HoleB = Color(0xFFC084FC)
 private val HoleC = Color(0xFFFFFFFF)
 
+private val AuroraA = Color(0xFF34D399)
+private val AuroraB = Color(0xFF22D3EE)
+private val AuroraC = Color(0xFFA78BFA)
+
+private val DriftA = Color(0xFFBFDBFE)
+private val DriftB = Color(0xFFC4B5FD)
+private val DriftC = Color(0xFFFFFFFF)
+
+private val SakuraA = Color(0xFFF9A8D4)
+private val SakuraB = Color(0xFFFBCFE8)
+private val SakuraC = Color(0xFFFB7185)
+
+private val SolarA = Color(0xFFFDBA74)
+private val SolarB = Color(0xFFFDE68A)
+private val SolarC = Color(0xFFFB923C)
+
+/** 벚꽃 한 장의 고정 파라미터 (위치·속도·크기·회전·위상) */
+private data class PetalSpec(
+    val x: Float,
+    val speed: Float,
+    val size: Float,
+    val spin: Float,
+    val phase: Float,
+)
+
 /** 별도 파일로 분리한 프리미엄 애니메이션 모음 */
 
 /** 성운: 회전하는 입자 + 방사형 광휘 */
@@ -539,6 +564,351 @@ fun BlackHoleAnimation() {
                 radius = horizon * 1.22f,
                 center = Offset(cx, cy),
                 style = Stroke(width = 14f.dp.toPx())
+            )
+        }
+    }
+}
+
+/** 오로라: 하늘을 흔드는 빛의 커튼 */
+@Composable
+fun AuroraAnimation() {
+    val infinite = rememberInfiniteTransition(label = "aurora")
+    val drift by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(9000, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "aurora_drift"
+    )
+    val shimmer by infinite.animateFloat(
+        initialValue = 0.75f,
+        targetValue = 1.15f,
+        animationSpec = infiniteRepeatable(tween(4200, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "aurora_shimmer"
+    )
+    val random = remember { Random(9021) }
+    val stars = remember { List(90) { Triple(random.nextFloat(), random.nextFloat(), random.nextFloat()) } }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PreviewInk)
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(PreviewInk)
+            // 배경 별
+            stars.forEach { (fx, fy, sz) ->
+                drawCircle(
+                    Color.White.copy(alpha = 0.22f + sz * 0.35f),
+                    (sz * 1.5f + 0.6f) * density,
+                    Offset(fx * size.width, fy * size.height)
+                )
+            }
+            // 오로라 커튼 — 네 겹의 물결선 아래로 화면 끝까지 투명하게 채웁니다
+            val bandColors = listOf(AuroraA, AuroraB, AuroraC)
+            val steps = 40
+            for (b in 0 until 4) {
+                val baseY = size.height * (0.16f + b * 0.10f)
+                val color = bandColors[b % bandColors.size]
+                val wavePath = Path()
+                val fillPath = Path()
+                for (s in 0..steps) {
+                    val nx = s / steps.toFloat()
+                    val x = size.width * nx
+                    val y = baseY +
+                        sin(nx * 6.0f + drift * 6.2831f + b * 1.3f) * size.height * 0.06f * shimmer +
+                        sin(nx * 13.0f - drift * 4.0f + b) * size.height * 0.018f
+                    if (s == 0) {
+                        wavePath.moveTo(x, y)
+                        fillPath.moveTo(x, y)
+                    } else {
+                        wavePath.lineTo(x, y)
+                        fillPath.lineTo(x, y)
+                    }
+                }
+                fillPath.lineTo(size.width, size.height)
+                fillPath.lineTo(0f, size.height)
+                fillPath.close()
+                drawPath(
+                    fillPath,
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            color.copy(alpha = 0.34f * shimmer),
+                            color.copy(alpha = 0.10f),
+                            Color.Transparent
+                        ),
+                        startY = baseY - size.height * 0.06f,
+                        endY = size.height * 0.92f
+                    )
+                )
+                // 물결선을 따라 흐르는 빛나는 능선
+                drawPath(
+                    wavePath,
+                    brush = Brush.horizontalGradient(
+                        listOf(Color.Transparent, color.copy(alpha = 0.75f), Color.Transparent)
+                    ),
+                    style = Stroke(width = 2.6f * density, cap = StrokeCap.Round)
+                )
+            }
+        }
+    }
+}
+
+/** 스타 드리프트: 별 사이를 빠르게 지나가는 시점 이동 */
+@Composable
+fun StarDriftAnimation() {
+    val infinite = rememberInfiniteTransition(label = "stardrift")
+    val progress by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(6000, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "drift_progress"
+    )
+    val twinkle by infinite.animateFloat(
+        initialValue = 0.65f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2400, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "drift_twinkle"
+    )
+    val random = remember { Random(4242) }
+    // 별마다 고정된 각도/깊이/색 — z값만 앞으로 흘러갑니다
+    val stars = remember {
+        List(220) {
+            Triple(
+                random.nextFloat() * 2f * PI.toFloat(),
+                random.nextFloat(),
+                0.35f + random.nextFloat() * 0.65f
+            )
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PreviewInk)
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(PreviewInk)
+            val cx = size.width / 2f
+            val cy = size.height / 2f
+            // 은하의 옅은 광휘
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(DriftB.copy(alpha = 0.16f), Color.Transparent),
+                    center = Offset(cx, cy),
+                    radius = size.minDimension * 0.75f
+                ),
+                radius = size.minDimension * 0.75f,
+                center = Offset(cx, cy)
+            )
+            stars.forEach { (angle, depth, weight) ->
+                // z 가 1 에 가까울수록 가까이, 지나가면 다시 멀어집니다
+                val z = (depth + progress) % 1f
+                val reach = size.minDimension * 0.62f
+                val px = cx + cos(angle) * reach * z
+                val py = cy + sin(angle) * reach * z * 0.85f
+                val dirX = px - cx
+                val dirY = py - cy
+                val mag = kotlin.math.sqrt(dirX * dirX + dirY * dirY).coerceAtLeast(0.001f)
+                val tail = z * z * 30f * density
+                val color = when {
+                    weight > 0.66f -> DriftC
+                    weight > 0.33f -> DriftA
+                    else -> DriftB
+                }
+                val alpha = (z * z * twinkle).coerceIn(0f, 1f)
+                // 중심에서 바깥으로 끌리는 궤적
+                drawLine(
+                    color = color.copy(alpha = alpha * 0.75f),
+                    start = Offset(px, py),
+                    end = Offset(px - dirX / mag * tail, py - dirY / mag * tail),
+                    strokeWidth = (0.8f + z * 2.2f) * density,
+                    cap = StrokeCap.Round
+                )
+                drawCircle(
+                    color = color.copy(alpha = alpha),
+                    radius = (0.7f + z * 2.4f) * density,
+                    center = Offset(px, py)
+                )
+            }
+        }
+    }
+}
+
+/** 벚꽃: 화면을 가르며 흩날리는 꽃잎 */
+@Composable
+fun SakuraAnimation() {
+    val infinite = rememberInfiniteTransition(label = "sakura")
+    val fall by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(14000, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "sakura_fall"
+    )
+    val sway by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 2f * PI.toFloat(),
+        animationSpec = infiniteRepeatable(tween(5200, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "sakura_sway"
+    )
+    val random = remember { Random(31415) }
+    val petals = remember {
+        List(46) {
+            PetalSpec(
+                x = random.nextFloat(),
+                speed = 0.55f + random.nextFloat() * 0.75f,
+                size = 0.55f + random.nextFloat() * 0.9f,
+                spin = 0.6f + random.nextFloat() * 1.8f,
+                phase = random.nextFloat(),
+            )
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PreviewInk)
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(PreviewInk)
+            // 위쪽의 옅은 분홍 광휘
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(SakuraA.copy(alpha = 0.16f), Color.Transparent),
+                    center = Offset(size.width * 0.7f, 0f),
+                    radius = size.minDimension * 0.9f
+                ),
+                radius = size.minDimension * 0.9f,
+                center = Offset(size.width * 0.7f, 0f)
+            )
+            petals.forEach { petal ->
+                // 위에서 아래로, 주기적으로 다시 시작합니다
+                val y = ((fall * petal.speed + petal.phase) % 1.15f) * size.height -
+                    size.height * 0.08f
+                val x = petal.x * size.width +
+                    sin(sway + petal.phase * 6.2831f) * size.width * 0.05f
+                // 화면 가장자리에서는 살짝 옅어집니다
+                val edgeFade = when {
+                    y < size.height * 0.1f -> (y / (size.height * 0.1f)).coerceIn(0.2f, 1f)
+                    y > size.height * 0.88f ->
+                        ((size.height - y) / (size.height * 0.12f)).coerceIn(0.2f, 1f)
+                    else -> 1f
+                }
+                val color = when {
+                    petal.phase > 0.66f -> SakuraC
+                    petal.phase > 0.33f -> SakuraA
+                    else -> SakuraB
+                }
+                val radius = petal.size * 9f * density
+                val rotation = petal.phase * 360f + fall * 360f * petal.spin
+                rotate(rotation, Offset(x, y)) {
+                    val path = Path()
+                    path.moveTo(x, y - radius)
+                    path.cubicTo(
+                        x + radius, y - radius * 0.4f,
+                        x + radius, y + radius * 0.4f,
+                        x, y + radius * 0.85f
+                    )
+                    path.cubicTo(
+                        x - radius, y + radius * 0.4f,
+                        x - radius, y - radius * 0.4f,
+                        x, y - radius
+                    )
+                    drawPath(path, color = color.copy(alpha = 0.78f * edgeFade))
+                }
+            }
+        }
+    }
+}
+
+/** 태양 플레어: 맥동하는 코로나와 회전하는 방사 광선 */
+@Composable
+fun SolarAnimation() {
+    val infinite = rememberInfiniteTransition(label = "solar")
+    val pulse by infinite.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(tween(2400, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "solar_pulse"
+    )
+    val rotation by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(30000, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "solar_rot"
+    )
+    val flare by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(6000, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "solar_flare"
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PreviewInk)
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(PreviewInk)
+            val cx = size.width / 2f
+            val cy = size.height / 2f
+            val r = size.minDimension * 0.16f * pulse
+
+            // 바깥 광휘 (코로나)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(
+                        SolarC.copy(alpha = 0.42f),
+                        SolarC.copy(alpha = 0.12f),
+                        Color.Transparent
+                    ),
+                    center = Offset(cx, cy),
+                    radius = r * 3.6f
+                ),
+                radius = r * 3.6f,
+                center = Offset(cx, cy)
+            )
+            // 회전하는 방사 광선
+            for (ray in 0 until 16) {
+                val base = rotation + ray * (360f / 16f)
+                val swell = 0.5f + 0.5f * sin(flare * 6.2831f + ray * 0.7f)
+                val len = r * (1.5f + 1.1f * swell)
+                rotate(base, Offset(cx, cy)) {
+                    drawLine(
+                        color = SolarC.copy(alpha = 0.16f + 0.24f * swell),
+                        start = Offset(cx + r * 1.02f, cy),
+                        end = Offset(cx + r * 1.02f + len, cy),
+                        strokeWidth = (1.5f + 3f * swell) * density,
+                        cap = StrokeCap.Round
+                    )
+                }
+            }
+            // 태양 표면
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(SolarB, SolarA, SolarC),
+                    center = Offset(cx - r * 0.2f, cy - r * 0.2f),
+                    radius = r * 1.15f
+                ),
+                radius = r,
+                center = Offset(cx, cy)
+            )
+            // 표면 반점 — 천천히 회전합니다
+            for (spot in 0 until 5) {
+                val ang = rotation * 0.6f + spot * (2f * PI.toFloat() / 5f)
+                val dist = r * (0.25f + (spot % 3) * 0.2f)
+                drawCircle(
+                    color = SolarC.copy(alpha = 0.35f),
+                    radius = r * (0.10f + (spot % 2) * 0.05f),
+                    center = Offset(cx + cos(ang) * dist, cy + sin(ang) * dist * 0.9f)
+                )
+            }
+            // 흰빛 테두리
+            drawCircle(
+                color = SolarB.copy(alpha = 0.65f),
+                radius = r,
+                center = Offset(cx, cy),
+                style = Stroke(width = 2.2f * density)
             )
         }
     }

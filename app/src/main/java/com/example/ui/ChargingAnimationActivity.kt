@@ -441,6 +441,10 @@ fun ChargingScreenContent(
                 AnimationMode.PREMIUM_PRISM -> PrismAnimation()
                 AnimationMode.PREMIUM_FIREWORKS -> FireworksAnimation()
                 AnimationMode.PREMIUM_BLACKHOLE -> BlackHoleAnimation()
+                AnimationMode.PREMIUM_AURORA -> AuroraAnimation()
+                AnimationMode.PREMIUM_STARDRIFT -> StarDriftAnimation()
+                AnimationMode.PREMIUM_SAKURA -> SakuraAnimation()
+                AnimationMode.PREMIUM_SOLAR -> SolarAnimation()
                 else -> LightningAnimation()
             }
         }

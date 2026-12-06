@@ -3,6 +3,7 @@ package com.example.sound
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.media.PlaybackParams
 import android.net.Uri
 import android.util.Log
 import com.example.R
@@ -150,6 +151,8 @@ object SoundManager {
         startMs: Long = 0L,          // 구간 선택: 재생 시작 지점
         endMs: Long = 0L,            // 구간 선택: 재생 끝 지점 (0 이면 파일 끝)
         eqPreset: String = "flat",   // 3-band EQ 코어셋
+        speed: Float = 1f,           // 사운드 스튜디오: 재생 속도 (0.5 ~ 1.5)
+        pitch: Float = 1f,           // 사운드 스튜디오: 음높이 (0.5 ~ 2.0)
         onCompletion: (() -> Unit)? = null
     ) {
         stopSound()
@@ -210,6 +213,22 @@ object SoundManager {
                     seekTo(startMs.coerceIn(0L, duration.toLong()).toInt())
                 }
                 start()
+                // 사운드 스튜디오 튜닝 — 재생을 시작한 뒤 적용합니다.
+                // (준비 상태에서 PlaybackParams 를 바꾸는 기기는 오류를 냅니다)
+                val tunedSpeed = speed.coerceIn(0.5f, 1.5f)
+                val tunedPitch = pitch.coerceIn(0.5f, 2.0f)
+                if (tunedSpeed != 1f || tunedPitch != 1f) {
+                    try {
+                        setPlaybackParams(
+                            PlaybackParams()
+                                .setSpeed(tunedSpeed)
+                                .setPitch(tunedPitch)
+                        )
+                    } catch (e: Exception) {
+                        // 튜닝 실패는 재생을 막지 않습니다 (원본 그대로 재생)
+                        Log.w(TAG, "setPlaybackParams failed", e)
+                    }
+                }
             }
             activeMediaPlayer = player
 
@@ -611,6 +630,254 @@ object SoundManager {
                     // 느린 빈 페이드
                     val slow = 0.7 + 0.3 * sin(2.0 * PI * 0.2 * i.toDouble() / sampleRate)
                     samples[i] = (wave * env * slow * 23000)
+                        .toInt().coerceIn(-32768, 32767).toShort()
+                }
+                return samples
+            }
+            // ── 프리미엄 확장 팩 (모두 실시간 합성) ────────────────────────
+            "prm_lofi" -> {
+                // 로파이 소파: 느린 코드 패드 + 바이닐 크래클
+                durationSec = 3.6
+                val totalSamples = (durationSec * sampleRate).toInt()
+                val samples = ShortArray(totalSamples)
+                val chords = arrayOf(
+                    doubleArrayOf(110.00, 130.81, 164.81, 196.00),
+                    doubleArrayOf(98.00, 123.47, 146.83, 174.61)
+                )
+                val chordSamples = (1.8 * sampleRate).toInt()
+                var lowpass = 0.0
+                for (i in 0 until totalSamples) {
+                    val t = i.toDouble() / sampleRate
+                    val chord = chords[(i / chordSamples) % chords.size]
+                    val local = i - (i / chordSamples) * chordSamples
+                    // 코드는 천천히 부풀었다가 가라앉습니다 (로파이의 느린 공명)
+                    val env = sin(PI * local / chordSamples) * 0.8 + 0.2
+                    var wave = 0.0
+                    for (f in chord) {
+                        // 미세한 디튜닝이 따뜻한 비브라토를 만듭니다
+                        val drift = 1.0 + 0.004 * sin(2.0 * PI * 0.6 * t + f)
+                        wave += sin(2.0 * PI * f * drift * t) +
+                            0.3 * sin(2.0 * PI * f * 2.0 * t)
+                    }
+                    wave /= chord.size
+                    // 바이닐 크래클 — 아주 가끔 튀는 점성 노이즈
+                    val crackle = if (Math.random() < 0.0012) {
+                        (Math.random() * 2.0 - 1.0) * 0.9
+                    } else {
+                        0.0
+                    }
+                    lowpass += ((Math.random() * 2.0 - 1.0) * 0.04 + crackle - lowpass) * 0.08
+                    samples[i] = ((wave * env + lowpass * 0.75) * 17000)
+                        .toInt().coerceIn(-32768, 32767).toShort()
+                }
+                return samples
+            }
+            "prm_orchestra" -> {
+                // 오케스트라 상승: 현이 한 번씩 울리며 크레센도로 모입니다
+                durationSec = 4.0
+                val totalSamples = (durationSec * sampleRate).toInt()
+                val samples = ShortArray(totalSamples)
+                val notes = doubleArrayOf(196.00, 246.94, 293.66, 392.00, 587.33)
+                for (i in 0 until totalSamples) {
+                    val t = i.toDouble() / sampleRate
+                    val progress = (t / durationSec).coerceIn(0.0, 1.0)
+                    // 크레센도: 완만하게 커졌다가 정점에서 한 번 더 붙습니다
+                    val swell = progress * progress * (3.0 - 2.0 * progress)
+                    var wave = 0.0
+                    for (n in notes.indices) {
+                        val start = n * 0.14
+                        if (t < start) continue
+                        val local = t - start
+                        // 현악기 특유의 천천히 안정되는 비브라토
+                        val vib = 1.0 + 0.004 * sin(2.0 * PI * 5.2 * local)
+                        val env = 1.0 - kotlin.math.exp(-local * 2.4)
+                        val f = notes[n] * vib
+                        wave += (sin(2.0 * PI * f * local) +
+                            0.5 * sin(2.0 * PI * f * 2.0 * local) +
+                            0.25 * sin(2.0 * PI * f * 3.0 * local) +
+                            0.12 * sin(2.0 * PI * f * 4.0 * local)) * env / notes.size
+                    }
+                    // 마지막에 얹는 고음 쉼머가 "결승" 느낌을 만듭니다
+                    val shimmer = 0.14 * swell * progress * sin(2.0 * PI * 1567.98 * t)
+                    samples[i] = ((wave * (0.3 + 0.7 * swell) + shimmer) * 21000)
+                        .toInt().coerceIn(-32768, 32767).toShort()
+                }
+                return samples
+            }
+            "prm_forest" -> {
+                // 아침 숲: 느린 바람과 고정 배치의 새소리 (매번 같은 새벽)
+                durationSec = 4.0
+                val totalSamples = (durationSec * sampleRate).toInt()
+                val samples = ShortArray(totalSamples)
+                // 새소리 (시작 시각, 기본 주파수, 길이) — 위치를 고정해 연출을 유지합니다
+                val chirps = listOf(
+                    Triple(0.35, 2400.0, 0.26),
+                    Triple(0.72, 3100.0, 0.20),
+                    Triple(1.55, 2700.0, 0.30),
+                    Triple(2.45, 3300.0, 0.22),
+                    Triple(3.05, 2200.0, 0.34)
+                )
+                var wind = 0.0
+                for (i in 0 until totalSamples) {
+                    val t = i.toDouble() / sampleRate
+                    // 바람: 저역 통과 노이즈 + 숨결 같은 스웰
+                    wind += (Math.random() * 2.0 - 1.0 - wind) * 0.03
+                    val breath = 0.45 + 0.55 * sin(2.0 * PI * 0.18 * t + 1.0)
+                    var wave = wind * 2.6 * breath
+                    for (chirp in chirps) {
+                        val local = t - chirp.first
+                        if (local < 0.0 || local > chirp.third) continue
+                        val phase = local / chirp.third
+                        val f = chirp.second * (1.0 + 0.3 * sin(PI * phase * 3.0))
+                        val env = sin(PI * phase)
+                        wave += 0.5 * env * env * sin(2.0 * PI * f * local)
+                    }
+                    samples[i] = (wave * 16000)
+                        .toInt().coerceIn(-32768, 32767).toShort()
+                }
+                return samples
+            }
+            "prm_cosmos" -> {
+                // 심우주: 저역 드론 + 고음 쉼머 (서로 다른 속도로 숨 쉽니다)
+                durationSec = 4.5
+                val totalSamples = (durationSec * sampleRate).toInt()
+                val samples = ShortArray(totalSamples)
+                val drones = doubleArrayOf(55.00, 82.41, 110.00, 164.81)
+                for (i in 0 until totalSamples) {
+                    val t = i.toDouble() / sampleRate
+                    var wave = 0.0
+                    for (n in drones.indices) {
+                        val f = drones[n]
+                        val lfo = 0.6 + 0.4 * sin(2.0 * PI * (0.07 + n * 0.031) * t + n)
+                        val vib = 1.0 + 0.0015 * sin(2.0 * PI * 0.23 * t + n * 1.7)
+                        wave += lfo * sin(2.0 * PI * f * vib * t) / drones.size
+                    }
+                    // 상층 쉼머: 천천히 흔들리는 고음 한 줄
+                    val shimmer = 0.16 * (0.5 + 0.5 * sin(2.0 * PI * 0.11 * t)) *
+                        sin(2.0 * PI * 1318.51 * t + 2.0 * sin(2.0 * PI * 0.4 * t))
+                    // 자연스러운 페이드 인/아웃
+                    val fadeIn = (t / 0.8).coerceAtMost(1.0)
+                    val fadeOut = ((durationSec - t) / 1.2).coerceAtMost(1.0)
+                    val env = (fadeIn * fadeOut).coerceIn(0.0, 1.0)
+                    samples[i] = ((wave + shimmer) * env * 20000)
+                        .toInt().coerceIn(-32768, 32767).toShort()
+                }
+                return samples
+            }
+            "prm_techno" -> {
+                // 네온 테크노: 120BPM 킥 + 오프비트 하이햇 + 뛰는 베이스
+                durationSec = 4.0
+                val totalSamples = (durationSec * sampleRate).toInt()
+                val samples = ShortArray(totalSamples)
+                val beat = (60.0 / 120.0 * sampleRate).toInt()
+                val half = beat / 2
+                val bassNotes = doubleArrayOf(55.00, 55.00, 65.41, 49.00)
+                for (i in 0 until totalSamples) {
+                    val beatIndex = i / beat
+                    val sec = (i - beatIndex * beat).toDouble() / sampleRate
+                    var wave = 0.0
+                    // 킥: 빠르게 떨어지는 사인 (0.14초)
+                    if (sec < 0.14) {
+                        val env = kotlin.math.exp(-sec * 26.0)
+                        val kickFreq = 120.0 - 70.0 * (sec / 0.14)
+                        wave += env * sin(2.0 * PI * kickFreq * sec) * 1.1
+                    }
+                    // 하이햇: 오프비트의 짧은 노이즈
+                    if (beatIndex % 2 == 1 && sec < 0.05) {
+                        val env = kotlin.math.exp(-sec * 90.0)
+                        wave += (Math.random() * 2.0 - 1.0) * env * 0.35
+                    }
+                    // 베이스: 8분음표로 뛰는 로우 신스
+                    val halfIndex = i / half
+                    val hsec = (i - halfIndex * half).toDouble() / sampleRate
+                    if (halfIndex % 2 == 0) {
+                        val f = bassNotes[halfIndex % bassNotes.size]
+                        val env = kotlin.math.exp(-hsec * 9.0)
+                        wave += env * (sin(2.0 * PI * f * hsec) +
+                            0.4 * sin(2.0 * PI * f * 2.0 * hsec)) * 0.8
+                    }
+                    samples[i] = (wave * 15000)
+                        .toInt().coerceIn(-32768, 32767).toShort()
+                }
+                return samples
+            }
+            "prm_kalimba" -> {
+                // 칼림바 새벽: 펜타토닉 플럭 아르페지오
+                durationSec = 3.6
+                val totalSamples = (durationSec * sampleRate).toInt()
+                val samples = ShortArray(totalSamples)
+                val scale = doubleArrayOf(
+                    523.25, 587.33, 698.46, 783.99,
+                    880.00, 1046.50, 1174.66, 1396.91
+                )
+                val pattern = intArrayOf(0, 2, 4, 3, 5, 4, 2, 6)
+                val step = (0.24 * sampleRate).toInt()
+                for (i in 0 until totalSamples) {
+                    val idx = (i / step) % pattern.size
+                    val t = (i - idx * step).toDouble() / sampleRate
+                    val f = scale[pattern[idx]]
+                    val env = kotlin.math.exp(-t * 4.5) * (1.0 - kotlin.math.exp(-t * 600.0))
+                    // 플럭: 기본음 + 금속성 배음
+                    val wave = sin(2.0 * PI * f * t) +
+                        0.55 * sin(2.0 * PI * f * 2.01 * t) +
+                        0.28 * sin(2.0 * PI * f * 3.02 * t) +
+                        0.12 * sin(2.0 * PI * f * 5.40 * t)
+                    samples[i] = (wave * env * 18000)
+                        .toInt().coerceIn(-32768, 32767).toShort()
+                }
+                return samples
+            }
+            "prm_rain" -> {
+                // 비 오는 창가: 부드러운 빗소리 + 물방울 두드림
+                durationSec = 4.0
+                val totalSamples = (durationSec * sampleRate).toInt()
+                val samples = ShortArray(totalSamples)
+                var low = 0.0
+                var hiss = 0.0
+                val drops = listOf(
+                    Triple(0.42, 2600.0, 0.06),
+                    Triple(0.95, 3400.0, 0.05),
+                    Triple(1.63, 2200.0, 0.07),
+                    Triple(2.31, 3900.0, 0.05),
+                    Triple(2.88, 2900.0, 0.06),
+                    Triple(3.44, 3200.0, 0.06)
+                )
+                for (i in 0 until totalSamples) {
+                    val t = i.toDouble() / sampleRate
+                    val noise = Math.random() * 2.0 - 1.0
+                    // 브라운노이즈에 가까운 빗소리 + 얇은 히스
+                    low += (noise - low) * 0.12
+                    hiss += (noise - hiss) * 0.5
+                    val swell = 0.75 + 0.25 * sin(2.0 * PI * 0.23 * t)
+                    var wave = (low * 1.4 + hiss * 0.35) * swell
+                    for (drop in drops) {
+                        val local = t - drop.first
+                        if (local < 0.0 || local > drop.third) continue
+                        val env = kotlin.math.exp(-local * 160.0)
+                        wave += 0.45 * env * sin(2.0 * PI * drop.second * local)
+                    }
+                    samples[i] = (wave * 15000)
+                        .toInt().coerceIn(-32768, 32767).toShort()
+                }
+                return samples
+            }
+            "prm_warp" -> {
+                // 워프 드라이브: 지수 상승음 + 우주풍 노이즈 (마지막에 하이퍼스페이스)
+                durationSec = 3.4
+                val totalSamples = (durationSec * sampleRate).toInt()
+                val samples = ShortArray(totalSamples)
+                var phase = 0.0
+                for (i in 0 until totalSamples) {
+                    val t = i.toDouble() / sampleRate
+                    val p = (t / durationSec).coerceIn(0.0, 1.0)
+                    // 주파수를 지수적으로 올립니다 (위상은 누적해 끊김을 없앱니다)
+                    val freq = 110.0 * 2.0.pow(3.2 * p)
+                    phase += 2.0 * PI * freq / sampleRate
+                    val swell = p * p * (3.0 - 2.0 * p)
+                    val tail = if (p > 0.85) (1.0 - (p - 0.85) / 0.15) else 1.0
+                    val noise = (Math.random() * 2.0 - 1.0) * 0.35 * p
+                    val wave = sin(phase) * 0.8 + 0.3 * sin(phase * 2.0) + noise
+                    samples[i] = (wave * swell * tail * 19000)
                         .toInt().coerceIn(-32768, 32767).toShort()
                 }
                 return samples

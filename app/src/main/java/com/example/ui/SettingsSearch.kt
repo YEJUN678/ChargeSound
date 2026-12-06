@@ -119,6 +119,12 @@ fun settingSearchIndex(): List<SettingSearchTarget> = listOf(
         "voice studio speed pitch tts rate 목소리 스튜디오 속도 음높이",
     ),
     SettingSearchTarget(
+        TAB_SOUND, 4,
+        stringResource(R.string.sound_studio_name),
+        stringResource(R.string.sound_studio_sub),
+        "sound studio speed pitch playback tuning 사운드 스튜디오 재생 속도 음높이",
+    ),
+    SettingSearchTarget(
         TAB_SOUND, 3,
         stringResource(R.string.level_tone_title),
         stringResource(R.string.level_tone_sub),
@@ -159,6 +165,12 @@ fun settingSearchIndex(): List<SettingSearchTarget> = listOf(
         stringResource(R.string.vibration_title),
         stringResource(R.string.vibration_sub),
         "vibration haptic 진동",
+    ),
+    SettingSearchTarget(
+        TAB_SOUND, 9,
+        stringResource(R.string.haptic_studio_name),
+        stringResource(R.string.haptic_studio_sub),
+        "haptic studio vibration pattern intensity 햅틱 스튜디오 진동 패턴 강도",
     ),
     SettingSearchTarget(
         TAB_SOUND, 10,

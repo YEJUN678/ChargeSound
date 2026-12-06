@@ -7,9 +7,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.R
@@ -158,6 +155,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val context = getApplication<Application>()
         if (premiumId == PremiumCatalog.VOICE_STUDIO_ID) {
             return context.getString(R.string.voice_studio_name)
+        }
+        if (premiumId == PremiumCatalog.SOUND_STUDIO_ID) {
+            return context.getString(R.string.sound_studio_name)
+        }
+        if (premiumId == PremiumCatalog.HAPTIC_STUDIO_ID) {
+            return context.getString(R.string.haptic_studio_name)
         }
         PremiumCatalog.soundById(premiumId)?.let { return context.getString(it.nameRes) }
         PremiumCatalog.animationById(premiumId)?.let { return context.getString(it.nameRes) }
@@ -456,6 +459,34 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setVoicePitch(pitch: Float) {
         viewModelScope.launch { repository.setVoicePitch(pitch) }
         com.example.voice.VoiceAnnouncer.setPitch(pitch)
+    }
+
+    /** 충전 사운드 재생 속도를 저장합니다 (사운드 스튜디오). */
+    fun setSoundRate(rate: Float) {
+        viewModelScope.launch { repository.setSoundRate(rate) }
+    }
+
+    /** 충전 사운드 음높이를 저장합니다 (사운드 스튜디오). */
+    fun setSoundPitch(pitch: Float) {
+        viewModelScope.launch { repository.setSoundPitch(pitch) }
+    }
+
+    /** 진동 패턴을 저장합니다 (햅틱 스튜디오). */
+    fun setHapticPattern(patternId: String) {
+        viewModelScope.launch { repository.setHapticPattern(patternId) }
+    }
+
+    /** 진동 강도를 저장합니다 (햅틱 스튜디오). */
+    fun setHapticIntensity(intensity: Float) {
+        viewModelScope.launch { repository.setHapticIntensity(intensity) }
+    }
+
+    /**
+     * 햅틱 스튜디오 미리듣기 — 고른 패턴·강도로 지금 한 번 진동시킵니다.
+     * 저장 지연을 피하려고 UI 의 현재 값을 그대로 받습니다.
+     */
+    fun previewHaptic(patternId: String, intensity: Float) {
+        com.example.haptics.HapticStudio.play(getApplication(), patternId, intensity)
     }
 
     /**
@@ -972,6 +1003,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             filePath = targetPath,
             volume = currentSettings.volume,
             durationSeconds = currentSettings.videoDurationSeconds,
+            // 사운드 스튜디오 튜닝 (잠겨 있으면 기본값 1.0)
+            speed = currentSettings.studioSpeed(),
+            pitch = currentSettings.studioPitch(),
             // 구간 선택은 커스텀 오디오에만 의미가 있습니다.
             // 프리셋은 이미 원하는 길이로 합성되어 있습니다.
             startMs = if (currentSettings.soundMode == SoundMode.CUSTOM) currentSettings.customSoundStartMs else 0L,
@@ -1045,7 +1079,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (currentSettings.isQuietHourNow(nowMinuteOfDay)) return
 
         val context = getApplication<Application>()
-        if (currentSettings.vibrationEnabled) triggerVibration(context)
+        if (currentSettings.vibrationEnabled) triggerVibration(context, currentSettings)
 
         AdManager.setCoreFeatureBusy(true)
         val customPath = currentSettings.chargeCompleteSoundPath
@@ -1059,6 +1093,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             volume = currentSettings.volume,
             // 완료음은 길이 제한 없이 끝까지 재생합니다(구간 선택도 적용하지 않습니다).
             durationSeconds = -1,
+            speed = currentSettings.studioSpeed(),
+            pitch = currentSettings.studioPitch(),
             onCompletion = { AdManager.setCoreFeatureBusy(false) }
         )
     }
@@ -1070,7 +1106,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         // Haptic feedback
         if (currentSettings.vibrationEnabled) {
-            triggerVibration(context)
+            triggerVibration(context, currentSettings)
         }
 
         // Sound with duration sync and fade-out
@@ -1084,6 +1120,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 filePath = soundPath,
                 volume = currentSettings.volume,
                 durationSeconds = currentSettings.videoDurationSeconds,
+                speed = currentSettings.studioSpeed(),
+                pitch = currentSettings.studioPitch(),
                 startMs = if (currentSettings.soundMode == SoundMode.CUSTOM) currentSettings.customSoundStartMs else 0L,
                 endMs = if (currentSettings.soundMode == SoundMode.CUSTOM) currentSettings.customSoundEndMs else 0L
             )
@@ -1130,26 +1168,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             Uri.parse("package:${getApplication<Application>().packageName}")
         )
 
-    private fun triggerVibration(context: Context) {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val mgr = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-                val effect = VibrationEffect.createWaveform(longArrayOf(0, 100, 80, 150), intArrayOf(0, 180, 0, 255), -1)
-                mgr?.defaultVibrator?.vibrate(effect)
-            } else {
-                @Suppress("DEPRECATION")
-                val vib = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    val effect = VibrationEffect.createWaveform(longArrayOf(0, 100, 80, 150), -1)
-                    vib?.vibrate(effect)
-                } else {
-                    @Suppress("DEPRECATION")
-                    vib?.vibrate(200)
-                }
-            }
-        } catch (e: Exception) {
-            // Ignore vibration error
-        }
+    private fun triggerVibration(context: Context, settings: ChargeSettings) {
+        // 패턴·강도는 햅틱 스튜디오 값 (잠겨 있으면 기본 패턴으로 떨어집니다)
+        com.example.haptics.HapticStudio.play(
+            context,
+            settings.studioHapticPattern(),
+            settings.studioHapticIntensity()
+        )
     }
 
     fun clearMessage() {

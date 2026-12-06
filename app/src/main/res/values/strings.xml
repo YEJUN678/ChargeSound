@@ -517,7 +517,7 @@
     <string name="admin_gift_trial_1d">Premium trial 1 day</string>
     <string name="admin_gift_trial_7d">Premium trial 7 days</string>
     <string name="admin_gift_premium_only">Premium content</string>
-    <string name="admin_gift_pro">Pro feature pack (Voice Studio)</string>
+    <string name="admin_gift_pro">Pro feature pack (Voice Studio + Sound Studio + Haptic Studio)</string>
     <string name="admin_gift_credits_3">3 free credits</string>
     <string name="admin_gift_credits_5">5 free credits</string>
     <string name="admin_gift_credits_10">10 free credits</string>
@@ -856,5 +856,55 @@
     <string name="widget_preview_charging">Fast charging</string>
     <string name="widget_preview_power">Power</string>
     <string name="widget_preview_temp">Temp</string>
+    <!-- ── 프리미엄 확장 팩: 신규 프리미엄 사운드 (절차 합성) ── -->
+    <string name="prm_lofi_name">Lo-Fi Couch</string>
+    <string name="prm_lofi_desc">Warm vinyl crackle over slow, lazy chords.</string>
+    <string name="prm_orchestra_name">Orchestra Rise</string>
+    <string name="prm_orchestra_desc">Strings swell into a bright crescendo.</string>
+    <string name="prm_forest_name">Morning Forest</string>
+    <string name="prm_forest_desc">A dawn breeze with birdsong.</string>
+    <string name="prm_cosmos_name">Deep Cosmos</string>
+    <string name="prm_cosmos_desc">A slow starfield drone with shimmer.</string>
+    <string name="prm_techno_name">Neon Techno</string>
+    <string name="prm_techno_desc">Driving kick and bass at 120 BPM.</string>
+    <string name="prm_kalimba_name">Kalimba Dawn</string>
+    <string name="prm_kalimba_desc">Bright pentatonic plucks.</string>
+    <string name="prm_rain_name">Rainy Window</string>
+    <string name="prm_rain_desc">Soft rain and dripping drops.</string>
+    <string name="prm_warp_name">Warp Drive</string>
+    <string name="prm_warp_desc">A rising sweep into hyperdrive.</string>
+
+    <!-- ── 프리미엄 확장 팩: 신규 프리미엄 애니메이션 ── -->
+    <string name="mode_aurora_name">Aurora</string>
+    <string name="mode_aurora_desc">Rippling curtains of polar light.</string>
+    <string name="mode_stardrift_name">Star Drift</string>
+    <string name="mode_stardrift_desc">Fly through a field of stars.</string>
+    <string name="mode_sakura_name">Sakura Drift</string>
+    <string name="mode_sakura_desc">Petals tumbling through the dark.</string>
+    <string name="mode_solar_name">Solar Flare</string>
+    <string name="mode_solar_desc">A pulsing sun with rotating rays.</string>
+
+    <!-- ── 프로 기능: 사운드 스튜디오 ── -->
+    <string name="sound_studio_name">Sound Studio</string>
+    <string name="sound_studio_sub">Tune the speed and pitch of your charging sound.</string>
+    <string name="sound_studio_locked">Sound Studio is a pro feature. Watch %1$d ads to unlock it, or wait for a gift from the admin. Your charging sound keeps playing normally either way.</string>
+    <string name="sound_studio_rate">Playback speed</string>
+    <string name="sound_studio_pitch">Pitch</string>
+    <string name="sound_studio_preview">Play preview</string>
+    <string name="sound_studio_applies">Saved — applied to every charging sound.</string>
+
+    <!-- ── 프로 기능: 햅틱 스튜디오 ── -->
+    <string name="haptic_studio_name">Haptic Studio</string>
+    <string name="haptic_studio_sub">Pick the vibration pattern and intensity for charge alerts.</string>
+    <string name="haptic_studio_locked">Haptic Studio is a pro feature. Watch %1$d ads to unlock it, or wait for a gift from the admin. Charge alerts keep vibrating with the default pattern either way.</string>
+    <string name="haptic_pattern_section">Pattern</string>
+    <string name="haptic_intensity">Intensity</string>
+    <string name="haptic_studio_applies">Saved — used for every charge alert vibration.</string>
+    <string name="haptic_test">Test</string>
+    <string name="haptic_pattern_classic">Classic</string>
+    <string name="haptic_pattern_gentle">Gentle</string>
+    <string name="haptic_pattern_strong">Strong</string>
+    <string name="haptic_pattern_pulse">Pulse</string>
+    <string name="haptic_pattern_double">Double tap</string>
 
 </resources>
