@@ -901,4 +901,51 @@
     <string name="haptic_pattern_pulse">펄스</string>
     <string name="haptic_pattern_double">두 번</string>
 
+    <!-- 시네마 스튜디오 -->
+    <string name="cinema_studio_name">시네마 스튜디오</string>
+    <string name="cinema_studio_sub">충전 애니메이션과 내 영상에 색조·비네트·그레인·빛 번짐을 입힙니다.</string>
+    <string name="cinema_studio_locked">시네마 스튜디오는 프로 기능입니다. 광고 %1$d회를 시청하거나 관리자 선물을 기다리세요. 어떤 경우에도 애니메이션은 원래대로 재생됩니다.</string>
+    <string name="cinema_tint_section">색조</string>
+    <string name="cinema_tint_strength">색조 강도</string>
+    <string name="cinema_vignette">비네트</string>
+    <string name="cinema_grain">필름 그레인</string>
+    <string name="cinema_bloom">빛 번짐</string>
+    <string name="cinema_studio_applies">저장되어 모든 충전 애니메이션과 커스텀 비디오에 적용됩니다.</string>
+    <string name="cinema_tint_none">없음</string>
+    <string name="cinema_tint_cyan">시안</string>
+    <string name="cinema_tint_amber">앰버</string>
+    <string name="cinema_tint_violet">바이올렛</string>
+    <string name="cinema_tint_green">그린</string>
+    <string name="cinema_tint_rose">로즈</string>
+
+    <!-- 장면 스튜디오 -->
+    <string name="scene_studio_name">장면 스튜디오</string>
+    <string name="scene_studio_sub">지금의 사운드·글로우·애니메이션을 장면으로 저장하고 언제든 다시 부릅니다.</string>
+    <string name="scene_studio_locked">장면 스튜디오는 프로 기능입니다. 광고 %1$d회를 시청하거나 관리자 선물을 기다리세요. 어떤 경우에도 기본 장면 3종은 그대로 적용됩니다.</string>
+    <string name="scene_studio_save_section">현재 설정 저장</string>
+    <string name="scene_studio_name_label">장면 이름</string>
+    <string name="scene_studio_save">장면 저장</string>
+    <string name="scene_studio_my_section">내 장면</string>
+    <string name="scene_studio_empty">아직 저장한 장면이 없습니다. 저장하면 여기에 표시됩니다.</string>
+    <string name="scene_studio_apply">적용</string>
+    <string name="scene_studio_delete">장면 삭제</string>
+
+    <!-- 주간 리포트 -->
+    <string name="weekly_report_name">주간 리포트</string>
+    <string name="weekly_report_sub">최근 7일 충전을 요약해 공유합니다.</string>
+    <string name="weekly_report_locked">주간 리포트는 프로 기능입니다. 광고 %1$d회를 시청하거나 관리자 선물을 기다리세요. 어떤 경우에도 통계 화면 전체는 그대로 열립니다.</string>
+    <string name="weekly_report_empty">최근 7일 동안의 충전 기록이 아직 없습니다.</string>
+    <string name="weekly_report_share">리포트 공유</string>
+    <string name="weekly_report_sessions">세션</string>
+    <string name="weekly_report_total_time">총 충전 시간</string>
+    <string name="weekly_report_avg_rate">평균 충전 속도</string>
+    <string name="weekly_report_levels">평균 잔량</string>
+    <string name="weekly_report_avg_temp">평균 최고 온도</string>
+    <string name="weekly_report_max_temp">최고 온도</string>
+    <string name="weekly_report_alarm_hits">알람 도달</string>
+    <string name="weekly_report_advice_none">충전 습관은 무난합니다. 지금 패턴을 유지하세요.</string>
+    <string name="weekly_report_advice_full">만충 근처에서 끝나는 충전이 많습니다. 80% 알람을 켜고 먼저 빼보세요.</string>
+    <string name="weekly_report_advice_deep" formatted="false">10% 이하까지 방전한 뒤 충전하는 습관이 보입니다. 20~30%에서 채우면 배터리에 좋습니다.</string>
+    <string name="weekly_report_advice_overnight">밤새 충전기에 꽂아두는 충전이 많습니다. 조용한 시간대 알람으로 확인해 보세요.</string>
+
 </resources>

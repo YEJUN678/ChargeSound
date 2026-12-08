@@ -49,6 +49,12 @@ class SettingsRepository(private val context: Context) {
         val KEY_SOUND_PITCH = floatPreferencesKey("sound_pitch")
         val KEY_HAPTIC_PATTERN = stringPreferencesKey("haptic_pattern")
         val KEY_HAPTIC_INTENSITY = floatPreferencesKey("haptic_intensity")
+        val KEY_CINEMA_TINT = stringPreferencesKey("cinema_tint")
+        val KEY_CINEMA_TINT_STRENGTH = floatPreferencesKey("cinema_tint_strength")
+        val KEY_CINEMA_VIGNETTE = floatPreferencesKey("cinema_vignette")
+        val KEY_CINEMA_GRAIN = floatPreferencesKey("cinema_grain")
+        val KEY_CINEMA_BLOOM = floatPreferencesKey("cinema_bloom")
+        val KEY_MY_SCENES = stringPreferencesKey("my_scenes")
         val KEY_VOICE_START_TEMPLATE = stringPreferencesKey("voice_start_template")
         val KEY_VOICE_TARGET_TEMPLATE = stringPreferencesKey("voice_target_template")
         val KEY_LEVEL_TONES = booleanPreferencesKey("level_tones_enabled")
@@ -337,6 +343,11 @@ class SettingsRepository(private val context: Context) {
             soundPitch = (prefs[KEY_SOUND_PITCH] ?: 1.0f).coerceIn(0.5f, 2.0f),
             hapticPattern = prefs[KEY_HAPTIC_PATTERN] ?: com.example.haptics.HapticStudio.DEFAULT_PATTERN_ID,
             hapticIntensity = (prefs[KEY_HAPTIC_INTENSITY] ?: 1.0f).coerceIn(0.3f, 1.5f),
+            cinemaTint = prefs[KEY_CINEMA_TINT] ?: "none",
+            cinemaTintStrength = (prefs[KEY_CINEMA_TINT_STRENGTH] ?: 0.45f).coerceIn(0f, 1f),
+            cinemaVignette = (prefs[KEY_CINEMA_VIGNETTE] ?: 1.0f).coerceIn(0f, 1.5f),
+            cinemaGrain = (prefs[KEY_CINEMA_GRAIN] ?: 0f).coerceIn(0f, 1f),
+            cinemaBloom = (prefs[KEY_CINEMA_BLOOM] ?: 0f).coerceIn(0f, 1f),
             voiceStartTemplate = prefs[KEY_VOICE_START_TEMPLATE] ?: "충전을 시작합니다. 현재 배터리는 (%)퍼센트입니다.",
             voiceTargetTemplate = prefs[KEY_VOICE_TARGET_TEMPLATE] ?: "배터리가 (%)퍼센트입니다. 오늘은 (d)입니다.",
             levelTonesEnabled = prefs[KEY_LEVEL_TONES] ?: false,
@@ -769,6 +780,31 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it[KEY_HAPTIC_INTENSITY] = intensity.coerceIn(0.3f, 1.5f) }
     }
 
+    // ── 시네마 스튜디오 ──────────────────────────────────────────
+    // 값은 저장만 하고, 적용 여부는 ChargeSettings.studioCinema*() 가
+    // 프로 해제 여부를 판정합니다. 잠겨 있으면 기본 화면으로 떨어집니다.
+
+    suspend fun setCinemaTint(tint: String) {
+        val allowed = setOf("none", "cyan", "amber", "violet", "green", "rose")
+        context.dataStore.edit { it[KEY_CINEMA_TINT] = if (tint in allowed) tint else "none" }
+    }
+
+    suspend fun setCinemaTintStrength(strength: Float) {
+        context.dataStore.edit { it[KEY_CINEMA_TINT_STRENGTH] = strength.coerceIn(0f, 1f) }
+    }
+
+    suspend fun setCinemaVignette(vignette: Float) {
+        context.dataStore.edit { it[KEY_CINEMA_VIGNETTE] = vignette.coerceIn(0f, 1.5f) }
+    }
+
+    suspend fun setCinemaGrain(grain: Float) {
+        context.dataStore.edit { it[KEY_CINEMA_GRAIN] = grain.coerceIn(0f, 1f) }
+    }
+
+    suspend fun setCinemaBloom(bloom: Float) {
+        context.dataStore.edit { it[KEY_CINEMA_BLOOM] = bloom.coerceIn(0f, 1f) }
+    }
+
     suspend fun setCompletionRoutine(sound: Boolean, tts: Boolean, vibration: Boolean, animation: Boolean, notification: Boolean) {
         context.dataStore.edit {
             it[KEY_ROUTINE_SOUND] = sound
@@ -1115,6 +1151,29 @@ class SettingsRepository(private val context: Context) {
     suspend fun writeHistory(records: List<ChargeRecord>) {
         context.dataStore.edit { prefs ->
             prefs[KEY_CHARGE_HISTORY] = ChargeHistoryRepository.encode(records)
+        }
+    }
+
+    // ── 내 장면 (장면 스튜디오) ──
+
+    /** 저장한 커스텀 장면 목록. 기본 장면 3종은 여기에 들어오지 않습니다. */
+    val myScenesFlow: Flow<List<ChargeScene>> = context.dataStore.data.map { prefs ->
+        SavedSceneCodec.decode(prefs[KEY_MY_SCENES])
+    }
+
+    suspend fun readMyScenes(): List<ChargeScene> =
+        SavedSceneCodec.decode(context.dataStore.data.first()[KEY_MY_SCENES])
+
+    /**
+     * 장면 목록을 통째로 저장합니다.
+     *
+     * [SavedSceneCodec.MAX_SCENES] 를 넘으면 가장 오래된 것을 버립니다 —
+     * 장면은 자주 바꾸는 것이 아니라 몇 개만 모아 쓰는 도구이기 때문입니다.
+     */
+    suspend fun writeMyScenes(scenes: List<ChargeScene>) {
+        val trimmed = scenes.takeLast(SavedSceneCodec.MAX_SCENES)
+        context.dataStore.edit { prefs ->
+            prefs[KEY_MY_SCENES] = SavedSceneCodec.encode(trimmed)
         }
     }
 

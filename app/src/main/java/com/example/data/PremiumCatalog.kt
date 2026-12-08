@@ -46,15 +46,41 @@ object PremiumCatalog {
      */
     const val HAPTIC_STUDIO_ID = "haptic_studio"
 
+    /**
+     * "시네마 스튜디오"(프로 기능)의 해제 ID — 충전 애니메이션과 커스텀 비디오
+     * 위에 색조·비네트·그레인·빛 번짐을 얹는 시네마틱 그레이딩입니다.
+     *
+     * 잠겨 있을 때는 기존과 완전히 같은 화면이 나옵니다(오버레이 없음).
+     */
+    const val CINEMA_STUDIO_ID = "cinema_studio"
+
+    /**
+     * "주간 리포트"(프로 기능)의 해제 ID — 최근 7일 충전 기록을 요약본으로
+     * 만들어 공유합니다. 기록은 기기에만 저장되므로 공유 시에도 전송되지 않습니다.
+     */
+    const val WEEKLY_REPORT_ID = "weekly_report"
+
+    /**
+     * "장면 스튜디오"(프로 기능)의 해제 ID — 지금의 설정을 이름 붙여 저장하고
+     * 다시 부르는 커스텀 충전 장면입니다. 기본 장면 3종은 계속 무료입니다.
+     */
+    const val SCENE_STUDIO_ID = "scene_studio"
+
     /** 광고 또는 관리자 선물로 열 수 있는 모든 프리미엄 ID */
     fun allPremiumIds(): Set<String> =
         sounds.map { it.id }.toSet() +
             animations.map { it.id }.toSet() +
-            setOf(VOICE_STUDIO_ID, SOUND_STUDIO_ID, HAPTIC_STUDIO_ID)
+            setOf(
+                VOICE_STUDIO_ID, SOUND_STUDIO_ID, HAPTIC_STUDIO_ID,
+                CINEMA_STUDIO_ID, WEEKLY_REPORT_ID, SCENE_STUDIO_ID
+            )
 
     /** 관리자 선물(pro)이 여는 프로 기능 ID 모음 */
     fun allProFeatureIds(): Set<String> =
-        setOf(VOICE_STUDIO_ID, SOUND_STUDIO_ID, HAPTIC_STUDIO_ID)
+        setOf(
+            VOICE_STUDIO_ID, SOUND_STUDIO_ID, HAPTIC_STUDIO_ID,
+            CINEMA_STUDIO_ID, WEEKLY_REPORT_ID, SCENE_STUDIO_ID
+        )
 
     /** 광고 없이 배너를 숨기는 시간별 보상형 광고 시청 횟수입니다. */
     val AD_FREE_DURATION_OPTIONS = listOf(

@@ -907,4 +907,51 @@
     <string name="haptic_pattern_pulse">Pulse</string>
     <string name="haptic_pattern_double">Double tap</string>
 
+    <!-- 시네마 스튜디오 -->
+    <string name="cinema_studio_name">Cinema Studio</string>
+    <string name="cinema_studio_sub">Grade the charging animation or your own video with tint, vignette, grain and bloom.</string>
+    <string name="cinema_studio_locked">Cinema Studio is a pro feature. Watch %1$d ads to unlock it, or wait for a gift from the admin. Your animation keeps playing exactly as before either way.</string>
+    <string name="cinema_tint_section">Color tint</string>
+    <string name="cinema_tint_strength">Tint strength</string>
+    <string name="cinema_vignette">Vignette</string>
+    <string name="cinema_grain">Film grain</string>
+    <string name="cinema_bloom">Bloom</string>
+    <string name="cinema_studio_applies">Saved and used for every charging animation and custom video.</string>
+    <string name="cinema_tint_none">None</string>
+    <string name="cinema_tint_cyan">Cyan</string>
+    <string name="cinema_tint_amber">Amber</string>
+    <string name="cinema_tint_violet">Violet</string>
+    <string name="cinema_tint_green">Green</string>
+    <string name="cinema_tint_rose">Rose</string>
+
+    <!-- 장면 스튜디오 -->
+    <string name="scene_studio_name">Scene Studio</string>
+    <string name="scene_studio_sub">Save your current sound, glow and animation as a scene, then recall it any time.</string>
+    <string name="scene_studio_locked">Scene Studio is a pro feature. Watch %1$d ads to unlock it, or wait for a gift from the admin. The three built-in scenes keep working either way.</string>
+    <string name="scene_studio_save_section">Save current setup</string>
+    <string name="scene_studio_name_label">Scene name</string>
+    <string name="scene_studio_save">Save scene</string>
+    <string name="scene_studio_my_section">My scenes</string>
+    <string name="scene_studio_empty">No saved scenes yet. Save one and it shows up here.</string>
+    <string name="scene_studio_apply">Apply</string>
+    <string name="scene_studio_delete">Delete scene</string>
+
+    <!-- 주간 리포트 -->
+    <string name="weekly_report_name">Weekly Report</string>
+    <string name="weekly_report_sub">Summarize the last 7 days of charging and share it.</string>
+    <string name="weekly_report_locked">Weekly Report is a pro feature. Watch %1$d ads to unlock it, or wait for a gift from the admin. The full statistics screen keeps working either way.</string>
+    <string name="weekly_report_empty">No charging sessions in the last 7 days yet.</string>
+    <string name="weekly_report_share">Share report</string>
+    <string name="weekly_report_sessions">Sessions</string>
+    <string name="weekly_report_total_time">Total time</string>
+    <string name="weekly_report_avg_rate">Average rate</string>
+    <string name="weekly_report_levels">Average level</string>
+    <string name="weekly_report_avg_temp">Average peak temp</string>
+    <string name="weekly_report_max_temp">Highest temp</string>
+    <string name="weekly_report_alarm_hits">Alarms reached</string>
+    <string name="weekly_report_advice_none">Your charging habits look fine. Keep the current routine.</string>
+    <string name="weekly_report_advice_full">Many sessions end near full charge. Turn on the 80% alarm and unplug a bit earlier.</string>
+    <string name="weekly_report_advice_deep" formatted="false">You often charge after dropping below 10%. Charging from 20-30% is kinder to the battery.</string>
+    <string name="weekly_report_advice_overnight">Many sessions stay plugged in overnight. Check with the quiet hours alarm.</string>
+
 </resources>

@@ -73,6 +73,13 @@ data class SettingSearchTarget(
     val title: String,
     val subtitle: String,
     val keywords: String = "",
+    /**
+     * 탭 스크롤 대신 시트를 바로 열어야 하는 항목.
+     *
+     * 주간 리포트·장면 스튜디오는 탭이 아니라 다른 시트 안에 있어서
+     * itemIndex 로 스크롤할 곳이 없습니다. null 이면 기존대로 탭 이동입니다.
+     */
+    val openSheet: String? = null,
 )
 
 /** 탭 전환 후 해당 item 으로 스크롤하라는 요청. nonce 는 같은 항목을 다시 골라도 다시실행되게 합니다. */
@@ -234,6 +241,28 @@ fun settingSearchIndex(): List<SettingSearchTarget> = listOf(
         "",
         "fullscreen preview 전체화면 미리보기",
     ),
+    SettingSearchTarget(
+        TAB_ANIMATION, 5,
+        stringResource(R.string.cinema_studio_name),
+        stringResource(R.string.cinema_studio_sub),
+        "cinema studio tint vignette grain bloom color grade 시네마 색조 비네트 그레인",
+    ),
+
+    // ── 시트에서 여는 항목 (탭 스크롤 없음) ──
+    SettingSearchTarget(
+        TAB_BATTERY, 0,
+        stringResource(R.string.weekly_report_name),
+        stringResource(R.string.weekly_report_sub),
+        "weekly report share stats 주간 리포트 공유 요약",
+        openSheet = "weekly_report",
+    ),
+    SettingSearchTarget(
+        TAB_SOUND, 0,
+        stringResource(R.string.scene_studio_name),
+        stringResource(R.string.scene_studio_sub),
+        "scene studio save preset 장면 스튜디오 저장 프리셋",
+        openSheet = "scene_studio",
+    ),
 )
 
 /**
@@ -370,9 +399,12 @@ private fun SettingsSearchResultRow(
             shape = AppShapes.pill,
         ) {
             Text(
-                text = when (target.tabIndex) {
-                    TAB_ANIMATION -> stringResource(R.string.tab_animation)
-                    TAB_BATTERY -> stringResource(R.string.tab_battery_info)
+                text = when {
+                    // 시트에서 여는 항목 — 어느 메뉴 아래 있는지를 대신 표시합니다.
+                    target.openSheet == "weekly_report" -> stringResource(R.string.menu_stats)
+                    target.openSheet == "scene_studio" -> stringResource(R.string.menu_theme)
+                    target.tabIndex == TAB_ANIMATION -> stringResource(R.string.tab_animation)
+                    target.tabIndex == TAB_BATTERY -> stringResource(R.string.tab_battery_info)
                     else -> stringResource(R.string.tab_sound)
                 },
                 style = MaterialTheme.typography.labelSmall,

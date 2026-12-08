@@ -49,6 +49,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
     )
+
+    /** 사용자가 저장한 커스텀 충전 장면 (장면 스튜디오). 기기에만 남습니다. */
+    val myScenes: StateFlow<List<com.example.data.ChargeScene>> = repository.myScenesFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
     val batteryInfo: StateFlow<BatteryInfo> = BatteryInfoHelper.batteryFlow(application).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -931,6 +938,64 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun applyScene(scene: com.example.data.ChargeScene) {
         viewModelScope.launch { repository.applyScene(scene) }
+    }
+
+    // ── 시네마 스튜디오 ──────────────────────────────────────────
+
+    fun setCinemaTint(tint: String) {
+        viewModelScope.launch { repository.setCinemaTint(tint) }
+    }
+
+    fun setCinemaTintStrength(strength: Float) {
+        viewModelScope.launch { repository.setCinemaTintStrength(strength) }
+    }
+
+    fun setCinemaVignette(vignette: Float) {
+        viewModelScope.launch { repository.setCinemaVignette(vignette) }
+    }
+
+    fun setCinemaGrain(grain: Float) {
+        viewModelScope.launch { repository.setCinemaGrain(grain) }
+    }
+
+    fun setCinemaBloom(bloom: Float) {
+        viewModelScope.launch { repository.setCinemaBloom(bloom) }
+    }
+
+    // ── 장면 스튜디오 ────────────────────────────────────────────
+
+    /**
+     * 지금의 설정을 장면으로 저장합니다.
+     *
+     * [repository.applyScene] 이 이미 적용 경로로 쓰이므로, 저장한 장면을
+     * 부를 때도 같은 코드를 거칩니다 — 기본 장면과 동작이 어긋나지 않습니다.
+     */
+    fun saveCurrentScene(name: String) {
+        val current = settings.value
+        val trimmed = name.trim().ifBlank { "내 장면" }
+        val scene = com.example.data.ChargeScene(
+            id = "mine_" + System.currentTimeMillis(),
+            name = trimmed,
+            description = "${current.presetSoundId} · ${current.animationMode.name}",
+            accentKey = current.accentKey,
+            soundId = current.presetSoundId,
+            animation = current.animationMode,
+            voiceTemplate = current.voiceStartTemplate,
+            glowStart = current.edgeGlowColorStart,
+            glowMid = current.edgeGlowColorMid,
+            glowEnd = current.edgeGlowColorEnd
+        )
+        viewModelScope.launch {
+            val list = repository.readMyScenes()
+            repository.writeMyScenes(list + scene)
+        }
+    }
+
+    fun deleteScene(id: String) {
+        viewModelScope.launch {
+            val list = repository.readMyScenes()
+            repository.writeMyScenes(list.filterNot { it.id == id })
+        }
     }
 
     fun setRingStyle(thickness: Float? = null, capStyle: String? = null, glow: Boolean? = null) {

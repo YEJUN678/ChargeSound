@@ -869,4 +869,51 @@
     <string name="haptic_pattern_pulse">Pulso</string>
     <string name="haptic_pattern_double">Doble golpe</string>
 
+    <!-- Estudio de cine -->
+    <string name="cinema_studio_name">Estudio de cine</string>
+    <string name="cinema_studio_sub">Da color, viñeta, grano y brillo a la animación de carga o a tu propio vídeo.</string>
+    <string name="cinema_studio_locked">Estudio de cine es una función pro. Mira %1$d anuncios para desbloquearlo o espera un regalo del administrador. Tu animación sigue reproduciéndose igual.</string>
+    <string name="cinema_tint_section">Tinte de color</string>
+    <string name="cinema_tint_strength">Fuerza del tinte</string>
+    <string name="cinema_vignette">Viñeta</string>
+    <string name="cinema_grain">Grano de película</string>
+    <string name="cinema_bloom">Resplandor</string>
+    <string name="cinema_studio_applies">Se guarda y se usa en cada animación de carga y vídeo personalizado.</string>
+    <string name="cinema_tint_none">Ninguno</string>
+    <string name="cinema_tint_cyan">Cian</string>
+    <string name="cinema_tint_amber">Ámbar</string>
+    <string name="cinema_tint_violet">Violeta</string>
+    <string name="cinema_tint_green">Verde</string>
+    <string name="cinema_tint_rose">Rosa</string>
+
+    <!-- Estudio de escenas -->
+    <string name="scene_studio_name">Estudio de escenas</string>
+    <string name="scene_studio_sub">Guarda tu sonido, brillo y animación actuales como escena y recupérala cuando quieras.</string>
+    <string name="scene_studio_locked">Estudio de escenas es una función pro. Mira %1$d anuncios para desbloquearlo o espera un regalo del administrador. Las tres escenas integradas siguen funcionando.</string>
+    <string name="scene_studio_save_section">Guardar configuración actual</string>
+    <string name="scene_studio_name_label">Nombre de la escena</string>
+    <string name="scene_studio_save">Guardar escena</string>
+    <string name="scene_studio_my_section">Mis escenas</string>
+    <string name="scene_studio_empty">Aún no hay escenas guardadas. Guarda una y aparecerá aquí.</string>
+    <string name="scene_studio_apply">Aplicar</string>
+    <string name="scene_studio_delete">Eliminar escena</string>
+
+    <!-- Informe semanal -->
+    <string name="weekly_report_name">Informe semanal</string>
+    <string name="weekly_report_sub">Resume los últimos 7 días de carga y compártelos.</string>
+    <string name="weekly_report_locked">El informe semanal es una función pro. Mira %1$d anuncios para desbloquearlo o espera un regalo del administrador. La pantalla de estadísticas completa sigue funcionando.</string>
+    <string name="weekly_report_empty">Todavía no hay sesiones de carga en los últimos 7 días.</string>
+    <string name="weekly_report_share">Compartir informe</string>
+    <string name="weekly_report_sessions">Sesiones</string>
+    <string name="weekly_report_total_time">Tiempo total</string>
+    <string name="weekly_report_avg_rate">Velocidad media</string>
+    <string name="weekly_report_levels">Nivel medio</string>
+    <string name="weekly_report_avg_temp">Temp. máxima media</string>
+    <string name="weekly_report_max_temp">Temp. más alta</string>
+    <string name="weekly_report_alarm_hits">Alarmas alcanzadas</string>
+    <string name="weekly_report_advice_none">Tus hábitos de carga se ven bien. Mantén la rutina actual.</string>
+    <string name="weekly_report_advice_full">Muchas sesiones terminan cerca del 100%. Activa la alarma del 80% y desenchufa antes.</string>
+    <string name="weekly_report_advice_deep" formatted="false">Sueles cargar tras bajar del 10%. Cargar entre el 20 y el 30% es más amable con la batería.</string>
+    <string name="weekly_report_advice_overnight">Muchas sesiones siguen enchufadas toda la noche. Revisa con la alarma de horas silenciosas.</string>
+
 </resources>

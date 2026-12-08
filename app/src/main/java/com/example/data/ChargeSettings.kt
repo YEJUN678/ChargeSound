@@ -107,6 +107,19 @@ data class ChargeSettings(
     val hapticPattern: String = "classic",
     /** 진동 강도 배율 (0.3 ~ 1.5). 햅틱 스튜디오에서 조절합니다. */
     val hapticIntensity: Float = 1.0f,
+    /**
+     * 시네마 스튜디오 — 애니메이션/비디오 위 색조 프리셋.
+     * "none" 이면 오버레이가 없어 기본 화면과 완전히 같습니다.
+     */
+    val cinemaTint: String = "none",
+    /** 색조 강도 (0 ~ 1). */
+    val cinemaTintStrength: Float = 0.45f,
+    /** 비네트 강도 (0 ~ 1.5). 1.0 이 기본값과 같습니다. */
+    val cinemaVignette: Float = 1.0f,
+    /** 필름 그레인 세기 (0 ~ 1). 0 이면 없습니다. */
+    val cinemaGrain: Float = 0f,
+    /** 빛 번짐(bloom) 세기 (0 ~ 1). 0 이면 없습니다. */
+    val cinemaBloom: Float = 0f,
     /** TTS 문구 템플릿. (%), (t), (d)는 발화 직전에 실제 값으로 바뀝니다. */
     val voiceStartTemplate: String = "충전을 시작합니다. 현재 배터리는 (%)퍼센트입니다.",
     val voiceTargetTemplate: String = "배터리가 (%)퍼센트입니다. 오늘은 (d)입니다.",
@@ -450,6 +463,40 @@ data class ChargeSettings(
     /** 햅틱 스튜디오 진동 강도 — 잠겨 있을 때는 기본값(1.0). */
     fun studioHapticIntensity(): Float =
         if (isUnlocked(com.example.data.PremiumCatalog.HAPTIC_STUDIO_ID)) hapticIntensity else 1.0f
+
+    /**
+     * 시네마 스튜디오 색조 — 잠겨 있을 때는 "none". 오버레이가 없으므로
+     * 화면은 기본 상태 그대로입니다.
+     */
+    fun studioCinemaTint(): String =
+        if (isUnlocked(com.example.data.PremiumCatalog.CINEMA_STUDIO_ID)) cinemaTint else "none"
+
+    /** 시네마 스튜디오 색조 강도 — 잠겨 있을 때는 0. */
+    fun studioCinemaTintStrength(): Float =
+        if (isUnlocked(com.example.data.PremiumCatalog.CINEMA_STUDIO_ID)) {
+            cinemaTintStrength.coerceIn(0f, 1f)
+        } else {
+            0f
+        }
+
+    /**
+     * 시네마 스튜디오 비네트 — 잠겨 있을 때는 1.0 (앱 기본 비네트).
+     * 프로 해제 여부와 무관하게 HUD 글자가 읽히는 기본값은 항상 보장됩니다.
+     */
+    fun studioCinemaVignette(): Float =
+        if (isUnlocked(com.example.data.PremiumCatalog.CINEMA_STUDIO_ID)) {
+            cinemaVignette.coerceIn(0f, 1.5f)
+        } else {
+            1.0f
+        }
+
+    /** 시네마 스튜디오 필름 그레인 — 잠겨 있을 때는 0. */
+    fun studioCinemaGrain(): Float =
+        if (isUnlocked(com.example.data.PremiumCatalog.CINEMA_STUDIO_ID)) cinemaGrain.coerceIn(0f, 1f) else 0f
+
+    /** 시네마 스튜디오 빛 번짐 — 잠겨 있을 때는 0. */
+    fun studioCinemaBloom(): Float =
+        if (isUnlocked(com.example.data.PremiumCatalog.CINEMA_STUDIO_ID)) cinemaBloom.coerceIn(0f, 1f) else 0f
 
     /** 현재 시각이 조용한 시간대에 해당하는지 */
     fun isQuietHourNow(nowMinuteOfDay: Int): Boolean {

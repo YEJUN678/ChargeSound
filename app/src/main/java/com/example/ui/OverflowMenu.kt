@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Movie
@@ -231,7 +232,12 @@ fun OverflowMenu(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ChargeScenesSheet(onDismiss: () -> Unit, onApply: (ChargeScene) -> Unit) {
+fun ChargeScenesSheet(
+    settings: ChargeSettings,
+    onDismiss: () -> Unit,
+    onApply: (ChargeScene) -> Unit,
+    onOpenSceneStudio: () -> Unit,
+) {
     SheetScaffold(titleRes = R.string.menu_theme, onDismiss = onDismiss) {
         Text("충전 씬", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         Text("사운드 · Edge Glow · 애니메이션 · TTS를 한 번에 적용합니다.", style = MaterialTheme.typography.bodySmall, color = Slate400)
@@ -249,6 +255,17 @@ fun ChargeScenesSheet(onDismiss: () -> Unit, onApply: (ChargeScene) -> Unit) {
                 }
             }
         }
+
+        // 장면 스튜디오 진입 (프로) — 저장한 장면 목록은 시트 안에서 관리합니다.
+        // 기본 장면 3종은 계속 무료로 적용됩니다.
+        StudioEntryRow(
+            title = stringResource(R.string.scene_studio_name),
+            sub = stringResource(R.string.scene_studio_sub),
+            icon = Icons.Default.Bookmark,
+            unlocked = settings.isUnlocked(PremiumCatalog.SCENE_STUDIO_ID),
+            adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.SCENE_STUDIO_ID),
+            onClick = onOpenSceneStudio,
+        )
     }
 }
 

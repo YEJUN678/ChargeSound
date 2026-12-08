@@ -113,6 +113,19 @@ class ChargingAnimationActivity : ComponentActivity() {
     private var ringSquareCap: Boolean = false
     private var ringGlowEnabled: Boolean = true
 
+    /**
+     * 시네마 스튜디오 값 (onCreate에서 설정 저장소를 읽어 채웁니다).
+     *
+     * 프로에 잠겨 있으면 [com.example.data.ChargeSettings] 의 studioCinema*()
+     * 가 기본값을 돌려주므로 여기에도 기본값이 들어오고, 화면은 기존과
+     * 완전히 같아집니다.
+     */
+    private var cinemaTint: String = "none"
+    private var cinemaTintStrength: Float = 0f
+    private var cinemaVignette: Float = 1f
+    private var cinemaGrain: Float = 0f
+    private var cinemaBloom: Float = 0f
+
     companion object {
         private const val TAG = "ChargingAnimationActivity"
         const val EXTRA_BATTERY_LEVEL = "extra_battery_level"
@@ -141,6 +154,12 @@ class ChargingAnimationActivity : ComponentActivity() {
                 ringThickness = settings.ringThickness
                 ringSquareCap = settings.ringCapStyle == "square"
                 ringGlowEnabled = settings.ringGlowEnabled
+                // 시네마 스튜디오 — 잠겨 있으면 studioCinema*() 가 기본값을 줍니다.
+                cinemaTint = settings.studioCinemaTint()
+                cinemaTintStrength = settings.studioCinemaTintStrength()
+                cinemaVignette = settings.studioCinemaVignette()
+                cinemaGrain = settings.studioCinemaGrain()
+                cinemaBloom = settings.studioCinemaBloom()
             }
         }
         configureScreenWakeAndLock()
@@ -193,6 +212,13 @@ class ChargingAnimationActivity : ComponentActivity() {
                     ringThickness = ringThickness,
                     ringSquareCap = ringSquareCap,
                     ringGlowEnabled = ringGlowEnabled,
+                    cinemaTint = cinemaTint,
+                    cinemaTintStrength = cinemaTintStrength,
+                    cinemaVignette = cinemaVignette,
+                    cinemaGrain = cinemaGrain,
+                    cinemaBloom = cinemaBloom,
+                    accentKey = accentKey,
+                    customAccentArgb = customAccentArgb,
                     onOpenApp = {
                         startActivity(Intent(this, com.example.MainActivity::class.java).apply {
                             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -297,6 +323,21 @@ fun ChargingScreenContent(
     ringThickness: Float,
     ringSquareCap: Boolean,
     ringGlowEnabled: Boolean,
+    /**
+     * 시네마 스튜디오 값.
+     *
+     * 프로에 잠겨 있으면 호출부가 [com.example.data.ChargeSettings.studioCinema*]
+     * 으로 기본값을 읽어 넘기므로, 잠긴 상태에서는 오버레이가 아무것도 그리지
+     * 않고 화면은 기존과 완전히 같습니다.
+     */
+    cinemaTint: String,
+    cinemaTintStrength: Float,
+    cinemaVignette: Float,
+    cinemaGrain: Float,
+    cinemaBloom: Float,
+    /** 오버레이 색조에 쓰는 강조색 — 테마와 같은 값이라 화면이 어긋나지 않습니다. */
+    accentKey: String,
+    customAccentArgb: Long,
     onExitComplete: () -> Unit,
     onOpenApp: () -> Unit
 ) {
@@ -454,19 +495,32 @@ fun ChargingScreenContent(
         // 비네트 — HUD 글자가 배경 위에서도 읽히도록 위/아래를 어둡게 덮습니다.
         // 화면에 고정(스케일 대상 아님)이라 애니메이션이 커져도 가장자리만 어두워집니다.
         // OverlayInk 을 씁니다 — 순수 검정보다 앱 자신의 배경색이라 이질감이 없습니다.
+        //
+        // 강도는 시네마 스튜디오의 비네트 값을 곱합니다. 기본값 1.0 이라
+        // 프로에 잠겨 있을 때(또는 값을 만지지 않았을 때) 기존 화면과 같습니다.
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            OverlayInk.copy(alpha = 0.72f),
+                            OverlayInk.copy(alpha = (0.72f * cinemaVignette).coerceIn(0f, 1f)),
                             Color.Transparent,
                             Color.Transparent,
-                            OverlayInk.copy(alpha = 0.88f)
+                            OverlayInk.copy(alpha = (0.88f * cinemaVignette).coerceIn(0f, 1f))
                         )
                     )
                 )
+        )
+
+        // 시네마 스튜디오 오버레이 — 비네트 위, HUD 아래에 그립니다.
+        // (HUD 글자 위에 그레인이 얹히면 가독성이 떨어지기 때문입니다)
+        CinemaOverlay(
+            tint = cinemaTint,
+            tintStrength = cinemaTintStrength,
+            grain = cinemaGrain,
+            bloom = cinemaBloom,
+            accent = AccentPalette.fromKey(accentKey, customAccentArgb).cyan
         )
 
         // HUD 레이어: 상단 상태 / 중앙 배터리 / 하단 안내

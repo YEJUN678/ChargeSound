@@ -204,6 +204,7 @@ fun MainScreen(viewModel: MainViewModel) {
     val settings by viewModel.settings.collectAsState()
     val batteryInfo by viewModel.batteryInfo.collectAsState()
     val chargeHistory by viewModel.chargeHistory.collectAsState()
+    val myScenes by viewModel.myScenes.collectAsState()
     val isPlayingPreview by viewModel.isPlayingPreview.collectAsState()
     val activePlayingId by viewModel.activePlayingId.collectAsState()
     val userMessage by viewModel.userMessage.collectAsState()
@@ -222,6 +223,9 @@ fun MainScreen(viewModel: MainViewModel) {
     var showVoiceStudio by remember { mutableStateOf(false) }
     var showSoundStudio by remember { mutableStateOf(false) }
     var showHapticStudio by remember { mutableStateOf(false) }
+    var showCinemaStudio by remember { mutableStateOf(false) }
+    var showWeeklyReport by remember { mutableStateOf(false) }
+    var showSceneStudio by remember { mutableStateOf(false) }
     // 마이크 사전 고지 — 시스템 권한 다이얼로그보다 먼저 뜹니다.
     // 원스토어 검수: 접근권한(마이크) 요청 전 사전 고지·동의 절차 요구.
     var showMicNotice by remember { mutableStateOf(false) }
@@ -773,6 +777,7 @@ fun MainScreen(viewModel: MainViewModel) {
                         onSelectDuration = { viewModel.setVideoDuration(it) },
                         onToggleLoop = { viewModel.setVideoLoop(it) },
                         onPreviewFullScreen = { viewModel.previewFullScreenAnimation(context) },
+                        onOpenCinemaStudio = { showCinemaStudio = true },
                         onWatchAdToUnlock = { premiumId ->
                             viewModel.watchAdToUnlock(activity, premiumId)
                         },
@@ -1042,6 +1047,43 @@ fun MainScreen(viewModel: MainViewModel) {
         )
     }
 
+    // 시네마 스튜디오 — 애니메이션 위 시네마틱 그레이딩.
+    if (showCinemaStudio) {
+        CinemaStudioSheet(
+            settings = settings,
+            onDismiss = { showCinemaStudio = false },
+            onTintChange = { viewModel.setCinemaTint(it) },
+            onTintStrengthChange = { viewModel.setCinemaTintStrength(it) },
+            onVignetteChange = { viewModel.setCinemaVignette(it) },
+            onGrainChange = { viewModel.setCinemaGrain(it) },
+            onBloomChange = { viewModel.setCinemaBloom(it) },
+            onWatchAd = { viewModel.watchAdToUnlock(activity, PremiumCatalog.CINEMA_STUDIO_ID) },
+        )
+    }
+
+    // 주간 리포트 — 최근 7일 요약 공유.
+    if (showWeeklyReport) {
+        WeeklyReportSheet(
+            settings = settings,
+            records = chargeHistory,
+            onDismiss = { showWeeklyReport = false },
+            onWatchAd = { viewModel.watchAdToUnlock(activity, PremiumCatalog.WEEKLY_REPORT_ID) },
+        )
+    }
+
+    // 장면 스튜디오 — 지금의 설정을 저장하고 다시 부릅니다.
+    if (showSceneStudio) {
+        SceneStudioSheet(
+            settings = settings,
+            scenes = myScenes,
+            onDismiss = { showSceneStudio = false },
+            onSave = { viewModel.saveCurrentScene(it) },
+            onDelete = { viewModel.deleteScene(it) },
+            onApply = { scene -> viewModel.applyScene(scene); showSceneStudio = false },
+            onWatchAd = { viewModel.watchAdToUnlock(activity, PremiumCatalog.SCENE_STUDIO_ID) },
+        )
+    }
+
     // 리뷰 요청 — 충전 습관을 쌓은 사용자에게만, 충전 중이 아닐 때만 띄웁니다.
     if (showReviewDialog) {
         AlertDialog(
@@ -1127,8 +1169,10 @@ fun MainScreen(viewModel: MainViewModel) {
     }
     if (showScenesSheet) {
         ChargeScenesSheet(
+            settings = settings,
             onDismiss = { showScenesSheet = false },
-            onApply = { scene -> viewModel.applyScene(scene); showScenesSheet = false }
+            onApply = { scene -> viewModel.applyScene(scene); showScenesSheet = false },
+            onOpenSceneStudio = { showScenesSheet = false; showSceneStudio = true },
         )
     }
 
@@ -1137,10 +1181,17 @@ fun MainScreen(viewModel: MainViewModel) {
             onDismiss = { showSettingsSearch = false },
             onPick = { target ->
                 showSettingsSearch = false
-                searchNonce += 1
-                searchScroll = SettingScrollRequest(target.tabIndex, target.itemIndex, searchNonce)
-                searchHighlight = SettingHighlight(target.tabIndex, target.itemIndex, searchNonce)
-                selectedTabIndex = target.tabIndex
+                // 시트에서 여는 항목은 탭 스크롤 대신 해당 시트를 바로 연니다.
+                when (target.openSheet) {
+                    "weekly_report" -> showWeeklyReport = true
+                    "scene_studio" -> showSceneStudio = true
+                    else -> {
+                        searchNonce += 1
+                        searchScroll = SettingScrollRequest(target.tabIndex, target.itemIndex, searchNonce)
+                        searchHighlight = SettingHighlight(target.tabIndex, target.itemIndex, searchNonce)
+                        selectedTabIndex = target.tabIndex
+                    }
+                }
             },
         )
     }
@@ -1152,7 +1203,9 @@ fun MainScreen(viewModel: MainViewModel) {
     if (showStatsSheet) {
         ChargeStatsSheet(
             records = chargeHistory,
+            settings = settings,
             onDismiss = { showStatsSheet = false },
+            onOpenWeeklyReport = { showStatsSheet = false; showWeeklyReport = true },
             onClear = { viewModel.clearChargeHistory() }
         )
     }
@@ -1623,7 +1676,7 @@ private fun VoiceStudioRow(
  * 무엇으로 여는지 미리 알 수 있도록. 눌러도 시트 안에서 거부할 수 있습니다.
  */
 @Composable
-private fun StudioEntryRow(
+internal fun StudioEntryRow(
     title: String,
     sub: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -2819,6 +2872,7 @@ fun AnimationSettingsTab(
     onSelectDuration: (Int) -> Unit,
     onToggleLoop: (Boolean) -> Unit,
     onPreviewFullScreen: () -> Unit,
+    onOpenCinemaStudio: () -> Unit,
     onWatchAdToUnlock: (String) -> Unit,
     scrollRequest: SettingScrollRequest?,
     onScrollConsumed: () -> Unit,
@@ -3336,6 +3390,18 @@ fun AnimationSettingsTab(
                     style = MaterialTheme.typography.titleLarge,
                 )
             }
+        }
+
+        // 시네마 스튜디오 — 애니메이션/비디오 위 시네마틱 그레이딩 (프로).
+        searchItem(5, TAB_ANIMATION, highlight) {
+            StudioEntryRow(
+                title = stringResource(R.string.cinema_studio_name),
+                sub = stringResource(R.string.cinema_studio_sub),
+                icon = Icons.Default.Movie,
+                unlocked = settings.isUnlocked(PremiumCatalog.CINEMA_STUDIO_ID),
+                adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.CINEMA_STUDIO_ID),
+                onClick = onOpenCinemaStudio,
+            )
         }
     }
 }

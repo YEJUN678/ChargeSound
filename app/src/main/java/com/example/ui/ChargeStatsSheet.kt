@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,6 +39,8 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.battery.BatteryInsights
 import com.example.data.ChargeRecord
+import com.example.data.ChargeSettings
+import com.example.data.PremiumCatalog
 import com.example.ui.theme.AppShapes
 import com.example.ui.theme.AppText
 import com.example.ui.theme.ElectricAmber
@@ -65,10 +68,23 @@ import java.util.Locale
 @Composable
 fun ChargeStatsSheet(
     records: List<ChargeRecord>,
+    settings: ChargeSettings,
     onDismiss: () -> Unit,
+    onOpenWeeklyReport: () -> Unit,
     onClear: () -> Unit
 ) {
     SheetScaffold(titleRes = R.string.menu_stats, onDismiss = onDismiss) {
+        // 주간 리포트 진입 (프로). 기록이 비어 있어도 열 수 있어야
+        // 잠금 패널에서 해금할 수 있습니다.
+        StudioEntryRow(
+            title = stringResource(R.string.weekly_report_name),
+            sub = stringResource(R.string.weekly_report_sub),
+            icon = Icons.Default.Share,
+            unlocked = settings.isUnlocked(PremiumCatalog.WEEKLY_REPORT_ID),
+            adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.WEEKLY_REPORT_ID),
+            onClick = onOpenWeeklyReport,
+        )
+
         if (records.isEmpty()) {
             Spacer(Modifier.height(28.dp))
             Text(
