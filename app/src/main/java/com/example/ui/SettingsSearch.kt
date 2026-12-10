@@ -247,6 +247,12 @@ fun settingSearchIndex(): List<SettingSearchTarget> = listOf(
         stringResource(R.string.cinema_studio_sub),
         "cinema studio tint vignette grain bloom color grade 시네마 색조 비네트 그레인",
     ),
+    SettingSearchTarget(
+        TAB_ANIMATION, 6,
+        stringResource(R.string.motion_studio_name),
+        stringResource(R.string.motion_studio_sub),
+        "motion studio speed animation slow fast 모션 속도 느리게 빠르게",
+    ),
 
     // ── 시트에서 여는 항목 (탭 스크롤 없음) ──
     SettingSearchTarget(
@@ -262,6 +268,20 @@ fun settingSearchIndex(): List<SettingSearchTarget> = listOf(
         stringResource(R.string.scene_studio_sub),
         "scene studio save preset 장면 스튜디오 저장 프리셋",
         openSheet = "scene_studio",
+    ),
+    SettingSearchTarget(
+        TAB_BATTERY, 0,
+        stringResource(R.string.charge_timeline_name),
+        stringResource(R.string.charge_timeline_sub),
+        "charge timeline graph history 충전 타임라인 그래프 기록",
+        openSheet = "charge_timeline",
+    ),
+    SettingSearchTarget(
+        TAB_BATTERY, 0,
+        stringResource(R.string.stats_export_name),
+        stringResource(R.string.stats_export_sub),
+        "export csv records download 기록 내보내기 저장",
+        openSheet = "stats_export",
     ),
 )
 
@@ -402,6 +422,8 @@ private fun SettingsSearchResultRow(
                 text = when {
                     // 시트에서 여는 항목 — 어느 메뉴 아래 있는지를 대신 표시합니다.
                     target.openSheet == "weekly_report" -> stringResource(R.string.menu_stats)
+                    target.openSheet == "charge_timeline" -> stringResource(R.string.menu_stats)
+                    target.openSheet == "stats_export" -> stringResource(R.string.menu_stats)
                     target.openSheet == "scene_studio" -> stringResource(R.string.menu_theme)
                     target.tabIndex == TAB_ANIMATION -> stringResource(R.string.tab_animation)
                     target.tabIndex == TAB_BATTERY -> stringResource(R.string.tab_battery_info)

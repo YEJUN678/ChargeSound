@@ -454,7 +454,7 @@
     <string name="admin_gift_revoked_all">Todos los regalos retirados</string>
     <string name="admin_gift_intro_premium">¡El administrador te regaló contenido premium! Todo el contenido premium está desbloqueado.</string>
     <string name="admin_gift_intro_trial">¡El administrador te regaló una prueba premium! El contenido premium se desbloquea y se vuelve a cerrar solo al terminar.</string>
-    <string name="admin_gift_intro_pro">¡El administrador te regaló el paquete de funciones pro! Estudio de voz está desbloqueado.</string>
+    <string name="admin_gift_intro_pro">¡El administrador te regaló el paquete de funciones pro! Todos los estudios pro están desbloqueados.</string>
     <string name="admin_gift_intro_credits">¡El administrador te regaló %1$d créditos gratis!</string>
     <string name="admin_all_users">Todos los usuarios</string>
     <string name="stats_empty">Todavía no hay historial de carga</string>
@@ -915,5 +915,36 @@
     <string name="weekly_report_advice_full">Muchas sesiones terminan cerca del 100%. Activa la alarma del 80% y desenchufa antes.</string>
     <string name="weekly_report_advice_deep" formatted="false">Sueles cargar tras bajar del 10%. Cargar entre el 20 y el 30% es más amable con la batería.</string>
     <string name="weekly_report_advice_overnight">Muchas sesiones siguen enchufadas toda la noche. Revisa con la alarma de horas silenciosas.</string>
+
+    <!-- 모션 스튜디오 -->
+    <string name="motion_studio_name">Estudio de movimiento</string>
+    <string name="motion_studio_sub">Acelera o ralentiza todas las animaciones de carga.</string>
+    <string name="motion_studio_locked">Estudio de movimiento es una función pro. Mira %1$d anuncios para desbloquearla o espera un regalo del administrador. Tus animaciones se reproducen a la velocidad normal de todos modos.</string>
+    <string name="motion_studio_speed">Velocidad</string>
+    <string name="motion_studio_preset_slow">Relajado</string>
+    <string name="motion_studio_preset_normal">Normal</string>
+    <string name="motion_studio_preset_fast">Rápido</string>
+    <string name="motion_studio_applies">Se aplica a todas las animaciones de carga integradas y pro. Tu propio vídeo conserva su velocidad.</string>
+
+    <!-- 충전 타임라인 -->
+    <string name="charge_timeline_name">Cronología de carga</string>
+    <string name="charge_timeline_sub">Mira cuándo y cuánto cargaste en el último día o semana.</string>
+    <string name="charge_timeline_locked">La cronología de carga es una función pro. Mira %1$d anuncios para desbloquearla o espera un regalo del administrador. La pantalla de estadísticas sigue funcionando de todos modos.</string>
+    <string name="charge_timeline_empty">Aún no hay sesiones de carga en este periodo.</string>
+    <string name="charge_timeline_24h">Últimas 24 horas</string>
+    <string name="charge_timeline_7d">Últimos 7 días</string>
+    <string name="charge_timeline_legend">Cada barra es una sesión de carga</string>
+    <string name="charge_timeline_count">%1$d sesiones</string>
+    <string name="charge_timeline_note">Las barras naranjas son sesiones que llegaron a 40 °C. Los registros permanecen en este teléfono.</string>
+
+    <!-- 기록 내보내기 -->
+    <string name="stats_export_name">Exportar registros</string>
+    <string name="stats_export_sub">Guarda tu historial de carga como un archivo CSV que puedes abrir en cualquier parte.</string>
+    <string name="stats_export_locked">Exportar registros es una función pro. Mira %1$d anuncios para desbloquearla o espera un regalo del administrador. Tus registros permanecen en este teléfono de todos modos.</string>
+    <string name="stats_export_empty">Aún no hay sesiones de carga para exportar.</string>
+    <string name="stats_export_button">Exportar %1$d sesiones como CSV</string>
+    <string name="stats_export_done">Se guardaron %1$d sesiones en el archivo que elegiste.</string>
+    <string name="stats_export_failed">No se pudo escribir el archivo. Elige la ubicación de nuevo e inténtalo.</string>
+    <string name="stats_export_note">El archivo solo se escribe donde elijas. ChargeSound nunca sube tus registros.</string>
 
 </resources>

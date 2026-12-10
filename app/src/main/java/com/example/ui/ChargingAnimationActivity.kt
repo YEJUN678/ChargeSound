@@ -160,6 +160,9 @@ class ChargingAnimationActivity : ComponentActivity() {
                 cinemaVignette = settings.studioCinemaVignette()
                 cinemaGrain = settings.studioCinemaGrain()
                 cinemaBloom = settings.studioCinemaBloom()
+                // 모션 스튜디오 — 애니메이션 지속시간을 이 배율로 나눕니다.
+                // 프로에 잠겨 있으면 studioMotionSpeed() 가 1.0 을 줘서 기존과 같습니다.
+                MotionSpeed.scale = settings.studioMotionSpeed()
             }
         }
         configureScreenWakeAndLock()
@@ -683,7 +686,7 @@ fun BatteryCenterGlow(
         initialValue = 0.95f,
         targetValue = 1.05f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = LinearEasing),
+            animation = motionTween(1200, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "pulse_scale"
@@ -832,7 +835,7 @@ fun LightningAnimation() {
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(8000, easing = LinearEasing),
+            animation = motionTween(8000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "rotation"
@@ -841,7 +844,7 @@ fun LightningAnimation() {
         initialValue = 0.3f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(150, easing = LinearEasing),
+            animation = motionTween(150, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "flicker"
@@ -883,7 +886,7 @@ fun ReactorAnimation() {
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(4000, easing = LinearEasing)
+            animation = motionTween(4000, easing = LinearEasing)
         ),
         label = "r1"
     )
@@ -891,7 +894,7 @@ fun ReactorAnimation() {
         initialValue = 360f,
         targetValue = 0f,
         animationSpec = infiniteRepeatable(
-            animation = tween(6000, easing = LinearEasing)
+            animation = motionTween(6000, easing = LinearEasing)
         ),
         label = "r2"
     )
@@ -940,7 +943,7 @@ fun PlasmaAnimation() {
         initialValue = 0f,
         targetValue = 2 * PI.toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(3000, easing = LinearEasing)
+            animation = motionTween(3000, easing = LinearEasing)
         ),
         label = "pulse_phase"
     )

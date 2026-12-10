@@ -6,7 +6,6 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -110,13 +109,13 @@ fun NebulaAnimation() {
     val angle by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(24000, easing = androidx.compose.animation.core.LinearEasing)),
+        animationSpec = infiniteRepeatable(motionTween(24000, easing = androidx.compose.animation.core.LinearEasing)),
         label = "nebula_angle"
     )
     val pulse by infinite.animateFloat(
         initialValue = 0.85f,
         targetValue = 1.12f,
-        animationSpec = infiniteRepeatable(tween(3200, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(motionTween(3200, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
         label = "nebula_pulse"
     )
     val random = remember { Random(2024) }
@@ -192,7 +191,7 @@ fun MatrixRainAnimation() {
     val scroll by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1800, easing = androidx.compose.animation.core.LinearEasing)),
+        animationSpec = infiniteRepeatable(motionTween(1800, easing = androidx.compose.animation.core.LinearEasing)),
         label = "matrix_scroll"
     )
     val glyphs = remember {
@@ -264,13 +263,13 @@ fun AbyssAnimation() {
     val wave by infinite.animateFloat(
         initialValue = 0f,
         targetValue = (2 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(5200, easing = androidx.compose.animation.core.LinearEasing)),
+        animationSpec = infiniteRepeatable(motionTween(5200, easing = androidx.compose.animation.core.LinearEasing)),
         label = "abyss_wave"
     )
     val glow by infinite.animateFloat(
         initialValue = 0.4f,
         targetValue = 0.9f,
-        animationSpec = infiniteRepeatable(tween(4200, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(motionTween(4200, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
         label = "abyss_glow"
     )
     val random = remember { Random(101) }
@@ -334,13 +333,13 @@ fun PrismAnimation() {
     val rotation by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(18000, easing = androidx.compose.animation.core.LinearEasing)),
+        animationSpec = infiniteRepeatable(motionTween(18000, easing = androidx.compose.animation.core.LinearEasing)),
         label = "prism_rot"
     )
     val spread by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(4000, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(motionTween(4000, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
         label = "prism_spread"
     )
     val spectrum = listOf(
@@ -492,13 +491,13 @@ fun BlackHoleAnimation() {
     val rotation by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(11000, easing = androidx.compose.animation.core.LinearEasing)),
+        animationSpec = infiniteRepeatable(motionTween(11000, easing = androidx.compose.animation.core.LinearEasing)),
         label = "bh_rot"
     )
     val pulse by infinite.animateFloat(
         initialValue = 0.92f,
         targetValue = 1.06f,
-        animationSpec = infiniteRepeatable(tween(2600, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(motionTween(2600, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
         label = "bh_pulse"
     )
 
@@ -576,13 +575,13 @@ fun AuroraAnimation() {
     val drift by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(9000, easing = androidx.compose.animation.core.LinearEasing)),
+        animationSpec = infiniteRepeatable(motionTween(9000, easing = androidx.compose.animation.core.LinearEasing)),
         label = "aurora_drift"
     )
     val shimmer by infinite.animateFloat(
         initialValue = 0.75f,
         targetValue = 1.15f,
-        animationSpec = infiniteRepeatable(tween(4200, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(motionTween(4200, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
         label = "aurora_shimmer"
     )
     val random = remember { Random(9021) }
@@ -660,13 +659,13 @@ fun StarDriftAnimation() {
     val progress by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(6000, easing = androidx.compose.animation.core.LinearEasing)),
+        animationSpec = infiniteRepeatable(motionTween(6000, easing = androidx.compose.animation.core.LinearEasing)),
         label = "drift_progress"
     )
     val twinkle by infinite.animateFloat(
         initialValue = 0.65f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2400, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(motionTween(2400, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
         label = "drift_twinkle"
     )
     val random = remember { Random(4242) }
@@ -741,13 +740,13 @@ fun SakuraAnimation() {
     val fall by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(14000, easing = androidx.compose.animation.core.LinearEasing)),
+        animationSpec = infiniteRepeatable(motionTween(14000, easing = androidx.compose.animation.core.LinearEasing)),
         label = "sakura_fall"
     )
     val sway by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 2f * PI.toFloat(),
-        animationSpec = infiniteRepeatable(tween(5200, easing = androidx.compose.animation.core.LinearEasing)),
+        animationSpec = infiniteRepeatable(motionTween(5200, easing = androidx.compose.animation.core.LinearEasing)),
         label = "sakura_sway"
     )
     val random = remember { Random(31415) }
@@ -827,19 +826,19 @@ fun SolarAnimation() {
     val pulse by infinite.animateFloat(
         initialValue = 0.94f,
         targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(tween(2400, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(motionTween(2400, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
         label = "solar_pulse"
     )
     val rotation by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(30000, easing = androidx.compose.animation.core.LinearEasing)),
+        animationSpec = infiniteRepeatable(motionTween(30000, easing = androidx.compose.animation.core.LinearEasing)),
         label = "solar_rot"
     )
     val flare by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(6000, easing = androidx.compose.animation.core.LinearEasing)),
+        animationSpec = infiniteRepeatable(motionTween(6000, easing = androidx.compose.animation.core.LinearEasing)),
         label = "solar_flare"
     )
 

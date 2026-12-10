@@ -120,6 +120,11 @@ data class ChargeSettings(
     val cinemaGrain: Float = 0f,
     /** 빛 번짐(bloom) 세기 (0 ~ 1). 0 이면 없습니다. */
     val cinemaBloom: Float = 0f,
+    /**
+     * 모션 스튜디오 — 충전 애니메이션 전체의 속도 배율 (0.5 ~ 2.0).
+     * 1.0 이 기본값이라 프로에 잠겨 있을 때 기존과 같습니다.
+     */
+    val motionSpeed: Float = 1.0f,
     /** TTS 문구 템플릿. (%), (t), (d)는 발화 직전에 실제 값으로 바뀝니다. */
     val voiceStartTemplate: String = "충전을 시작합니다. 현재 배터리는 (%)퍼센트입니다.",
     val voiceTargetTemplate: String = "배터리가 (%)퍼센트입니다. 오늘은 (d)입니다.",
@@ -426,11 +431,32 @@ data class ChargeSettings(
         else -> context.getString(R.string.duration_label_seconds, videoDurationSeconds)
     }
 
-    fun isUnlocked(premiumId: String): Boolean = premiumId in unlockedPremiumIds
+    /**
+     * 프리미엄 항목이 열려 있는지.
+     *
+     * ## 왜 선물 스냅샷을 그대로 쓰지 않나
+     * 관리자 선물은 지급 시점의 ID 목록을 [unlockedPremiumIds] 에 복사해 둡니다.
+     * 그대로 두면 다음 배치의 프로 기능이 추가돼도 선물이 이미 지급된 기기에서는
+     * **열리지 않고**, 관리자가 매번 재지급해야 하는 실수가 생깁니다.
+     *
+     * 그래서 선물이 살아 있는 동안([adminGiftKind] 가 남아 있을 때)에는 지급
+     * 시점 목록이 아니라 **현재** 카탈로그 기준으로 판정합니다. 회수되면
+     * [SettingsRepository.applyAdminGift] 가 [adminGiftKind] 를 비우므로
+     * 사용자가 광고로 직접 푼 항목만 남습니다.
+     */
+    fun isUnlocked(premiumId: String): Boolean {
+        if (premiumId in unlockedPremiumIds) return true
+        return when (adminGiftKind) {
+            "permanent", "premium", "trial" -> premiumId in PremiumCatalog.allPremiumIds()
+            "pro" -> premiumId in PremiumCatalog.allProFeatureIds()
+            else -> false
+        }
+    }
 
     /** 해당 프리미엄 항목을 해제하려면 앞으로 몇 번 더 광고를 봐야 하는지. 0이면 이미 해제됨. */
     fun remainingAdsToUnlock(premiumId: String): Int {
-        if (premiumId in unlockedPremiumIds) return 0
+        // isUnlocked() 를 통과하면 선물로 이미 열린 것이므로 광고가 남지 않습니다.
+        if (isUnlocked(premiumId)) return 0
         val seen = rewardProgress[premiumId] ?: 0
         val required = com.example.data.PremiumCatalog.ADS_REQUIRED_PER_UNLOCK
         return (required - seen - freeUnlockCredits).coerceAtLeast(0)
@@ -497,6 +523,18 @@ data class ChargeSettings(
     /** 시네마 스튜디오 빛 번짐 — 잠겨 있을 때는 0. */
     fun studioCinemaBloom(): Float =
         if (isUnlocked(com.example.data.PremiumCatalog.CINEMA_STUDIO_ID)) cinemaBloom.coerceIn(0f, 1f) else 0f
+
+    /**
+     * 모션 스튜디오 속도 배율 — 잠겨 있을 때는 1.0 (기존 속도).
+     * 애니메이션 전체의 지속시간을 이 값으로 나누지 곱하므로,
+     * 1.0 은 어디서도 기존 화면과 다른 점이 없습니다.
+     */
+    fun studioMotionSpeed(): Float =
+        if (isUnlocked(com.example.data.PremiumCatalog.MOTION_STUDIO_ID)) {
+            motionSpeed.coerceIn(0.5f, 2.0f)
+        } else {
+            1.0f
+        }
 
     /** 현재 시각이 조용한 시간대에 해당하는지 */
     fun isQuietHourNow(nowMinuteOfDay: Int): Boolean {

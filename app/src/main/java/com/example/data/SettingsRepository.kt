@@ -54,6 +54,7 @@ class SettingsRepository(private val context: Context) {
         val KEY_CINEMA_VIGNETTE = floatPreferencesKey("cinema_vignette")
         val KEY_CINEMA_GRAIN = floatPreferencesKey("cinema_grain")
         val KEY_CINEMA_BLOOM = floatPreferencesKey("cinema_bloom")
+        val KEY_MOTION_SPEED = floatPreferencesKey("motion_speed")
         val KEY_MY_SCENES = stringPreferencesKey("my_scenes")
         val KEY_VOICE_START_TEMPLATE = stringPreferencesKey("voice_start_template")
         val KEY_VOICE_TARGET_TEMPLATE = stringPreferencesKey("voice_target_template")
@@ -348,6 +349,7 @@ class SettingsRepository(private val context: Context) {
             cinemaVignette = (prefs[KEY_CINEMA_VIGNETTE] ?: 1.0f).coerceIn(0f, 1.5f),
             cinemaGrain = (prefs[KEY_CINEMA_GRAIN] ?: 0f).coerceIn(0f, 1f),
             cinemaBloom = (prefs[KEY_CINEMA_BLOOM] ?: 0f).coerceIn(0f, 1f),
+            motionSpeed = (prefs[KEY_MOTION_SPEED] ?: 1.0f).coerceIn(0.5f, 2.0f),
             voiceStartTemplate = prefs[KEY_VOICE_START_TEMPLATE] ?: "충전을 시작합니다. 현재 배터리는 (%)퍼센트입니다.",
             voiceTargetTemplate = prefs[KEY_VOICE_TARGET_TEMPLATE] ?: "배터리가 (%)퍼센트입니다. 오늘은 (d)입니다.",
             levelTonesEnabled = prefs[KEY_LEVEL_TONES] ?: false,
@@ -805,6 +807,10 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it[KEY_CINEMA_BLOOM] = bloom.coerceIn(0f, 1f) }
     }
 
+    suspend fun setMotionSpeed(speed: Float) {
+        context.dataStore.edit { it[KEY_MOTION_SPEED] = speed.coerceIn(0.5f, 2.0f) }
+    }
+
     suspend fun setCompletionRoutine(sound: Boolean, tts: Boolean, vibration: Boolean, animation: Boolean, notification: Boolean) {
         context.dataStore.edit {
             it[KEY_ROUTINE_SOUND] = sound
@@ -959,7 +965,9 @@ class SettingsRepository(private val context: Context) {
                     prefs[KEY_PREMIUM_UNLOCKED] = true
                     grantGiftPremium(prefs, PremiumCatalog.allPremiumIds())
                 }
-                // 프로 기능 팩 — 보이스 스튜디오 + 사운드 스튜디오를 엽니다. 기간은 없습니다.
+                // 프로 기능 팩 — allProFeatureIds() 의 모든 스튜디오를 엽니다. 기간은 없습니다.
+                // 판정은 ChargeSettings.isUnlocked() 가 현재 카탈로그로 하므로,
+                // 이후 프로 기능을 추가해도 재지급 없이 바로 열립니다.
                 "pro" -> {
                     prefs[KEY_ADMIN_GIFT_KIND] = "pro"
                     prefs[KEY_ADMIN_GIFT_UNTIL] = 0L

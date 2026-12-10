@@ -534,7 +534,7 @@
     <string name="admin_gift_revoked_all">All gifts revoked</string>
     <string name="admin_gift_intro_premium">The admin gifted you premium content! All premium content is unlocked.</string>
     <string name="admin_gift_intro_trial">The admin gifted you a premium trial! Premium content unlocks now and locks again automatically when the trial ends.</string>
-    <string name="admin_gift_intro_pro">The admin gifted you the pro feature pack! Voice Studio is unlocked.</string>
+    <string name="admin_gift_intro_pro">The admin gifted you the pro feature pack! Every pro studio is unlocked.</string>
     <string name="admin_gift_intro_credits">The admin gifted you %1$d free credits!</string>
     <string name="admin_all_users">All users</string>
     <string name="stats_empty">No charging history yet</string>
@@ -953,5 +953,36 @@
     <string name="weekly_report_advice_full">Many sessions end near full charge. Turn on the 80% alarm and unplug a bit earlier.</string>
     <string name="weekly_report_advice_deep" formatted="false">You often charge after dropping below 10%. Charging from 20-30% is kinder to the battery.</string>
     <string name="weekly_report_advice_overnight">Many sessions stay plugged in overnight. Check with the quiet hours alarm.</string>
+
+    <!-- 모션 스튜디오 -->
+    <string name="motion_studio_name">Motion Studio</string>
+    <string name="motion_studio_sub">Speed up or slow down every charging animation.</string>
+    <string name="motion_studio_locked">Motion Studio is a pro feature. Watch %1$d ads to unlock it, or wait for a gift from the admin. Your animations keep playing at the normal speed either way.</string>
+    <string name="motion_studio_speed">Speed</string>
+    <string name="motion_studio_preset_slow">Relaxed</string>
+    <string name="motion_studio_preset_normal">Normal</string>
+    <string name="motion_studio_preset_fast">Quick</string>
+    <string name="motion_studio_applies">Applies to every built-in and pro charging animation. Your own video keeps its own speed.</string>
+
+    <!-- 충전 타임라인 -->
+    <string name="charge_timeline_name">Charge Timeline</string>
+    <string name="charge_timeline_sub">See when you charged and for how long over the last day or week.</string>
+    <string name="charge_timeline_locked">Charge Timeline is a pro feature. Watch %1$d ads to unlock it, or wait for a gift from the admin. The statistics screen keeps working either way.</string>
+    <string name="charge_timeline_empty">No charging sessions in this period yet.</string>
+    <string name="charge_timeline_24h">Last 24 hours</string>
+    <string name="charge_timeline_7d">Last 7 days</string>
+    <string name="charge_timeline_legend">Each bar is one charging session</string>
+    <string name="charge_timeline_count">%1$d sessions</string>
+    <string name="charge_timeline_note">Orange bars are sessions that reached 40 °C. Records stay on this phone.</string>
+
+    <!-- 기록 내보내기 -->
+    <string name="stats_export_name">Export Records</string>
+    <string name="stats_export_sub">Save your charging history as a CSV file you can open anywhere.</string>
+    <string name="stats_export_locked">Export Records is a pro feature. Watch %1$d ads to unlock it, or wait for a gift from the admin. Your records stay on this phone either way.</string>
+    <string name="stats_export_empty">No charging sessions to export yet.</string>
+    <string name="stats_export_button">Export %1$d sessions as CSV</string>
+    <string name="stats_export_done">Saved %1$d sessions to the file you chose.</string>
+    <string name="stats_export_failed">Could not write the file. Pick the location again and retry.</string>
+    <string name="stats_export_note">The file is written only where you pick. ChargeSound never uploads your records.</string>
 
 </resources>

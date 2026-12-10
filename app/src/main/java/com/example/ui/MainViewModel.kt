@@ -962,6 +962,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repository.setCinemaBloom(bloom) }
     }
 
+    // ── 모션 스튜디오 ────────────────────────────────────────────
+
+    fun setMotionSpeed(speed: Float) {
+        viewModelScope.launch { repository.setMotionSpeed(speed) }
+    }
+
     // ── 장면 스튜디오 ────────────────────────────────────────────
 
     /**

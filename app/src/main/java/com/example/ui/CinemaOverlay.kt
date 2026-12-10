@@ -5,7 +5,6 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -81,7 +80,7 @@ fun CinemaOverlay(
         initialValue = 0.86f,
         targetValue = 1.12f,
         animationSpec = infiniteRepeatable(
-            tween(2800, easing = FastOutSlowInEasing),
+            motionTween(2800, easing = FastOutSlowInEasing),
             RepeatMode.Reverse
         ),
         label = "cinema_bloom_breathe"

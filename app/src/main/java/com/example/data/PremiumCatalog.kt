@@ -66,20 +66,40 @@ object PremiumCatalog {
      */
     const val SCENE_STUDIO_ID = "scene_studio"
 
+    /**
+     * "모션 스튜디오"(프로 기능)의 해제 ID — 충전 애니메이션 전체의 속도를
+     * 0.5×~2.0× 로 조절합니다. 배율 1.0 은 기존과 완전히 같습니다.
+     */
+    const val MOTION_STUDIO_ID = "motion_studio"
+
+    /**
+     * "충전 타임라인"(프로 기능)의 해제 ID — 최근 24시간/7일 동언 언제
+     * 얼마나 충전했는지를 시간축 위에 그립니다. 기록은 기기에만 저장됩니다.
+     */
+    const val CHARGE_TIMELINE_ID = "charge_timeline"
+
+    /**
+     * "기록 내보내기"(프로 기능)의 해제 ID — 충전 기록을 CSV 파일로
+     * 만들어 외부 앱으로 공유합니다. 설정 백업은 계속 무료입니다.
+     */
+    const val STATS_EXPORT_ID = "stats_export"
+
     /** 광고 또는 관리자 선물로 열 수 있는 모든 프리미엄 ID */
     fun allPremiumIds(): Set<String> =
         sounds.map { it.id }.toSet() +
             animations.map { it.id }.toSet() +
             setOf(
                 VOICE_STUDIO_ID, SOUND_STUDIO_ID, HAPTIC_STUDIO_ID,
-                CINEMA_STUDIO_ID, WEEKLY_REPORT_ID, SCENE_STUDIO_ID
+                CINEMA_STUDIO_ID, WEEKLY_REPORT_ID, SCENE_STUDIO_ID,
+                MOTION_STUDIO_ID, CHARGE_TIMELINE_ID, STATS_EXPORT_ID
             )
 
     /** 관리자 선물(pro)이 여는 프로 기능 ID 모음 */
     fun allProFeatureIds(): Set<String> =
         setOf(
             VOICE_STUDIO_ID, SOUND_STUDIO_ID, HAPTIC_STUDIO_ID,
-            CINEMA_STUDIO_ID, WEEKLY_REPORT_ID, SCENE_STUDIO_ID
+            CINEMA_STUDIO_ID, WEEKLY_REPORT_ID, SCENE_STUDIO_ID,
+            MOTION_STUDIO_ID, CHARGE_TIMELINE_ID, STATS_EXPORT_ID
         )
 
     /** 광고 없이 배너를 숨기는 시간별 보상형 광고 시청 횟수입니다. */

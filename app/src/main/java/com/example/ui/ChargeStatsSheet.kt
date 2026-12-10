@@ -17,8 +17,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -71,6 +73,8 @@ fun ChargeStatsSheet(
     settings: ChargeSettings,
     onDismiss: () -> Unit,
     onOpenWeeklyReport: () -> Unit,
+    onOpenTimeline: () -> Unit,
+    onExportRecords: () -> Unit,
     onClear: () -> Unit
 ) {
     SheetScaffold(titleRes = R.string.menu_stats, onDismiss = onDismiss) {
@@ -83,6 +87,28 @@ fun ChargeStatsSheet(
             unlocked = settings.isUnlocked(PremiumCatalog.WEEKLY_REPORT_ID),
             adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.WEEKLY_REPORT_ID),
             onClick = onOpenWeeklyReport,
+        )
+
+        // 충전 타임라인 진입 (프로). 그래프는 기록이 있어야 그려지지만,
+        // 잠금 패널은 기록이 없어도 열려야 해금할 수 있습니다.
+        StudioEntryRow(
+            title = stringResource(R.string.charge_timeline_name),
+            sub = stringResource(R.string.charge_timeline_sub),
+            icon = Icons.Default.History,
+            unlocked = settings.isUnlocked(PremiumCatalog.CHARGE_TIMELINE_ID),
+            adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.CHARGE_TIMELINE_ID),
+            onClick = onOpenTimeline,
+        )
+
+        // 기록 내보내기 진입 (프로). CSV 는 기록이 있을 때만 의미가 있지만
+        // 잠금 패널은 항상 열 수 있어야 합니다.
+        StudioEntryRow(
+            title = stringResource(R.string.stats_export_name),
+            sub = stringResource(R.string.stats_export_sub),
+            icon = Icons.Default.UploadFile,
+            unlocked = settings.isUnlocked(PremiumCatalog.STATS_EXPORT_ID),
+            adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.STATS_EXPORT_ID),
+            onClick = onExportRecords,
         )
 
         if (records.isEmpty()) {

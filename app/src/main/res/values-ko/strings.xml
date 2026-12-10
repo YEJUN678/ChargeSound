@@ -529,7 +529,7 @@
     <string name="admin_gift_revoked_all">전체 선물을 회수했습니다</string>
     <string name="admin_gift_intro_premium">관리자가 프리미엄 콘텐츠를 선물했습니다! 모든 프리미엄 콘텐츠가 열렸습니다.</string>
     <string name="admin_gift_intro_trial">관리자가 프리미엄 체험을 선물했습니다! 프리미엄 콘텐츠가 열리며 체험이 끝나면 자동으로 닫힙니다.</string>
-    <string name="admin_gift_intro_pro">관리자가 프로 기능 팩을 선물했습니다! 목소리 스튜디오가 열렸습니다.</string>
+    <string name="admin_gift_intro_pro">관리자가 프로 기능 팩을 선물했습니다! 모든 프로 스튜디오가 열렸습니다.</string>
     <string name="admin_gift_intro_credits">관리자가 무료 크레딧 %1$d개를 선물했습니다!</string>
     <string name="admin_all_users">전체 사용자</string>
     <string name="stats_empty">아직 충전 기록이 없습니다</string>
@@ -947,5 +947,36 @@
     <string name="weekly_report_advice_full">만충 근처에서 끝나는 충전이 많습니다. 80% 알람을 켜고 먼저 빼보세요.</string>
     <string name="weekly_report_advice_deep" formatted="false">10% 이하까지 방전한 뒤 충전하는 습관이 보입니다. 20~30%에서 채우면 배터리에 좋습니다.</string>
     <string name="weekly_report_advice_overnight">밤새 충전기에 꽂아두는 충전이 많습니다. 조용한 시간대 알람으로 확인해 보세요.</string>
+
+    <!-- 모션 스튜디오 -->
+    <string name="motion_studio_name">모션 스튜디오</string>
+    <string name="motion_studio_sub">충전 애니메이션 전체의 속도를 늘리거나 줄입니다.</string>
+    <string name="motion_studio_locked">모션 스튜디오는 프로 기능입니다. 광고 %1$d회를 보면 해금되거나, 관리자가 선물할 수 있습니다. 어느쪽이든 애니메이션은 평소 속도로 그대로 재생됩니다.</string>
+    <string name="motion_studio_speed">속도</string>
+    <string name="motion_studio_preset_slow">여유롭게</string>
+    <string name="motion_studio_preset_normal">보통</string>
+    <string name="motion_studio_preset_fast">빠르게</string>
+    <string name="motion_studio_applies">내장·프로 충전 애니메이션에 모두 적용됩니다. 직접 넣은 영상은 자체 속도로 재생됩니다.</string>
+
+    <!-- 충전 타임라인 -->
+    <string name="charge_timeline_name">충전 타임라인</string>
+    <string name="charge_timeline_sub">최근 하루·일주일 동안 언제, 얼마나 충전했는지 봅니다.</string>
+    <string name="charge_timeline_locked">충전 타임라인은 프로 기능입니다. 광고 %1$d회를 보면 해금되거나, 관리자가 선물할 수 있습니다. 어느쪽이든 통계 화면은 그대로 씁니다.</string>
+    <string name="charge_timeline_empty">이 기간에 충전한 기록이 아직 없습니다.</string>
+    <string name="charge_timeline_24h">최근 24시간</string>
+    <string name="charge_timeline_7d">최근 7일</string>
+    <string name="charge_timeline_legend">막대 하나가 충전 한 번</string>
+    <string name="charge_timeline_count">%1$d회</string>
+    <string name="charge_timeline_note">주황색 막대는 40℃에 도달한 충전입니다. 기록은 이 기기에만 남습니다.</string>
+
+    <!-- 기록 내보내기 -->
+    <string name="stats_export_name">기록 내보내기</string>
+    <string name="stats_export_sub">충전 기록을 어디서든 열 수 있는 CSV 파일로 저장합니다.</string>
+    <string name="stats_export_locked">기록 내보내기는 프로 기능입니다. 광고 %1$d회를 보면 해금되거나, 관리자가 선물할 수 있습니다. 어느쪽이든 기록은 이 기기에 남습니다.</string>
+    <string name="stats_export_empty">내보낼 충전 기록이 아직 없습니다.</string>
+    <string name="stats_export_button">충전 %1$d건을 CSV로 내보내기</string>
+    <string name="stats_export_done">충전 %1$d건을 고른 파일에 저장했습니다.</string>
+    <string name="stats_export_failed">파일을 쓰지 못했습니다. 저장 위치를 다시 고른 뒤 시도해 주세요.</string>
+    <string name="stats_export_note">파일은 고른 위치에만 쓰이며, ChargeSound는 기록을 업로드하지 않습니다.</string>
 
 </resources>

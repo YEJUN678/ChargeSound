@@ -224,6 +224,9 @@ fun MainScreen(viewModel: MainViewModel) {
     var showSoundStudio by remember { mutableStateOf(false) }
     var showHapticStudio by remember { mutableStateOf(false) }
     var showCinemaStudio by remember { mutableStateOf(false) }
+    var showMotionStudio by remember { mutableStateOf(false) }
+    var showChargeTimeline by remember { mutableStateOf(false) }
+    var showStatsExport by remember { mutableStateOf(false) }
     var showWeeklyReport by remember { mutableStateOf(false) }
     var showSceneStudio by remember { mutableStateOf(false) }
     // 마이크 사전 고지 — 시스템 권한 다이얼로그보다 먼저 뜹니다.
@@ -778,6 +781,7 @@ fun MainScreen(viewModel: MainViewModel) {
                         onToggleLoop = { viewModel.setVideoLoop(it) },
                         onPreviewFullScreen = { viewModel.previewFullScreenAnimation(context) },
                         onOpenCinemaStudio = { showCinemaStudio = true },
+                        onOpenMotionStudio = { showMotionStudio = true },
                         onWatchAdToUnlock = { premiumId ->
                             viewModel.watchAdToUnlock(activity, premiumId)
                         },
@@ -1061,6 +1065,16 @@ fun MainScreen(viewModel: MainViewModel) {
         )
     }
 
+    // 모션 스튜디오 — 충전 애니메이션 전체의 속도 배율.
+    if (showMotionStudio) {
+        MotionStudioSheet(
+            settings = settings,
+            onDismiss = { showMotionStudio = false },
+            onSpeedChange = { viewModel.setMotionSpeed(it) },
+            onWatchAd = { viewModel.watchAdToUnlock(activity, PremiumCatalog.MOTION_STUDIO_ID) },
+        )
+    }
+
     // 주간 리포트 — 최근 7일 요약 공유.
     if (showWeeklyReport) {
         WeeklyReportSheet(
@@ -1081,6 +1095,26 @@ fun MainScreen(viewModel: MainViewModel) {
             onDelete = { viewModel.deleteScene(it) },
             onApply = { scene -> viewModel.applyScene(scene); showSceneStudio = false },
             onWatchAd = { viewModel.watchAdToUnlock(activity, PremiumCatalog.SCENE_STUDIO_ID) },
+        )
+    }
+
+    // 충전 타임라인 — 언제 얼마나 충전했는지 시간축으로.
+    if (showChargeTimeline) {
+        ChargeTimelineSheet(
+            settings = settings,
+            records = chargeHistory,
+            onDismiss = { showChargeTimeline = false },
+            onWatchAd = { viewModel.watchAdToUnlock(activity, PremiumCatalog.CHARGE_TIMELINE_ID) },
+        )
+    }
+
+    // 기록 내보내기 — 충전 기록을 CSV 로 저장.
+    if (showStatsExport) {
+        StatsExportSheet(
+            settings = settings,
+            records = chargeHistory,
+            onDismiss = { showStatsExport = false },
+            onWatchAd = { viewModel.watchAdToUnlock(activity, PremiumCatalog.STATS_EXPORT_ID) },
         )
     }
 
@@ -1183,8 +1217,10 @@ fun MainScreen(viewModel: MainViewModel) {
                 showSettingsSearch = false
                 // 시트에서 여는 항목은 탭 스크롤 대신 해당 시트를 바로 연니다.
                 when (target.openSheet) {
-                    "weekly_report" -> showWeeklyReport = true
-                    "scene_studio" -> showSceneStudio = true
+                    "weekly_report" -> { showStatsSheet = false; showWeeklyReport = true }
+                    "scene_studio" -> { showSceneStudio = true }
+                    "charge_timeline" -> { showStatsSheet = false; showChargeTimeline = true }
+                    "stats_export" -> { showStatsSheet = false; showStatsExport = true }
                     else -> {
                         searchNonce += 1
                         searchScroll = SettingScrollRequest(target.tabIndex, target.itemIndex, searchNonce)
@@ -1206,6 +1242,8 @@ fun MainScreen(viewModel: MainViewModel) {
             settings = settings,
             onDismiss = { showStatsSheet = false },
             onOpenWeeklyReport = { showStatsSheet = false; showWeeklyReport = true },
+            onOpenTimeline = { showStatsSheet = false; showChargeTimeline = true },
+            onExportRecords = { showStatsSheet = false; showStatsExport = true },
             onClear = { viewModel.clearChargeHistory() }
         )
     }
@@ -2873,6 +2911,7 @@ fun AnimationSettingsTab(
     onToggleLoop: (Boolean) -> Unit,
     onPreviewFullScreen: () -> Unit,
     onOpenCinemaStudio: () -> Unit,
+    onOpenMotionStudio: () -> Unit,
     onWatchAdToUnlock: (String) -> Unit,
     scrollRequest: SettingScrollRequest?,
     onScrollConsumed: () -> Unit,
@@ -3401,6 +3440,18 @@ fun AnimationSettingsTab(
                 unlocked = settings.isUnlocked(PremiumCatalog.CINEMA_STUDIO_ID),
                 adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.CINEMA_STUDIO_ID),
                 onClick = onOpenCinemaStudio,
+            )
+        }
+
+        // 모션 스튜디오 — 애니메이션 속도 배율 (프로).
+        searchItem(6, TAB_ANIMATION, highlight) {
+            StudioEntryRow(
+                title = stringResource(R.string.motion_studio_name),
+                sub = stringResource(R.string.motion_studio_sub),
+                icon = Icons.Default.Speed,
+                unlocked = settings.isUnlocked(PremiumCatalog.MOTION_STUDIO_ID),
+                adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.MOTION_STUDIO_ID),
+                onClick = onOpenMotionStudio,
             )
         }
     }
