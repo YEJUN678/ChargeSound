@@ -84,6 +84,25 @@ object PremiumCatalog {
      */
     const val STATS_EXPORT_ID = "stats_export"
 
+    /**
+     * "충전 배지"(프로 기능)의 해제 ID — 충전 기록에서 조건을 채운 배지를
+     * 모아 보는 갤러리입니다. 배지 판정은 기기에만 있는 기록으로 하므로
+     * 달성 여부도 서버로 전송되지 않습니다.
+     */
+    const val CHARGE_BADGES_ID = "charge_badges"
+
+    /**
+     * "충전 진단"(프로 기능)의 해제 ID — 충전이 느린 이유, 배터리가 더운
+     * 이유를 기록에서 찾아 실행할 수 있는 제안으로 바꿉니다.
+     */
+    const val CHARGE_DOCTOR_ID = "charge_doctor"
+
+    /**
+     * "기록 아카이브"(프로 기능)의 해제 ID — 충전 기록 보관 한도를
+     * 1,000건으로 늘리고 타임라인에 30일 뷰를 엽니다.
+     */
+    const val HISTORY_ARCHIVE_ID = "history_archive"
+
     /** 광고 또는 관리자 선물로 열 수 있는 모든 프리미엄 ID */
     fun allPremiumIds(): Set<String> =
         sounds.map { it.id }.toSet() +
@@ -91,7 +110,8 @@ object PremiumCatalog {
             setOf(
                 VOICE_STUDIO_ID, SOUND_STUDIO_ID, HAPTIC_STUDIO_ID,
                 CINEMA_STUDIO_ID, WEEKLY_REPORT_ID, SCENE_STUDIO_ID,
-                MOTION_STUDIO_ID, CHARGE_TIMELINE_ID, STATS_EXPORT_ID
+                MOTION_STUDIO_ID, CHARGE_TIMELINE_ID, STATS_EXPORT_ID,
+                CHARGE_BADGES_ID, CHARGE_DOCTOR_ID, HISTORY_ARCHIVE_ID
             )
 
     /** 관리자 선물(pro)이 여는 프로 기능 ID 모음 */
@@ -99,7 +119,8 @@ object PremiumCatalog {
         setOf(
             VOICE_STUDIO_ID, SOUND_STUDIO_ID, HAPTIC_STUDIO_ID,
             CINEMA_STUDIO_ID, WEEKLY_REPORT_ID, SCENE_STUDIO_ID,
-            MOTION_STUDIO_ID, CHARGE_TIMELINE_ID, STATS_EXPORT_ID
+            MOTION_STUDIO_ID, CHARGE_TIMELINE_ID, STATS_EXPORT_ID,
+            CHARGE_BADGES_ID, CHARGE_DOCTOR_ID, HISTORY_ARCHIVE_ID
         )
 
     /** 광고 없이 배너를 숨기는 시간별 보상형 광고 시청 횟수입니다. */

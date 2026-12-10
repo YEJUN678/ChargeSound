@@ -17,8 +17,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.HealthAndSafety
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.Icon
@@ -63,9 +66,10 @@ import java.util.Locale
  * 저장된 [ChargeRecord] 에서 요약 지표와 최근 충전량을 막대 그래프로 보여줍니다.
  *
  * ## 왜 "최근" 통계인가
- * 기록은 최대 100건까지만 유지됩니다([com.example.data.ChargeHistoryRepository]).
- * 따라서 이 화면은 "이 기기를 2년간 썼을 때의 통계"가 아니라
- * "요즘 충전 습관"을 보여주는 용도입니다. 그렇게 해석해야 숫자가 거짓말하지 않습니다.
+ * 기본 보관 한도가 낮기 때문에([com.example.data.ChargeHistoryRepository])
+ * 이 화면은 "이 기기를 2년간 썼을 때의 통계"가 아니라 "요즘 충전 습관"을
+ * 보여주는 용도입니다. 그렇게 해석해야 숫자가 거짓말하지 않습니다.
+ * "기록 아카이브"(프로)를 열면 한도가 늘어나 이 해석의 폭이 넓어집니다.
  */
 @Composable
 fun ChargeStatsSheet(
@@ -75,6 +79,9 @@ fun ChargeStatsSheet(
     onOpenWeeklyReport: () -> Unit,
     onOpenTimeline: () -> Unit,
     onExportRecords: () -> Unit,
+    onOpenBadges: () -> Unit,
+    onOpenDoctor: () -> Unit,
+    onOpenArchive: () -> Unit,
     onClear: () -> Unit
 ) {
     SheetScaffold(titleRes = R.string.menu_stats, onDismiss = onDismiss) {
@@ -109,6 +116,38 @@ fun ChargeStatsSheet(
             unlocked = settings.isUnlocked(PremiumCatalog.STATS_EXPORT_ID),
             adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.STATS_EXPORT_ID),
             onClick = onExportRecords,
+        )
+
+        // 충전 배지 진입 (프로). 달성 판정은 기록으로 하지만 기록이 없어도
+        // 잠금 패널은 열려야 해금할 수 있습니다.
+        StudioEntryRow(
+            title = stringResource(R.string.badge_gallery_name),
+            sub = stringResource(R.string.badge_gallery_sub),
+            icon = Icons.Default.EmojiEvents,
+            unlocked = settings.isUnlocked(PremiumCatalog.CHARGE_BADGES_ID),
+            adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.CHARGE_BADGES_ID),
+            onClick = onOpenBadges,
+        )
+
+        // 충전 진단 진입 (프로). 판정은 표본이 모자라면 없는 숫자를 지어내지 않습니다.
+        StudioEntryRow(
+            title = stringResource(R.string.doctor_name),
+            sub = stringResource(R.string.doctor_sub),
+            icon = Icons.Default.HealthAndSafety,
+            unlocked = settings.isUnlocked(PremiumCatalog.CHARGE_DOCTOR_ID),
+            adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.CHARGE_DOCTOR_ID),
+            onClick = onOpenDoctor,
+        )
+
+        // 기록 아카이브 진입 (프로). 보관 한도를 늘리는 기능이라 기록이
+        // 비어 있어도 상태 화면은 열려야 합니다.
+        StudioEntryRow(
+            title = stringResource(R.string.archive_name),
+            sub = stringResource(R.string.archive_sub),
+            icon = Icons.Default.Inventory2,
+            unlocked = settings.isUnlocked(PremiumCatalog.HISTORY_ARCHIVE_ID),
+            adsRemaining = settings.remainingAdsToUnlock(PremiumCatalog.HISTORY_ARCHIVE_ID),
+            onClick = onOpenArchive,
         )
 
         if (records.isEmpty()) {

@@ -971,6 +971,7 @@
     <string name="charge_timeline_empty">No charging sessions in this period yet.</string>
     <string name="charge_timeline_24h">Last 24 hours</string>
     <string name="charge_timeline_7d">Last 7 days</string>
+    <string name="charge_timeline_30d">Last 30 days</string>
     <string name="charge_timeline_legend">Each bar is one charging session</string>
     <string name="charge_timeline_count">%1$d sessions</string>
     <string name="charge_timeline_note">Orange bars are sessions that reached 40 °C. Records stay on this phone.</string>
@@ -984,5 +985,56 @@
     <string name="stats_export_done">Saved %1$d sessions to the file you chose.</string>
     <string name="stats_export_failed">Could not write the file. Pick the location again and retry.</string>
     <string name="stats_export_note">The file is written only where you pick. ChargeSound never uploads your records.</string>
+
+    <!-- 충전 배지 -->
+    <string name="badge_gallery_name">Charge Badges</string>
+    <string name="badge_gallery_sub">Goals reached from your own charging history.</string>
+    <string name="badge_gallery_locked">Charge Badges is a pro feature. Watch %1$d ads to unlock it, or wait for a gift from the admin. Your records keep working either way.</string>
+    <string name="badge_gallery_empty">No charging sessions yet — your first badge starts with your first charge.</string>
+    <string name="badge_gallery_count">%1$d of %2$d badges earned</string>
+    <string name="badge_gallery_note">Badges are judged from records kept on this device only.</string>
+    <string name="badge_first">First charge</string>
+    <string name="badge_sessions10">Ten sessions</string>
+    <string name="badge_sessions50">Fifty sessions</string>
+    <string name="badge_streak7">Seven-day streak</string>
+    <string name="badge_full10">Ten full charges</string>
+    <string name="badge_cool20">Twenty cool charges</string>
+    <string name="badge_fast60">One charge over 60 percent per hour</string>
+    <string name="badge_deep5">Five deep discharges</string>
+    <string name="badge_alarm10">Ten alarm stops</string>
+    <string name="badge_total100h">100 hours charged</string>
+
+    <!-- 충전 진단 -->
+    <string name="doctor_name">Charge Doctor</string>
+    <string name="doctor_sub">Find out why charging is slow or hot, and what to change.</string>
+    <string name="doctor_locked">Charge Doctor is a pro feature. Watch %1$d ads to unlock it, or wait for a gift from the admin. The statistics screen keeps working either way.</string>
+    <string name="doctor_empty">At least %1$d charging sessions are needed before a diagnosis can be honest.</string>
+    <string name="doctor_overall">Overall</string>
+    <string name="doctor_good">Good</string>
+    <string name="doctor_warn">Watch</string>
+    <string name="doctor_bad">Fix</string>
+    <string name="doctor_note">Advice comes from this phone\'s own records. Nothing is uploaded.</string>
+    <string name="doctor_speed_title">Charging speed</string>
+    <string name="doctor_speed_detail">Average %1$.1f percent per hour, best %2$.1f percent per hour.</string>
+    <string name="doctor_advice_speed">Try a higher-wattage charger and check the cable — slow speeds usually come from the plug, not the phone.</string>
+    <string name="doctor_temp_title">Heat</string>
+    <string name="doctor_temp_detail">%1$d sessions recorded, %2$d of them reached 40 °C or hotter.</string>
+    <string name="doctor_advice_temp">Take the case off and charge away from direct sun or bedding — heat ages the battery.</string>
+    <string name="doctor_full_title">Full charges</string>
+    <string name="doctor_full_detail">Ending at 95 percent or higher: %1$d percent of sessions.</string>
+    <string name="doctor_advice_full">Stopping at 80 percent most days keeps the battery healthier over time.</string>
+    <string name="doctor_deep_title">Deep discharge</string>
+    <string name="doctor_deep_detail">Starting at 15 percent or lower: %1$d percent of sessions.</string>
+    <string name="doctor_advice_deep">Plugging in around 30 percent avoids stressing the battery with deep drains.</string>
+
+    <!-- 기록 아카이브 -->
+    <string name="archive_name">Record Archive</string>
+    <string name="archive_sub">Keep far more charging history and open the 30-day timeline.</string>
+    <string name="archive_locked">Record Archive is a pro feature. Watch %1$d ads to unlock it, or wait for a gift from the admin. Your records stay on this phone either way.</string>
+    <string name="archive_status">%1$d of %2$d records kept</string>
+    <string name="archive_body">Keeps up to 1,000 charging sessions instead of 100, so weekly reports and the diagnosis have more to work with.</string>
+    <string name="archive_timeline_note">Also opens the 30-day view in Charge Timeline.</string>
+    <string name="archive_timeline_hint">The archive keeps up to %1$d records here, and the 30-day view is open.</string>
+    <string name="archive_privacy">Records are still stored only on this device.</string>
 
 </resources>

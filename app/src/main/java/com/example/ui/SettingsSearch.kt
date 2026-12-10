@@ -283,6 +283,27 @@ fun settingSearchIndex(): List<SettingSearchTarget> = listOf(
         "export csv records download 기록 내보내기 저장",
         openSheet = "stats_export",
     ),
+    SettingSearchTarget(
+        TAB_BATTERY, 0,
+        stringResource(R.string.badge_gallery_name),
+        stringResource(R.string.badge_gallery_sub),
+        "badge achievement medal unlock 충전 배지 업적 메달 달성",
+        openSheet = "charge_badges",
+    ),
+    SettingSearchTarget(
+        TAB_BATTERY, 0,
+        stringResource(R.string.doctor_name),
+        stringResource(R.string.doctor_sub),
+        "charge doctor diagnose slow hot temperature 충전 진단 원인 온도",
+        openSheet = "charge_doctor",
+    ),
+    SettingSearchTarget(
+        TAB_BATTERY, 0,
+        stringResource(R.string.archive_name),
+        stringResource(R.string.archive_sub),
+        "archive history keep records30day 기록 아카이브 보관30일",
+        openSheet = "history_archive",
+    ),
 )
 
 /**
@@ -424,6 +445,9 @@ private fun SettingsSearchResultRow(
                     target.openSheet == "weekly_report" -> stringResource(R.string.menu_stats)
                     target.openSheet == "charge_timeline" -> stringResource(R.string.menu_stats)
                     target.openSheet == "stats_export" -> stringResource(R.string.menu_stats)
+                    target.openSheet == "charge_badges" -> stringResource(R.string.menu_stats)
+                    target.openSheet == "charge_doctor" -> stringResource(R.string.menu_stats)
+                    target.openSheet == "history_archive" -> stringResource(R.string.menu_stats)
                     target.openSheet == "scene_studio" -> stringResource(R.string.menu_theme)
                     target.tabIndex == TAB_ANIMATION -> stringResource(R.string.tab_animation)
                     target.tabIndex == TAB_BATTERY -> stringResource(R.string.tab_battery_info)

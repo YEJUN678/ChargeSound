@@ -965,6 +965,7 @@
     <string name="charge_timeline_empty">이 기간에 충전한 기록이 아직 없습니다.</string>
     <string name="charge_timeline_24h">최근 24시간</string>
     <string name="charge_timeline_7d">최근 7일</string>
+    <string name="charge_timeline_30d">최근 30일</string>
     <string name="charge_timeline_legend">막대 하나가 충전 한 번</string>
     <string name="charge_timeline_count">%1$d회</string>
     <string name="charge_timeline_note">주황색 막대는 40℃에 도달한 충전입니다. 기록은 이 기기에만 남습니다.</string>
@@ -978,5 +979,56 @@
     <string name="stats_export_done">충전 %1$d건을 고른 파일에 저장했습니다.</string>
     <string name="stats_export_failed">파일을 쓰지 못했습니다. 저장 위치를 다시 고른 뒤 시도해 주세요.</string>
     <string name="stats_export_note">파일은 고른 위치에만 쓰이며, ChargeSound는 기록을 업로드하지 않습니다.</string>
+
+    <!-- 충전 배지 -->
+    <string name="badge_gallery_name">충전 배지</string>
+    <string name="badge_gallery_sub">내 충전 기록에서 채운 목표들을 모아 봅니다.</string>
+    <string name="badge_gallery_locked">충전 배지는 프로 기능입니다. 광고 %1$d회를 보면 해금되거나, 관리자가 선물할 수 있습니다. 어느쪽이든 기록은 그대로 남습니다.</string>
+    <string name="badge_gallery_empty">아직 충전 기록이 없습니다 — 첫 충전이 첫 배지가 됩니다.</string>
+    <string name="badge_gallery_count">배지 %2$d개 중 %1$d개 달성</string>
+    <string name="badge_gallery_note">배지는 이 기기에 저장된 기록만으로 판정합니다.</string>
+    <string name="badge_first">첫 충전</string>
+    <string name="badge_sessions10">열 번의 충전</string>
+    <string name="badge_sessions50">쉰 번의 충전</string>
+    <string name="badge_streak7">7일 연속</string>
+    <string name="badge_full10">열 번의 완충</string>
+    <string name="badge_cool20">스무 번의 서늘한 충전</string>
+    <string name="badge_fast60">시간당 60퍼센트 넘는 충전</string>
+    <string name="badge_deep5">다섯 번의 방전</string>
+    <string name="badge_alarm10">열 번의 알람 충전</string>
+    <string name="badge_total100h">100시간 충전</string>
+
+    <!-- 충전 진단 -->
+    <string name="doctor_name">충전 진단</string>
+    <string name="doctor_sub">충전이 느리거나 뜨거운 이유를 찾고 바꿀 점을 알려 줍니다.</string>
+    <string name="doctor_locked">충전 진단은 프로 기능입니다. 광고 %1$d회를 보면 해금되거나, 관리자가 선물할 수 있습니다. 어느쪽이든 통계 화면은 그대로 씁니다.</string>
+    <string name="doctor_empty">진단이 정직하려면 최소 %1$d회 이상의 충전 기록이 필요합니다.</string>
+    <string name="doctor_overall">종합</string>
+    <string name="doctor_good">양호</string>
+    <string name="doctor_warn">주의</string>
+    <string name="doctor_bad">조치</string>
+    <string name="doctor_note">제안은 이 기기에 저장된 기록만으로 나옵니다. 어떤 것도 업로드하지 않습니다.</string>
+    <string name="doctor_speed_title">충전 속도</string>
+    <string name="doctor_speed_detail">평균 시간당 %1$.1f퍼센트, 최고 시간당 %2$.1f퍼센트.</string>
+    <string name="doctor_advice_speed">출력이 큰 충전기와 케이블을 확인해 보세요 — 느린 속도는 대개 기기가 아니라 플러그 문제입니다.</string>
+    <string name="doctor_temp_title">온도</string>
+    <string name="doctor_temp_detail">기록 %1$d회 중 %2$d회가 40℃에 도달했습니다.</string>
+    <string name="doctor_advice_temp">케이스를 벗기고 직사광선·이불 옆 대신 서늘한 곳에서 충전하세요 — 열은 배터리를 늙게 합니다.</string>
+    <string name="doctor_full_title">완충</string>
+    <string name="doctor_full_detail">95퍼센트 이상에서 끝난 충전: 전체의 %1$d퍼센트.</string>
+    <string name="doctor_advice_full">대부분의 날은 80퍼센트에서 멈추면 배터리가 더 오래갑니다.</string>
+    <string name="doctor_deep_title">방전</string>
+    <string name="doctor_deep_detail">15퍼센트 이하에서 시작한 충전: 전체의 %1$d퍼센트.</string>
+    <string name="doctor_advice_deep">30퍼센트 근처에서 충전을 시작하면 깊은 방전으로 배터리를 압박하지 않습니다.</string>
+
+    <!-- 기록 아카이브 -->
+    <string name="archive_name">기록 아카이브</string>
+    <string name="archive_sub">충전 기록을 훨씬 오래 보관하고 30일 타임라인을 엽니다.</string>
+    <string name="archive_locked">기록 아카이브는 프로 기능입니다. 광고 %1$d회를 보면 해금되거나, 관리자가 선물할 수 있습니다. 어느쪽이든 기록은 이 기기에 남습니다.</string>
+    <string name="archive_status">%2$d건 중 %1$d건 보관 중</string>
+    <string name="archive_body">100건 대신 최대 1,000건의 충전 기록을 보관하므로 주간 리포트와 진단이 더 많은 자료를 씁니다.</string>
+    <string name="archive_timeline_note">충전 타임라인의 30일 뷰도 함께 열립니다.</string>
+    <string name="archive_timeline_hint">아카이브가 %1$d건까지 보관하며 30일 뷰가 열려 있습니다.</string>
+    <string name="archive_privacy">기록은 여전히 이 기기에만 저장됩니다.</string>
 
 </resources>

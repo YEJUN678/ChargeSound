@@ -48,13 +48,22 @@ data class ChargeRecord(
 /**
  * 충전 기록 저장소.
  *
- * 최대 [MAX_RECORDS] 건까지만 유지합니다. 오래된 기록은 지워지므로
- * "이 기기를 2년간 썼을 때의 통계"는 되지 않습니다. 최근 습관을 보려는 기능입니다.
+ * 기본은 최대 [FREE_MAX_RECORDS] 건까지만 유지합니다. 오래된 기록은 지워지므로
+ * "이 기기를 2년간 썼을 때의 통계"는 되지 않습니다 — 최근 습관을 보려는 기능입니다.
+ *
+ * "기록 아카이브"(프로)를 열면 한도가 [PRO_MAX_RECORDS] 건으로 늘어납니다.
+ * 해제 상태는 append 시점에 DataStore 에서 직접 읽습니다 — 이 객체는
+ * UI 를 모르는 데이터 계층이라 ChargeSettings 를 주입받지 않습니다.
  */
 object ChargeHistoryRepository {
 
     private const val TAG = "ChargeHistory"
-    private const val MAX_RECORDS = 100
+
+    /** 프로를 쓰지 않는 동안의 보관 한도. */
+    const val FREE_MAX_RECORDS = 100
+
+    /** "기록 아카이브"를 연 경우의 보관 한도. */
+    const val PRO_MAX_RECORDS = 1000
 
     fun flow(context: Context): Flow<List<ChargeRecord>> =
         SettingsRepository(context.applicationContext).historyFlow
@@ -70,9 +79,12 @@ object ChargeHistoryRepository {
         try {
             val repo = SettingsRepository(context.applicationContext)
             val current = repo.readHistory()
+            val unlocked = repo.settingsFlow.first()
+                .isUnlocked(com.example.data.PremiumCatalog.HISTORY_ARCHIVE_ID)
+            val cap = if (unlocked) PRO_MAX_RECORDS else FREE_MAX_RECORDS
             val next = (listOf(record) + current)
                 .sortedByDescending { it.startedAt }
-                .take(MAX_RECORDS)
+                .take(cap)
             repo.writeHistory(next)
         } catch (e: Exception) {
             Log.w(TAG, "append failed", e)

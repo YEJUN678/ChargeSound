@@ -227,6 +227,9 @@ fun MainScreen(viewModel: MainViewModel) {
     var showMotionStudio by remember { mutableStateOf(false) }
     var showChargeTimeline by remember { mutableStateOf(false) }
     var showStatsExport by remember { mutableStateOf(false) }
+    var showChargeBadges by remember { mutableStateOf(false) }
+    var showChargeDoctor by remember { mutableStateOf(false) }
+    var showHistoryArchive by remember { mutableStateOf(false) }
     var showWeeklyReport by remember { mutableStateOf(false) }
     var showSceneStudio by remember { mutableStateOf(false) }
     // 마이크 사전 고지 — 시스템 권한 다이얼로그보다 먼저 뜹니다.
@@ -1118,6 +1121,36 @@ fun MainScreen(viewModel: MainViewModel) {
         )
     }
 
+    // 충전 배지 — 기록에서 조건을 채운 배지를 모아 봅니다.
+    if (showChargeBadges) {
+        ChargeBadgesSheet(
+            settings = settings,
+            records = chargeHistory,
+            onDismiss = { showChargeBadges = false },
+            onWatchAd = { viewModel.watchAdToUnlock(activity, PremiumCatalog.CHARGE_BADGES_ID) },
+        )
+    }
+
+    // 충전 진단 — 느리고 더운 원인을 판정과 제안으로 바꿉니다.
+    if (showChargeDoctor) {
+        ChargeDoctorSheet(
+            settings = settings,
+            records = chargeHistory,
+            onDismiss = { showChargeDoctor = false },
+            onWatchAd = { viewModel.watchAdToUnlock(activity, PremiumCatalog.CHARGE_DOCTOR_ID) },
+        )
+    }
+
+    // 기록 아카이브 — 보관 한도와 30일 뷰를 여는 프로 기능의 상태 화면.
+    if (showHistoryArchive) {
+        HistoryArchiveSheet(
+            settings = settings,
+            recordCount = chargeHistory.size,
+            onDismiss = { showHistoryArchive = false },
+            onWatchAd = { viewModel.watchAdToUnlock(activity, PremiumCatalog.HISTORY_ARCHIVE_ID) },
+        )
+    }
+
     // 리뷰 요청 — 충전 습관을 쌓은 사용자에게만, 충전 중이 아닐 때만 띄웁니다.
     if (showReviewDialog) {
         AlertDialog(
@@ -1221,6 +1254,9 @@ fun MainScreen(viewModel: MainViewModel) {
                     "scene_studio" -> { showSceneStudio = true }
                     "charge_timeline" -> { showStatsSheet = false; showChargeTimeline = true }
                     "stats_export" -> { showStatsSheet = false; showStatsExport = true }
+                    "charge_badges" -> { showStatsSheet = false; showChargeBadges = true }
+                    "charge_doctor" -> { showStatsSheet = false; showChargeDoctor = true }
+                    "history_archive" -> { showStatsSheet = false; showHistoryArchive = true }
                     else -> {
                         searchNonce += 1
                         searchScroll = SettingScrollRequest(target.tabIndex, target.itemIndex, searchNonce)
@@ -1244,6 +1280,9 @@ fun MainScreen(viewModel: MainViewModel) {
             onOpenWeeklyReport = { showStatsSheet = false; showWeeklyReport = true },
             onOpenTimeline = { showStatsSheet = false; showChargeTimeline = true },
             onExportRecords = { showStatsSheet = false; showStatsExport = true },
+            onOpenBadges = { showStatsSheet = false; showChargeBadges = true },
+            onOpenDoctor = { showStatsSheet = false; showChargeDoctor = true },
+            onOpenArchive = { showStatsSheet = false; showHistoryArchive = true },
             onClear = { viewModel.clearChargeHistory() }
         )
     }

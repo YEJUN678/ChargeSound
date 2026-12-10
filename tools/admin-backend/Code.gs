@@ -214,7 +214,10 @@ function adminList() {
 //   permanent: 영구 광고 없음 + 프리미엄 (until = 0)
 //   premium  : 프리미엄 콘텐츠만 해금 (until = 0)
 //   trial    : 프리미엄 체험 — 기간만료 시 앱이 자동 해제 (until = 만료 epoch ms)
-//   pro      : 프로 기능 팩(보이스 스튜디오) 해금 (until = 0)
+//   pro      : 프로 기능 팩 해금 (until = 0)
+//              어떤 ID 가 열리는지는 앱이 PremiumCatalog.allProFeatureIds() 로
+//              그때그때 계산하므로, 서버는 kind 만 알면 됩니다. 앱에 프로
+//              기능을 추가해도 재지급할 필요가 없습니다.
 //   credits  : 무료 잠금 해제 크레딧 (until = 개수)
 function validKind_(kind) {
   return kind === 'adfree' || kind === 'permanent' ||
